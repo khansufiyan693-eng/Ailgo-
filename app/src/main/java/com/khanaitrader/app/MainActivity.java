@@ -1,10 +1,8 @@
 package com.khanaitrader.app;
 
 import android.app.Activity;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.Window;
-import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -21,14 +19,6 @@ public class MainActivity extends Activity {
 
         Window window = getWindow();
         window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(true);
-            window.getInsetsController().show(
-                WindowInsets.Type.statusBars() |
-                WindowInsets.Type.navigationBars()
-            );
-        }
 
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
