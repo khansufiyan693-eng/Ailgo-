@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
         if (webView == null) { finish(); return; }
         webView.evaluateJavascript(
             "(function(){return window.KHAN_SYSTEM_BACK ? window.KHAN_SYSTEM_BACK() : false;})()",
-            value -> { if (!"true".equals(value)) finish(); }
+            value -> { /* Keep app open at root screen. */ }
         );
     }
 
