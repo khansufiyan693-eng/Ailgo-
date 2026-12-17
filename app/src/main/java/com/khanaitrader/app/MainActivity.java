@@ -2,6 +2,8 @@ package com.khanaitrader.app;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Build;
+import android.window.OnBackInvokedDispatcher;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.WebChromeClient;
@@ -36,15 +38,25 @@ public class MainActivity extends Activity {
 
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleSystemBack
+            );
+        }
+    }
+
+    private void handleSystemBack() {
+        if (webView == null) { finish(); return; }
+        webView.evaluateJavascript(
+            "(function(){return window.KHAN_SYSTEM_BACK ? window.KHAN_SYSTEM_BACK() : false;})()",
+            value -> { if (!"true".equals(value)) finish(); }
+        );
     }
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
+        handleSystemBack();
     }
 
     @Override
