@@ -145,6 +145,65 @@ public class MainActivity extends Activity {
                 sendResult(requestId, result);
             });
         }
+        @JavascriptInterface
+            public void getOptionChain(String symbol, String strikeCount, String expiry, String requestId) {
+                if (symbol == null || !symbol.matches("NSE:NIFTY50-INDEX") ||
+                    strikeCount == null || !strikeCount.matches("[1-2]?[0-9]|50") ||
+                    requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}") ||
+                    (expiry != null && !expiry.isEmpty() && !expiry.matches("[0-9]{9,12}"))) {
+                    sendOptionChainResult(requestId, "{\"s\":\"error\",\"message\":\"Invalid option-chain request\"}");
+                    return;
+                }
+                String token = getSharedPreferences("fyers_private", MODE_PRIVATE).getString("access_token", "");
+                if (token.isEmpty()) {
+                    sendOptionChainResult(requestId, "{\"s\":\"error\",\"message\":\"FYERS token not imported\"}");
+                    return;
+                }
+                executor.execute(() -> {
+                    HttpURLConnection connection = null;
+                    String result;
+                    try {
+                        String query = "symbol=" + URLEncoder.encode(symbol, "UTF-8") +
+                            "&strikecount=" + URLEncoder.encode(strikeCount, "UTF-8") + "&greeks=1";
+                        if (expiry != null && !expiry.isEmpty()) query += "&timestamp=" + URLEncoder.encode(expiry, "UTF-8");
+                        URL url = new URL("https://api-t1.fyers.in/data/options-chain-v3?" + query);
+                        connection = (HttpURLConnection) url.openConnection();
+                        connection.setRequestMethod("GET");
+                        connection.setConnectTimeout(15000);
+                        connection.setReadTimeout(15000);
+                        connection.setRequestProperty("Authorization", APP_ID + ":" + token);
+                        connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+                        int status = connection.getResponseCode();
+                        InputStream stream = status >= 200 && status < 300 ? connection.getInputStream() : connection.getErrorStream();
+                        StringBuilder body = new StringBuilder();
+                        if (stream != null) {
+                            BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"));
+                            String line;
+                            while ((line = reader.readLine()) != null) body.append(line);
+                            reader.close();
+                        }
+                        result = body.length() > 0 ? body.toString() : "{\"s\":\"error\",\"message\":\"Empty FYERS response\"}";
+                    } catch (Exception e) {
+                        result = "{\"s\":\"error\",\"message\":\"Option chain request failed\"}";
+                    } finally {
+                        if (connection != null) connection.disconnect();
+                    }
+                    sendOptionChainResult(requestId, result);
+                });
+            }
+
+            private void sendOptionChainResult(String requestId, String result) {
+                if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
+                try {
+                    String safeResult = JSONObject.quote(result);
+                    runOnUiThread(() -> {
+                        if (webView != null) webView.evaluateJavascript(
+                            "if(window.onKhanFyersOptionChain){window.onKhanFyersOptionChain('" +
+                            requestId + "'," + safeResult + ");}", null);
+                    });
+                } catch (Exception ignored) {}
+            }
+
     }
 
     private void sendResult(String requestId, String result) {
