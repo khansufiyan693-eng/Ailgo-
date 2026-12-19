@@ -48,7 +48,18 @@ public class MainActivity extends Activity {
         settings.setDisplayZoomControls(false);
 
         webView.addJavascriptInterface(new FyersBridge(), "KHAN_FYERS");
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return url == null || !url.startsWith("file:///android_asset/");
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                String url = request.getUrl().toString();
+                return !url.startsWith("file:///android_asset/");
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient());
 
         setContentView(webView);

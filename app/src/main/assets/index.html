@@ -2773,5 +2773,53 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
   hideBackButtons();
 })();
 </script>
+
+<script id="KHAN_FYERS_UI_V1">
+(function(){
+ if(window.__KHAN_FYERS_UI_V1)return;
+ window.__KHAN_FYERS_UI_V1=true;
+ var symbols=["NSE:NIFTY50-INDEX","NSE:SBIN-EQ"],pending={},seq=0;
+ var css="#khan-fyers-panel{margin:10px 12px;padding:12px;border:1px solid #dbeafe;border-radius:14px;background:#f8fbff;color:#111827;font:600 12px system-ui;position:relative;z-index:50}#khan-fyers-panel button{border:0;border-radius:8px;padding:8px 10px;background:#111827;color:white;font-weight:800;font-size:11px;margin-right:5px}#khan-fyers-panel .kfgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#khan-fyers-panel .kfbox{background:white;border:1px solid #e5e7eb;border-radius:10px;padding:9px;min-width:0}#khan-fyers-panel .kfprice{font-size:19px;font-weight:900;margin-top:4px}#khan-fyers-panel .kfsmall{font-size:10px;color:#64748b}";
+ var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+ var panel=document.createElement("section");panel.id="khan-fyers-panel";
+ panel.innerHTML='<b>FYERS LIVE MARKET DATA</b><div id="kfstatus" style="font-size:10px;color:#64748b;margin:5px 0">Checking token…</div><button id="kfimport">IMPORT TOKEN</button><button id="kfrefresh">REFRESH</button><div class="kfgrid"><div class="kfbox"><div class="kfsmall">NIFTY 50</div><div class="kfprice" id="kfnifty">—</div><div class="kfsmall" id="kfniftych">Awaiting quote</div></div><div class="kfbox"><div class="kfsmall">SBIN</div><div class="kfprice" id="kfsbin">—</div><div class="kfsmall" id="kfsbinch">Awaiting quote</div></div></div><div class="kfsmall" style="margin-top:8px">FYERS quote feed • Paper trading only • No real orders</div>';
+ document.body.insertBefore(panel,document.getElementById("root")||document.body.firstChild);
+ var el=function(id){return document.getElementById(id)};
+ function status(t){el("kfstatus").textContent=t}
+ function refresh(){
+  if(!window.KHAN_FYERS||!window.KHAN_FYERS.hasToken()){status("Token not imported. Import today's FYERS token file.");return}
+  var id="q"+(++seq);pending[id]=1;status("Fetching live FYERS quotes…");el("kfrefresh").disabled=true;
+  window.KHAN_FYERS.getQuotes(symbols.join(","),id);
+ }
+ function price(id,chid,v){
+  var n=Number(v&&v.lp);if(!Number.isFinite(n)||n<=0)return false;
+  el(id).textContent="₹"+n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  var ch=Number(v.ch),pct=Number(v.chp);
+  el(chid).textContent=(Number.isFinite(ch)?(ch>=0?"+":"")+ch.toFixed(2):"")+(Number.isFinite(pct)?" ("+pct.toFixed(2)+"%)":"");
+  return true;
+ }
+ window.onKhanFyersQuote=function(id,raw){
+  if(!pending[id])return;delete pending[id];el("kfrefresh").disabled=false;
+  try{
+   var d=typeof raw==="string"?JSON.parse(raw):raw;
+   if(!d||d.s!=="ok"||!Array.isArray(d.d))throw Error(d&&d.message?d.message:"FYERS request failed");
+   var m={};d.d.forEach(function(x){if(x&&x.n&&x.v)m[x.n]=x.v});
+   if(!price("kfnifty","kfniftych",m[symbols[0]])||!price("kfsbin","kfsbinch",m[symbols[1]]))throw Error("Both symbols not returned");
+   status("FYERS DATA RECEIVED • "+new Date().toLocaleTimeString());
+  }catch(e){
+   el("kfnifty").textContent="—";el("kfsbin").textContent="—";
+   el("kfniftych").textContent="No verified quote";el("kfsbinch").textContent="No verified quote";
+   status("FYERS ERROR: "+(e.message||"Quote unavailable"));
+  }
+ };
+ window.onKhanFyersToken=function(state,msg){status(msg||state);if(state==="success")refresh()};
+ el("kfimport").onclick=function(){if(window.KHAN_FYERS)window.KHAN_FYERS.importToken();else status("Android FYERS bridge unavailable")};
+ el("kfrefresh").onclick=refresh;
+ if(window.KHAN_FYERS&&window.KHAN_FYERS.hasToken())status("Secure token found. Fetching quotes…");else status("Import today's FYERS token file");
+ setInterval(function(){if(document.visibilityState==="visible"&&window.KHAN_FYERS&&window.KHAN_FYERS.hasToken())refresh()},15000);
+ if(window.KHAN_FYERS&&window.KHAN_FYERS.hasToken())refresh();
+})();
+</script>
+
 </body>
 </html>
