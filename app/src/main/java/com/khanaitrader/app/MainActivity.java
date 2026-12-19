@@ -1,26 +1,40 @@
 package com.khanaitrader.app;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Build;
-import android.window.OnBackInvokedDispatcher;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class MainActivity extends Activity {
     private WebView webView;
+    private static final int PICK_TOKEN_FILE = 721;
+    private static final String APP_ID = "L687OPYY22-100";
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
-
-        Window window = getWindow();
-        window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
 
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
@@ -33,6 +47,7 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
 
+        webView.addJavascriptInterface(new FyersBridge(), "KHAN_FYERS");
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
 
@@ -41,16 +56,150 @@ public class MainActivity extends Activity {
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleSystemBack
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                this::handleSystemBack
             );
         }
     }
 
+    private class FyersBridge {
+        @JavascriptInterface
+        public boolean hasToken() {
+            return getSharedPreferences("fyers_private", MODE_PRIVATE)
+                .contains("access_token");
+        }
+
+        @JavascriptInterface
+        public void importToken() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("text/plain");
+                startActivityForResult(intent, PICK_TOKEN_FILE);
+            });
+        }
+
+        @JavascriptInterface
+        public void getQuotes(String symbols, String requestId) {
+            if (symbols == null || requestId == null ||
+                !requestId.matches("[A-Za-z0-9_-]{1,50}") ||
+                !symbols.matches("[A-Za-z0-9:_,-]{1,1500}")) {
+                sendResult(requestId, "{\"s\":\"error\",\"message\":\"Invalid request\"}");
+                return;
+            }
+
+            String token = getSharedPreferences("fyers_private", MODE_PRIVATE)
+                .getString("access_token", "");
+
+            if (token.isEmpty()) {
+                sendResult(requestId, "{\"s\":\"error\",\"message\":\"FYERS token not imported\"}");
+                return;
+            }
+
+            executor.execute(() -> {
+                HttpURLConnection connection = null;
+                String result;
+
+                try {
+                    String query = URLEncoder.encode(symbols, "UTF-8");
+                    URL url = new URL("https://api-t1.fyers.in/data/quotes?symbols=" + query);
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setConnectTimeout(15000);
+                    connection.setReadTimeout(15000);
+                    connection.setRequestProperty("Authorization", APP_ID + ":" + token);
+                    connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+
+                    int status = connection.getResponseCode();
+                    InputStream stream = status >= 200 && status < 300
+                        ? connection.getInputStream() : connection.getErrorStream();
+
+                    StringBuilder body = new StringBuilder();
+                    if (stream != null) {
+                        BufferedReader reader = new BufferedReader(
+                            new InputStreamReader(stream, "UTF-8"));
+                        String line;
+                        while ((line = reader.readLine()) != null) body.append(line);
+                        reader.close();
+                    }
+                    result = body.length() > 0 ? body.toString()
+                        : "{\"s\":\"error\",\"message\":\"Empty FYERS response\"}";
+
+                } catch (Exception e) {
+                    result = "{\"s\":\"error\",\"message\":\"Network request failed\"}";
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+
+                sendResult(requestId, result);
+            });
+        }
+    }
+
+    private void sendResult(String requestId, String result) {
+        if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
+        try {
+            String safeResult = JSONObject.quote(result);
+            runOnUiThread(() -> {
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                        "if(window.onKhanFyersQuote){window.onKhanFyersQuote('" +
+                        requestId + "'," + safeResult + ");}", null);
+                }
+            });
+        } catch (Exception ignored) {}
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == PICK_TOKEN_FILE && resultCode == RESULT_OK &&
+            data != null && data.getData() != null) {
+            Uri uri = data.getData();
+            try (InputStream input = getContentResolver().openInputStream(uri)) {
+                if (input == null) throw new Exception("File unavailable");
+
+                BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(input, "UTF-8"));
+                StringBuilder content = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) content.append(line.trim());
+
+                String token = content.toString().trim();
+                if (token.length() < 20 || token.length() > 8192 ||
+                    token.contains(" ") || token.contains("\n")) {
+                    notifyPage("error", "Invalid token file");
+                    return;
+                }
+
+                getSharedPreferences("fyers_private", MODE_PRIVATE)
+                    .edit().putString("access_token", token).apply();
+
+                notifyPage("success", "FYERS token imported securely");
+            } catch (Exception e) {
+                notifyPage("error", "Could not import token file");
+            }
+        }
+    }
+
+    private void notifyPage(String status, String message) {
+        if (webView == null) return;
+        String safeStatus = JSONObject.quote(status);
+        String safeMessage = JSONObject.quote(message);
+        webView.post(() -> webView.evaluateJavascript(
+            "if(window.onKhanFyersToken){window.onKhanFyersToken(" +
+            safeStatus + "," + safeMessage + ");}", null));
+    }
+
     private void handleSystemBack() {
-        if (webView == null) { finish(); return; }
+        if (webView == null) {
+            finish();
+            return;
+        }
         webView.evaluateJavascript(
             "(function(){return window.KHAN_SYSTEM_BACK ? window.KHAN_SYSTEM_BACK() : false;})()",
-            value -> { /* Keep app open at root screen. */ }
+            value -> {}
         );
     }
 
@@ -63,8 +212,11 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (webView != null) {
             webView.stopLoading();
+            webView.removeJavascriptInterface("KHAN_FYERS");
             webView.destroy();
+            webView = null;
         }
+        executor.shutdownNow();
         super.onDestroy();
     }
 }

@@ -1,0 +1,10 @@
+fyers_access_token.txt
+fyers_token.py
+subscription_code.txt
+__pycache__/
+.gradle/
+build/
+**/build/
+*.backup*
+index_backup*.html
+index_before_ui_fix.html
