@@ -2889,6 +2889,7 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
     updated[x.n]={symbol:x.n,lp:lp,ch:Number(x.v.ch),chp:Number(x.v.chp),receivedAt:now,source:"FYERS_REST",volume:Number(x.v.volume)||0};received[x.n]=updated[x.n];
    });
    window.KHAN_REST_SNAPSHOT_PRICES=received;
+   window.KHAN_LIVE_PRICES=received;
    window.KHAN_LIVE_FEED_STATUS={state:Object.keys(updated).length===symbols.length?"REST_SNAPSHOT":"PARTIAL_SNAPSHOT",source:"FYERS_REST",receivedAt:now,expected:symbols.length,received:Object.keys(updated).length,error:"REST snapshot; WebSocket streaming not connected"};
    var nifty=received["NSE:NIFTY50-INDEX"],sbin=received["NSE:SBIN-EQ"];
    if(el("kfnifty"))el("kfnifty").textContent=nifty?"₹"+fmt(nifty.lp):"—";
