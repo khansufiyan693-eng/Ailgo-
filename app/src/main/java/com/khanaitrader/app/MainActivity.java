@@ -317,9 +317,6 @@ public void getOptionChain(String symbol, String strikeCount, String expiry, Str
                         fyersStreamStarting = false;
                         notifyPage("disconnected", "FYERS Data Socket disconnected; REST fallback active");
                     }
-                    @Override public void OnReconnect() {
-                        notifyPage("connecting", "FYERS Data Socket reconnecting");
-                    }
                     @Override public void OnOrder(JSONObject data) {}
                     @Override public void OnTrade(JSONObject data) {}
                     @Override public void OnPosition(JSONObject data) {}
