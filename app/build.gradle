@@ -16,7 +16,7 @@ android {
 
     packaging {
         resources {
-            pickFirsts += ['kotlin/internal/internal.kotlin_builtins', 'kotlin/reflect/reflect.kotlin_builtins', 'okhttp3/internal/publicsuffix/NOTICE', 'kotlin/kotlin.kotlin_builtins']
+            pickFirsts += ['kotlin/internal/internal.kotlin_builtins', 'kotlin/reflect/reflect.kotlin_builtins', 'okhttp3/internal/publicsuffix/NOTICE', '**/*.kotlin_builtins']
         }
     }
 }
