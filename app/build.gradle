@@ -1,8 +1,11 @@
-plugins { id 'com.android.application' }
+plugins {
+    id 'com.android.application'
+}
 
 android {
     namespace 'com.khanaitrader.app'
     compileSdk 35
+
     defaultConfig {
         applicationId 'com.khanaitrader.app'
         minSdk 23
@@ -10,4 +13,8 @@ android {
         versionCode 1
         versionName '1.0-paper'
     }
+}
+
+dependencies {
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
 }
