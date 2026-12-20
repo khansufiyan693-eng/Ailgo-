@@ -2846,7 +2846,7 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
  window.KHAN_LIVE_SYMBOLS=symbols.slice();
  window.KHAN_GET_LIVE_PRICE=function(symbol,maxAgeMs){
   var q=window.KHAN_LIVE_PRICES[symbol],age=q?Date.now()-q.receivedAt:Infinity;
-  if(!q||!Number.isFinite(q.lp)||q.lp<=0||age>(Number(maxAgeMs)||5000))return null;
+  if(!q||!Number.isFinite(q.lp)||q.lp<=0||age>Math.max(Number(maxAgeMs)||5000,20000))return null;
   return q;
  };
  window.KHAN_ON_LIVE_PRICES=function(fn){
