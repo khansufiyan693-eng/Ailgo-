@@ -145,8 +145,6 @@ public class MainActivity extends Activity {
                 sendResult(requestId, result);
             });
         }
-        @JavascriptInterface
-
         @android.webkit.JavascriptInterface
         public void getOptionLotSize(String symbol, String requestId) {
             new Thread(() -> {
