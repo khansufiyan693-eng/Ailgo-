@@ -3027,7 +3027,7 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
   if(!p){p=document.createElement("div");p.id="khan-market-trend-live";p.style.cssText="margin:8px 12px;padding:10px 12px;border:1px solid #dbeafe;border-radius:12px;background:#f8fbff;color:#111827;font:700 11px system-ui";var anchor=document.getElementById("khan-fyers-panel");if(anchor)anchor.insertAdjacentElement("afterend",p);else document.body.insertBefore(p,document.body.firstChild);}
   var indices=["NSE:NIFTY50-INDEX","NSE:NIFTYBANK-INDEX","NSE:FINNIFTY-INDEX","NSE:MIDCPNIFTY-INDEX"];
   var valid=indices.map(function(k){return prices&&prices[k]}).filter(function(q){return q&&Number(q.lp)>0&&Date.now()-Number(q.receivedAt)<=20000});
-  var up=valid.filter(function(q){return Number(q.chp)>0).length,down=valid.filter(function(q){return Number(q.chp)<0).length;
+  var up=valid.filter(function(q){return Number(q.chp)>0}).length,down=valid.filter(function(q){return Number(q.chp)<0}).length;
   var names=["NIFTY 50","BANK NIFTY","FINNIFTY","MIDCAP NIFTY"];
   p.textContent="FYERS MARKET TREND • "+names.map(function(n,i){var q=prices&&prices[indices[i]];return n+": "+(q&&Date.now()-Number(q.receivedAt)<=20000?(Number(q.chp)>=0?"▲ ":"▼ ")+Number(q.chp).toFixed(2)+"%":"—")}).join("  |  ")+"  •  "+(valid.length?up+" UP / "+down+" DOWN":"WAITING FOR LIVE INDEX TICKS")+"  •  "+((status&&status.source)||"NO FEED");
  }
