@@ -15,6 +15,14 @@ import android.webkit.WebViewClient;
 
 import org.json.JSONObject;
 
+import com.tts.in.websocket.FyersSocket;
+import com.tts.in.websocket.FyersSocketDelegate;
+import com.tts.in.model.FyersClass;
+import in.tts.hsjavalib.ChannelModes;
+import java.util.Arrays;
+import java.util.List;
+
+
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -29,6 +37,23 @@ public class MainActivity extends Activity {
     private static final int PICK_TOKEN_FILE = 721;
     private static final String APP_ID = "L687OPYY22-100";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    private volatile FyersSocket fyersDataSocket;
+    private volatile boolean fyersStreamStarting = false;
+
+    private static final List<String> FYERS_STREAM_SYMBOLS = Arrays.asList(
+        "NSE:NIFTY50-INDEX", "NSE:NIFTYBANK-INDEX",
+        "NSE:FINNIFTY-INDEX", "NSE:MIDCPNIFTY-INDEX",
+        "NSE:INDUSINDBK-EQ", "NSE:PCJEWELLER-EQ",
+        "NSE:UTLSOLAR-EQ", "NSE:GRASIM-EQ",
+        "NSE:HDFCBANK-EQ", "NSE:ICICIGI-EQ",
+        "NSE:INFY-EQ", "NSE:ITC-EQ",
+        "NSE:KALYANKJIL-EQ", "NSE:ONGC-EQ",
+        "NSE:PERSISTENT-EQ", "NSE:RELIANCE-EQ",
+        "NSE:SBIN-EQ", "NSE:TCS-EQ",
+        "NSE:TATAMOTORS-EQ", "NSE:VEDL-EQ"
+    );
+
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -64,6 +89,11 @@ public class MainActivity extends Activity {
 
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
+        if (getSharedPreferences("fyers_private", MODE_PRIVATE)
+                .contains("access_token")) {
+            webView.postDelayed(this::startFyersDataSocket, 1800);
+        }
+
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -74,6 +104,11 @@ public class MainActivity extends Activity {
     }
 
     private class FyersBridge {
+        @JavascriptInterface
+        public void startLiveStream() {
+            MainActivity.this.startFyersDataSocket();
+        }
+
         @JavascriptInterface
         public boolean hasToken() {
             return getSharedPreferences("fyers_private", MODE_PRIVATE)
@@ -234,6 +269,100 @@ public void getOptionChain(String symbol, String strikeCount, String expiry, Str
 
     }
 
+
+    private synchronized void startFyersDataSocket() {
+        if (fyersStreamStarting || fyersDataSocket != null) return;
+
+        String token = getSharedPreferences("fyers_private", MODE_PRIVATE)
+            .getString("access_token", "");
+        if (token == null || token.isEmpty()) {
+            notifyPage("error", "FYERS token required for live stream");
+            return;
+        }
+
+        fyersStreamStarting = true;
+        executor.execute(() -> {
+            try {
+                FyersClass fyers = FyersClass.getInstance();
+                fyers.clientId = APP_ID;
+                fyers.accessToken = token;
+
+                FyersSocket socket = new FyersSocket(3);
+                socket.webSocketDelegate = new FyersSocketDelegate() {
+                    @Override public void OnOpen(String message) {
+                        try {
+                            socketSubscribe(socket);
+                            notifyPage("connecting", "FYERS Data Socket connected; waiting for ticks");
+                        } catch (Exception e) {
+                            notifyPage("error", "FYERS subscription failed");
+                        }
+                    }
+                    @Override public void OnScrips(JSONObject data) {
+                        forwardFyersTick(data);
+                    }
+                    @Override public void OnIndex(JSONObject data) {
+                        forwardFyersTick(data);
+                    }
+                    @Override public void OnDepth(JSONObject data) {
+                        forwardFyersTick(data);
+                    }
+                    @Override public void OnMessage(JSONObject data) {
+                        forwardFyersTick(data);
+                    }
+                    @Override public void OnError(JSONObject data) {
+                        notifyPage("error", "FYERS Data Socket error");
+                    }
+                    @Override public void OnClose(String message) {
+                        fyersDataSocket = null;
+                        fyersStreamStarting = false;
+                        notifyPage("disconnected", "FYERS Data Socket disconnected; REST fallback active");
+                    }
+                    @Override public void OnReconnect() {
+                        notifyPage("connecting", "FYERS Data Socket reconnecting");
+                    }
+                    @Override public void OnOrder(JSONObject data) {}
+                    @Override public void OnTrade(JSONObject data) {}
+                    @Override public void OnPosition(JSONObject data) {}
+                };
+
+                fyersDataSocket = socket;
+                socket.ConnectHSM(ChannelModes.LITE);
+            } catch (Exception e) {
+                fyersDataSocket = null;
+                fyersStreamStarting = false;
+                notifyPage("error", "FYERS Data Socket could not start");
+            }
+        });
+    }
+
+    private void socketSubscribe(FyersSocket socket) {
+        socket.SubscribeData(FYERS_STREAM_SYMBOLS);
+        fyersStreamStarting = false;
+    }
+
+    private void forwardFyersTick(JSONObject data) {
+        if (data == null || webView == null) return;
+        String payload = data.toString();
+        String safe = JSONObject.quote(payload);
+        webView.post(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript(
+                    "window.onKhanFyersTick&&window.onKhanFyersTick(" + safe + ");",
+                    null
+                );
+            }
+        });
+    }
+
+    private synchronized void stopFyersDataSocket() {
+        FyersSocket socket = fyersDataSocket;
+        fyersDataSocket = null;
+        fyersStreamStarting = false;
+        if (socket != null) {
+            try { socket.CloseHSM(); } catch (Exception ignored) {}
+        }
+    }
+
     private void sendResult(String requestId, String result) {
         if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
         try {
@@ -275,6 +404,7 @@ public void getOptionChain(String symbol, String strikeCount, String expiry, Str
                     .edit().putString("access_token", token).apply();
 
                 notifyPage("success", "FYERS token imported securely");
+                startFyersDataSocket();
             } catch (Exception e) {
                 notifyPage("error", "Could not import token file");
             }
@@ -308,6 +438,7 @@ public void getOptionChain(String symbol, String strikeCount, String expiry, Str
 
     @Override
     protected void onDestroy() {
+        stopFyersDataSocket();
         if (webView != null) {
             webView.stopLoading();
             webView.removeJavascriptInterface("KHAN_FYERS");

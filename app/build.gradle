@@ -16,5 +16,6 @@ android {
 }
 
 dependencies {
+    implementation files('libs/fyersjavasdk-obs.jar')
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
 }
