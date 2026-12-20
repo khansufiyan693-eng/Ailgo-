@@ -2923,11 +2923,23 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
   }catch(e){}
  };
  window.onKhanFyersStreamState=function(state,message){
+  var now=Date.now();
+  if(state==="connecting"){
+   if(!(window.__KHAN_WS_LAST_TICK&&now-window.__KHAN_WS_LAST_TICK<20000)){
+    window.KHAN_LIVE_FEED_STATUS.state="CONNECTING";
+    window.KHAN_LIVE_FEED_STATUS.source="FYERS_WEBSOCKET";
+    window.KHAN_LIVE_FEED_STATUS.error="";
+    status(message||"FYERS Data Socket connecting");
+    notify();
+   }
+   return;
+  }
   if(state==="error"||state==="disconnected"){
-   if(window.__KHAN_WS_LAST_TICK&&Date.now()-window.__KHAN_WS_LAST_TICK<20000)return;
+   if(window.__KHAN_WS_LAST_TICK&&now-window.__KHAN_WS_LAST_TICK<20000)return;
    window.KHAN_LIVE_FEED_STATUS.state=state.toUpperCase();
+   window.KHAN_LIVE_FEED_STATUS.source="FYERS_REST";
    window.KHAN_LIVE_FEED_STATUS.error=message||"WebSocket unavailable";
-   status(message||"FYERS WebSocket unavailable; REST fallback active");
+   status((message||"FYERS WebSocket unavailable")+" • REST fallback active");
    notify();
   }
  };

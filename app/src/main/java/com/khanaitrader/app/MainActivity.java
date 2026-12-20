@@ -416,7 +416,9 @@ public void getOptionChain(String symbol, String strikeCount, String expiry, Str
         String safeStatus = JSONObject.quote(status);
         String safeMessage = JSONObject.quote(message);
         webView.post(() -> webView.evaluateJavascript(
-            "if(window.onKhanFyersToken){window.onKhanFyersToken(" +
+            "if(window.onKhanFyersStreamState){window.onKhanFyersStreamState(" +
+            safeStatus + "," + safeMessage + ");}" +
+            "else if(window.onKhanFyersToken){window.onKhanFyersToken(" +
             safeStatus + "," + safeMessage + ");}", null));
     }
 
