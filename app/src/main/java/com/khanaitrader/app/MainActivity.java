@@ -146,7 +146,37 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface
-            public void getOptionChain(String symbol, String strikeCount, String expiry, String requestId) {
+
+        @android.webkit.JavascriptInterface
+        public void getOptionLotSize(String symbol, String requestId) {
+            new Thread(() -> {
+                int lot = 0;
+                try {
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection)
+                        new java.net.URL("https://public.fyers.in/sym_details/NSE_FO_sym_master.json").openConnection();
+                    c.setRequestMethod("GET");
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(20000);
+                    StringBuilder body = new StringBuilder();
+                    try (java.io.BufferedReader r = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(c.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = r.readLine()) != null) body.append(line);
+                    }
+                    c.disconnect();
+                    org.json.JSONObject root = new org.json.JSONObject(body.toString());
+                    org.json.JSONObject item = root.optJSONObject(symbol);
+                    if (item != null) lot = item.optInt("minLotSize", 0);
+                } catch (Exception ignored) {}
+                final int result = lot;
+                webView.post(() -> webView.evaluateJavascript(
+                    "window.onKhanFyersLotSize&&window.onKhanFyersLotSize(" +
+                    org.json.JSONObject.quote(requestId) + "," + result + "," +
+                    org.json.JSONObject.quote(symbol) + ")", null));
+            }).start();
+        }
+
+public void getOptionChain(String symbol, String strikeCount, String expiry, String requestId) {
                 if (symbol == null || !symbol.matches("NSE:NIFTY50-INDEX") ||
                     strikeCount == null || !strikeCount.matches("[1-2]?[0-9]|50") ||
                     requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}") ||
