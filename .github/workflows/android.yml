@@ -29,7 +29,7 @@ jobs:
         run: gradle --no-daemon assembleDebug
       - name: Print Firebase phone-auth signing fingerprints
         run: |
-          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | grep -E 'SHA1:|SHA256:'
+          gradle --no-daemon :app:signingReport
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
