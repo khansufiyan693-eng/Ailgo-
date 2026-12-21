@@ -3082,7 +3082,9 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
   subscribe.addEventListener("click",function(){
    var list=Array.from(selected);
    if(!list.length){info.textContent="Select one or more stocks first.";return}
-   var max=Number(plan.value),current=(window.KHAN_LIVE_SYMBOLS||[]).length;
+   var max=Number(plan.value),known=window.KHAN_LIVE_SYMBOLS||[],current=known.length;
+   list=list.filter(function(sym){return known.indexOf(sym)<0});
+   if(!list.length){info.textContent="These stocks are already subscribed/requested.";return}
    if(current+list.length>max){info.textContent="Limit: "+max+". Already subscribed/requested: "+current+". Select fewer stocks or confirm your FYERS plan.";return}
    if(!window.KHAN_FYERS||!window.KHAN_FYERS.hasToken()){info.textContent="Import today's FYERS access token first.";return}
    list.forEach(function(sym){if((window.KHAN_LIVE_SYMBOLS||[]).indexOf(sym)<0)window.KHAN_LIVE_SYMBOLS.push(sym)});
