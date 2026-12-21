@@ -104,6 +104,20 @@ public class MainActivity extends Activity {
         webView.setClickable(true);
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);
+        webView.setOnTouchListener((view, event) -> {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                view.requestFocus();
+                if (view.getParent() != null) {
+                    view.getParent().requestDisallowInterceptTouchEvent(true);
+                }
+            } else if (event.getActionMasked() == MotionEvent.ACTION_UP ||
+                       event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+                if (view.getParent() != null) {
+                    view.getParent().requestDisallowInterceptTouchEvent(false);
+                }
+            }
+            return false;
+        });
         webView.setVerticalScrollBarEnabled(true);
         webView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         webView.addJavascriptInterface(new FyersBridge(), "KHAN_FYERS");
