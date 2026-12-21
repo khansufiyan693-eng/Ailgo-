@@ -195,13 +195,17 @@ public class MainActivity extends Activity {
             }
             FyersSocket socket = fyersDataSocket;
             if (socket != null) {
-                try {
-                    socket.SubscribeData(additions);
-                    notifyPage("connecting", additions.size() + " additional NSE stocks subscribed");
-                } catch (Exception e) {
-                    synchronized (subscribedSymbols) { subscribedSymbols.removeAll(additions); }
-                    notifyPage("error", "Could not subscribe selected stocks");
-                }
+                executor.execute(() -> {
+                    try {
+                        FyersSocket active = fyersDataSocket;
+                        if (active == null) throw new Exception("Data socket is not connected");
+                        active.SubscribeData(additions);
+                        notifyPage("connecting", additions.size() + " additional NSE stocks subscription sent");
+                    } catch (Exception e) {
+                        synchronized (subscribedSymbols) { subscribedSymbols.removeAll(additions); }
+                        notifyPage("error", "Could not subscribe selected stocks");
+                    }
+                });
             } else {
                 startFyersDataSocket();
             }
