@@ -3232,5 +3232,25 @@ window.onKhanFyersOptionChain=function(id,raw){if(!pending[id])return;delete pen
 })();
 </script>
 
+<script id="KHAN_TOUCH_DIAGNOSTIC_V1">
+(function(){
+ if(window.__KHAN_TOUCH_DIAGNOSTIC_V1)return;window.__KHAN_TOUCH_DIAGNOSTIC_V1=true;
+ var box=document.createElement("div");
+ box.id="khan-touch-diagnostic";
+ box.style.cssText="position:fixed;left:6px;right:6px;bottom:6px;z-index:2147483646;background:#111827;color:#fff;border:1px solid #64748b;border-radius:9px;padding:6px 9px;font:11px/1.35 monospace;opacity:.94;pointer-events:none;white-space:normal";
+ box.textContent="TOUCH CHECK: waiting for screen tap";
+ function show(type,e){
+  var x=typeof e.clientX==="number"?e.clientX:0,y=typeof e.clientY==="number"?e.clientY:0;
+  var el=(x||y)?document.elementFromPoint(x,y):e.target;
+  var name=el?(el.tagName.toLowerCase()+(el.id?"#"+el.id:"")+(el.className&&typeof el.className==="string"?"."+el.className.trim().replace(/\s+/g,".").slice(0,70):"")):"no target";
+  box.textContent="TOUCH CHECK: "+type+" | "+name+" | root="+!!document.getElementById("root")+" | "+new Date().toLocaleTimeString();
+ }
+ ["touchstart","pointerdown","pointerup","click"].forEach(function(type){
+  document.addEventListener(type,function(e){show(type,e)},true);
+ });
+ document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(box)});
+ if(document.body)document.body.appendChild(box);
+})();
+</script>
 </body>
 </html>
