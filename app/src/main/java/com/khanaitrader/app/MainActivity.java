@@ -8,6 +8,9 @@ import android.os.Build;
 import android.view.Window;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.TextView;
+import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -147,6 +150,37 @@ public class MainActivity extends Activity {
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT
         ));
+
+        TextView nativeTouchProbe = new TextView(this);
+        nativeTouchProbe.setText("ANDROID TOUCH: waiting");
+        nativeTouchProbe.setTextColor(android.graphics.Color.WHITE);
+        nativeTouchProbe.setTextSize(11);
+        nativeTouchProbe.setPadding(dp(8), dp(5), dp(8), dp(5));
+        nativeTouchProbe.setBackgroundColor(0xDD111827);
+        nativeTouchProbe.setClickable(false);
+        nativeTouchProbe.setFocusable(false);
+        nativeTouchProbe.setFocusableInTouchMode(false);
+        nativeTouchProbe.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        FrameLayout.LayoutParams probeParams = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP | Gravity.START
+        );
+        appRoot.addView(nativeTouchProbe, probeParams);
+
+        webView.setOnTouchListener((view, event) -> {
+            String action;
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN: action = "DOWN"; break;
+                case MotionEvent.ACTION_MOVE: action = "MOVE"; break;
+                case MotionEvent.ACTION_UP: action = "UP"; break;
+                case MotionEvent.ACTION_CANCEL: action = "CANCEL"; break;
+                default: action = "ACTION_" + event.getActionMasked();
+            }
+            nativeTouchProbe.setText("ANDROID TOUCH: " + action +
+                " x=" + Math.round(event.getX()) + " y=" + Math.round(event.getY()));
+            return false;
+        });
+
         setContentView(appRoot);
         webView.loadUrl("file:///android_asset/index.html");
         if (getSharedPreferences("fyers_private", MODE_PRIVATE)
