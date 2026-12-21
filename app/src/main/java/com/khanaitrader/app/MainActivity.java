@@ -151,44 +151,6 @@ public class MainActivity extends Activity {
             FrameLayout.LayoutParams.MATCH_PARENT
         ));
 
-        TextView nativeTouchProbe = new TextView(this);
-        nativeTouchProbe.setText("ANDROID TOUCH: waiting");
-        nativeTouchProbe.setTextColor(android.graphics.Color.WHITE);
-        nativeTouchProbe.setTextSize(11);
-        nativeTouchProbe.setPadding(dp(8), dp(5), dp(8), dp(5));
-        nativeTouchProbe.setBackgroundColor(0xDD111827);
-        nativeTouchProbe.setClickable(false);
-        nativeTouchProbe.setFocusable(false);
-        nativeTouchProbe.setFocusableInTouchMode(false);
-        nativeTouchProbe.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        FrameLayout.LayoutParams probeParams = new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
-            Gravity.TOP | Gravity.START
-        );
-        appRoot.addView(nativeTouchProbe, probeParams);
-
-        webView.setOnTouchListener((view, event) -> {
-            int touchAction = event.getActionMasked();
-            android.view.ViewParent touchParent = view.getParent();
-            if (touchParent != null) {
-                if (touchAction == MotionEvent.ACTION_DOWN || touchAction == MotionEvent.ACTION_MOVE) {
-                    touchParent.requestDisallowInterceptTouchEvent(true);
-                } else if (touchAction == MotionEvent.ACTION_UP || touchAction == MotionEvent.ACTION_CANCEL) {
-                    touchParent.requestDisallowInterceptTouchEvent(false);
-                }
-            }
-            String action;
-            switch (touchAction) {
-                case MotionEvent.ACTION_DOWN: action = "DOWN"; break;
-                case MotionEvent.ACTION_MOVE: action = "MOVE"; break;
-                case MotionEvent.ACTION_UP: action = "UP"; break;
-                case MotionEvent.ACTION_CANCEL: action = "CANCEL"; break;
-                default: action = "ACTION_" + event.getActionMasked();
-            }
-            nativeTouchProbe.setText("ANDROID TOUCH: " + action +
-                " x=" + Math.round(event.getX()) + " y=" + Math.round(event.getY()));
-            return false;
-        });
 
         setContentView(appRoot);
         webView.loadUrl("file:///android_asset/index.html");
