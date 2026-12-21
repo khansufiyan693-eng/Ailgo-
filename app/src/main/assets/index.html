@@ -3045,7 +3045,9 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
   var valid=indices.map(function(k){return prices&&prices[k]}).filter(function(q){return q&&Number(q.lp)>0&&Date.now()-Number(q.receivedAt)<=20000});
   var up=valid.filter(function(q){return Number(q.chp)>0}).length,down=valid.filter(function(q){return Number(q.chp)<0}).length;
   var names=["NIFTY 50","BANK NIFTY","FINNIFTY","MIDCAP NIFTY"];
-  p.textContent="FYERS MARKET TREND • "+names.map(function(n,i){var q=prices&&prices[indices[i]];return n+": "+(q&&Date.now()-Number(q.receivedAt)<=20000?(Number(q.chp)>=0?"▲ ":"▼ ")+Number(q.chp).toFixed(2)+"%":"—")}).join("  |  ")+"  •  "+(valid.length?up+" UP / "+down+" DOWN":"WAITING FOR LIVE INDEX TICKS")+"  •  "+((status&&status.source)||"NO FEED");
+  var liveStocks=Object.keys(prices||{}).map(function(k){return prices[k]}).filter(function(q){return q&&Number(q.lp)>0&&Date.now()-Number(q.receivedAt)<=20000&&String(q.symbol||"").endsWith("-EQ")});
+  var stockUp=liveStocks.filter(function(q){return Number(q.ch)>0}).length,stockDown=liveStocks.filter(function(q){return Number(q.ch)<0}).length,stockFlat=liveStocks.length-stockUp-stockDown;
+  p.textContent="FYERS MARKET TREND • "+names.map(function(n,i){var q=prices&&prices[indices[i]];return n+": "+(q&&Date.now()-Number(q.receivedAt)<=20000?(Number(q.chp)>=0?"▲ ":"▼ ")+Number(q.chp).toFixed(2)+"%":"—")}).join("  |  ")+"  •  NSE STOCK BREADTH: "+(liveStocks.length?stockUp+" UP / "+stockDown+" DOWN / "+stockFlat+" FLAT ("+liveStocks.length+" LIVE)":"WAITING FOR STOCK TICKS")+"  •  "+((status&&status.source)||"NO FEED");
  }
  if(window.KHAN_ON_LIVE_PRICES)window.KHAN_ON_LIVE_PRICES(paint);
  new MutationObserver(function(){paint(window.KHAN_LIVE_PRICES,window.KHAN_LIVE_FEED_STATUS)}).observe(document.documentElement,{childList:true,subtree:true});
