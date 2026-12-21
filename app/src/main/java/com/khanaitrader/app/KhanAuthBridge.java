@@ -160,16 +160,27 @@ public final class KhanAuthBridge {
         com.google.firebase.firestore.DocumentReference root = db.collection("users")
             .document(uid).collection("appState").document("main");
         final int chunkSize = 180000;
-        int count = Math.max(1, (payload.length() + chunkSize - 1) / chunkSize);
+        List<String> chunks = new ArrayList<>();
+        for (int from = 0; from < payload.length();) {
+            int to = Math.min(payload.length(), from + chunkSize);
+            // Never split a UTF-16 surrogate pair across Firestore documents.
+            if (to < payload.length() && to > from &&
+                Character.isHighSurrogate(payload.charAt(to - 1)) &&
+                Character.isLowSurrogate(payload.charAt(to))) {
+                to--;
+            }
+            chunks.add(payload.substring(from, to));
+            from = to;
+        }
+        if (chunks.isEmpty()) chunks.add("{}");
+        int count = chunks.size();
         if (count > 450) {
             throw new IllegalArgumentException("Backup is too large to store safely.");
         }
         WriteBatch batch = db.batch();
         for (int i = 0; i < count; i++) {
-            int from = i * chunkSize;
-            int to = Math.min(payload.length(), from + chunkSize);
             Map<String, Object> part = new HashMap<>();
-            part.put("data", payload.substring(from, to));
+            part.put("data", chunks.get(i));
             String partId = String.format(java.util.Locale.US, "%05d", i);
             batch.set(root.collection("chunks").document(partId), part);
         }
