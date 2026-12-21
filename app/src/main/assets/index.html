@@ -2588,7 +2588,40 @@ body{touch-action:pan-y; -webkit-text-size-adjust:100%}
  #root section{padding-left:12px;padding-right:12px}
 }
 </style></head>
-<body><script id="KHAN_WEBVIEW_BOOT_GUARD">
+<body>
+<script id="KHAN_TOUCH_DIAGNOSTIC_V2">
+(function(){
+ var box=document.createElement("div");
+ box.id="khan-touch-diagnostic";
+ box.style.cssText="position:fixed;left:6px;right:6px;bottom:6px;z-index:2147483646;background:#111827;color:#fff;border:1px solid #64748b;border-radius:9px;padding:6px 9px;font:11px/1.35 monospace;opacity:.94;pointer-events:none;white-space:normal";
+ box.textContent="WEB EVENT WAITING • PAGE SCRIPT STARTED";
+ function mount(){if(document.body&&!box.isConnected)document.body.appendChild(box)}
+ function show(type,e){
+  var x=typeof e.clientX==="number"?e.clientX:0,y=typeof e.clientY==="number"?e.clientY:0;
+  var target=(x||y)?document.elementFromPoint(x,y):e.target;
+  var name=target?(target.tagName.toLowerCase()+(target.id?"#"+target.id:"")):"no target";
+  box.textContent="WEB EVENT "+type.toUpperCase()+" • "+name+" • "+new Date().toLocaleTimeString();
+ }
+ ["touchstart","pointerdown","pointerup","click","scroll"].forEach(function(type){
+  document.addEventListener(type,function(e){mount();show(type,e)},true);
+ });
+ window.addEventListener("error",function(e){mount();box.textContent="WEB JS ERROR • "+String(e.message||"unknown").slice(0,110)});
+ window.addEventListener("unhandledrejection",function(e){mount();box.textContent="WEB PROMISE ERROR • "+String(e.reason||"unknown").slice(0,110)});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
+ setTimeout(mount,0);
+ window.onKhanAngelOneScripMaster=function(raw){
+  try{
+   var data=typeof raw==="string"?JSON.parse(raw):raw;
+   if(!data||!Array.isArray(data.instruments))throw new Error("Invalid instrument master");
+   window.KHAN_ANGELONE_SCRIP_MASTER=data.instruments;
+   window.KHAN_ANGELONE_MASTER_INFO={source:data.source,fetchedAt:data.fetchedAt,total:data.total,equityCount:data.equityCount,derivativeCount:data.derivativeCount};
+   box.textContent="ANGEL ONE MASTER READY • "+data.total+" INSTRUMENTS • "+data.equityCount+" EQUITY • "+data.derivativeCount+" F&O";
+  }catch(e){box.textContent="ANGEL ONE MASTER ERROR • "+String(e.message||e).slice(0,110)}
+ };
+ window.onKhanAngelOneScripMasterError=function(message){box.textContent="ANGEL ONE MASTER ERROR • "+String(message).slice(0,110)};
+})();
+</script>
+<script id="KHAN_WEBVIEW_BOOT_GUARD">
 (function(){
   var errors=[];
   function record(v){var m=String(v&&v.message||v||"Unknown startup error");errors.push(m);window.__KHAN_BOOT_ERRORS=errors.slice(-4);}
@@ -3232,25 +3265,5 @@ window.onKhanFyersOptionChain=function(id,raw){if(!pending[id])return;delete pen
 })();
 </script>
 
-<script id="KHAN_TOUCH_DIAGNOSTIC_V1">
-(function(){
- if(window.__KHAN_TOUCH_DIAGNOSTIC_V1)return;window.__KHAN_TOUCH_DIAGNOSTIC_V1=true;
- var box=document.createElement("div");
- box.id="khan-touch-diagnostic";
- box.style.cssText="position:fixed;left:6px;right:6px;bottom:6px;z-index:2147483646;background:#111827;color:#fff;border:1px solid #64748b;border-radius:9px;padding:6px 9px;font:11px/1.35 monospace;opacity:.94;pointer-events:none;white-space:normal";
- box.textContent="TOUCH CHECK: waiting for screen tap";
- function show(type,e){
-  var x=typeof e.clientX==="number"?e.clientX:0,y=typeof e.clientY==="number"?e.clientY:0;
-  var el=(x||y)?document.elementFromPoint(x,y):e.target;
-  var name=el?(el.tagName.toLowerCase()+(el.id?"#"+el.id:"")+(el.className&&typeof el.className==="string"?"."+el.className.trim().replace(/\s+/g,".").slice(0,70):"")):"no target";
-  box.textContent="TOUCH CHECK: "+type+" | "+name+" | root="+!!document.getElementById("root")+" | "+new Date().toLocaleTimeString();
- }
- ["touchstart","pointerdown","pointerup","click"].forEach(function(type){
-  document.addEventListener(type,function(e){show(type,e)},true);
- });
- document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(box)});
- if(document.body)document.body.appendChild(box);
-})();
-</script>
 </body>
 </html>
