@@ -45,6 +45,7 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private TextView nativeTouchStatus;
     private volatile String lastWebError = "";
     private static final int PICK_TOKEN_FILE = 721;
     private static final String APP_ID = "L687OPYY22-100";
@@ -104,20 +105,7 @@ public class MainActivity extends Activity {
         webView.setClickable(true);
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);
-        webView.setOnTouchListener((view, event) -> {
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                view.requestFocus();
-                if (view.getParent() != null) {
-                    view.getParent().requestDisallowInterceptTouchEvent(true);
-                }
-            } else if (event.getActionMasked() == MotionEvent.ACTION_UP ||
-                       event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-                if (view.getParent() != null) {
-                    view.getParent().requestDisallowInterceptTouchEvent(false);
-                }
-            }
-            return false;
-        });
+        webView.setOnTouchListener(null);
         webView.setVerticalScrollBarEnabled(true);
         webView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         webView.addJavascriptInterface(new FyersBridge(), "KHAN_FYERS");
@@ -125,6 +113,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                if (nativeTouchStatus != null) nativeTouchStatus.setText("WEB EVENT WAITING • PAGE READY • TAP SCREEN");
                 view.postDelayed(() -> showStartupDiagnostic("App screen did not become visible"), 10000);
             }
 
@@ -165,6 +154,21 @@ public class MainActivity extends Activity {
             FrameLayout.LayoutParams.MATCH_PARENT
         ));
 
+        nativeTouchStatus = new TextView(this);
+        nativeTouchStatus.setText("WEB EVENT WAITING • PAGE STARTING");
+        nativeTouchStatus.setTextColor(0xFFFFFFFF);
+        nativeTouchStatus.setTextSize(10);
+        nativeTouchStatus.setGravity(Gravity.CENTER);
+        nativeTouchStatus.setSingleLine(true);
+        nativeTouchStatus.setBackgroundColor(0xDD111827);
+        nativeTouchStatus.setClickable(false);
+        nativeTouchStatus.setFocusable(false);
+        nativeTouchStatus.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        FrameLayout.LayoutParams touchStatusParams = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, (int) (26 * getResources().getDisplayMetrics().density),
+            Gravity.TOP
+        );
+        appRoot.addView(nativeTouchStatus, touchStatusParams);
 
         setContentView(appRoot);
         webView.loadUrl("file:///android_asset/index.html");
@@ -182,10 +186,96 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (nativeTouchStatus != null) {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) nativeTouchStatus.setText("ANDROID TOUCH DOWN • WEB EVENT WAITING");
+            else if (action == MotionEvent.ACTION_UP) nativeTouchStatus.setText("ANDROID TOUCH UP • CHECK WEB EVENT BELOW");
+            else if (action == MotionEvent.ACTION_MOVE) nativeTouchStatus.setText("ANDROID TOUCH MOVE • SCROLL INPUT RECEIVED");
+            else if (action == MotionEvent.ACTION_CANCEL) nativeTouchStatus.setText("ANDROID TOUCH CANCEL");
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
     private class FyersBridge {
         @JavascriptInterface
         public void startLiveStream() {
             MainActivity.this.startFyersDataSocket();
+        }
+
+        @JavascriptInterface
+        public void loadAngelOneScripMaster() {
+            executor.execute(() -> {
+                HttpURLConnection connection = null;
+                try {
+                    URL url = new URL("https://margincalculator.angelone.in/OpenAPI_File/files/OpenAPIScripMaster.json");
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setConnectTimeout(25000);
+                    connection.setReadTimeout(45000);
+                    connection.setRequestProperty("User-Agent", "KHAN-AI-TRADER/2.0");
+                    connection.setRequestProperty("Accept", "application/json");
+                    int status = connection.getResponseCode();
+                    if (status < 200 || status >= 300) throw new Exception("Angel One scrip master HTTP " + status);
+                    StringBuilder body = new StringBuilder();
+                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(), "UTF-8"))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) body.append(line);
+                    }
+                    JSONArray source = new JSONArray(body.toString());
+                    JSONArray normalized = new JSONArray();
+                    int equityCount = 0;
+                    int derivativeCount = 0;
+                    for (int i = 0; i < source.length(); i++) {
+                        JSONObject item = source.optJSONObject(i);
+                        if (item == null) continue;
+                        String segment = item.optString("exch_seg", "").toLowerCase();
+                        if (!segment.equals("nse_cm") && !segment.equals("bse_cm") &&
+                            !segment.equals("nse_fo") && !segment.equals("bse_fo") &&
+                            !segment.equals("mcx_fo")) continue;
+                        String token = item.optString("token", "");
+                        String symbol = item.optString("symbol", "");
+                        if (token.isEmpty() || symbol.isEmpty()) continue;
+                        JSONObject row = new JSONObject();
+                        row.put("token", token);
+                        row.put("symbol", symbol);
+                        row.put("name", item.optString("name", ""));
+                        row.put("expiry", item.optString("expiry", ""));
+                        row.put("strike", item.optString("strike", ""));
+                        row.put("lotsize", item.optString("lotsize", "1"));
+                        row.put("instrumenttype", item.optString("instrumenttype", ""));
+                        row.put("exch_seg", segment);
+                        row.put("tick_size", item.optString("tick_size", ""));
+                        row.put("is_cas_enabled", item.optBoolean("is_cas_enabled", false));
+                        normalized.put(row);
+                        if (segment.equals("nse_cm") || segment.equals("bse_cm")) equityCount++;
+                        else derivativeCount++;
+                    }
+                    JSONObject result = new JSONObject();
+                    result.put("source", "ANGEL_ONE_OPENAPI_SCRIP_MASTER");
+                    result.put("fetchedAt", System.currentTimeMillis());
+                    result.put("total", normalized.length());
+                    result.put("equityCount", equityCount);
+                    result.put("derivativeCount", derivativeCount);
+                    result.put("instruments", normalized);
+                    final String payload = JSONObject.quote(result.toString());
+                    runOnUiThread(() -> {
+                        if (webView != null) webView.evaluateJavascript(
+                            "window.onKhanAngelOneScripMaster&&window.onKhanAngelOneScripMaster(" + payload + ");", null);
+                        if (nativeTouchStatus != null) nativeTouchStatus.setText(
+                            "ANGEL ONE MASTER READY • " + equityCount + " EQUITY • " + derivativeCount + " F&O");
+                    });
+                } catch (Exception e) {
+                    final String message = e.getMessage() == null ? "Download failed" : e.getMessage();
+                    runOnUiThread(() -> {
+                        if (webView != null) webView.evaluateJavascript(
+                            "window.onKhanAngelOneScripMasterError&&window.onKhanAngelOneScripMasterError(" + JSONObject.quote(message) + ");", null);
+                    });
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+            });
         }
 
         @JavascriptInterface
