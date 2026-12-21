@@ -132,8 +132,12 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
-                android.util.Log.e("KHAN_WEBVIEW", message.message() + " @ " +
-                    message.sourceId() + ":" + message.lineNumber());
+                String detail = message.message() + " @ " +
+                    message.sourceId() + ":" + message.lineNumber();
+                if (message.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) {
+                    lastWebError = detail;
+                }
+                android.util.Log.e("KHAN_WEBVIEW", detail);
                 return true;
             }
         });
