@@ -105,10 +105,20 @@ public class MainActivity extends Activity {
         webView.setClickable(true);
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);
-        webView.setOnTouchListener(null);
+        webView.setOnTouchListener((v, event) -> {
+            android.view.ViewParent parent = v.getParent();
+            int action = event.getActionMasked();
+            if (parent != null && (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE)) {
+                parent.requestDisallowInterceptTouchEvent(true);
+            } else if (parent != null && (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL)) {
+                parent.requestDisallowInterceptTouchEvent(false);
+            }
+            return false;
+        });
         webView.setVerticalScrollBarEnabled(true);
         webView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         webView.addJavascriptInterface(new FyersBridge(), "KHAN_FYERS");
+        webView.addJavascriptInterface(new KhanAuthBridge(this, webView), "KHAN_AUTH");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
