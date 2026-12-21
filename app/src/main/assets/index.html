@@ -3052,6 +3052,85 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
  setInterval(function(){paint(window.KHAN_LIVE_PRICES,window.KHAN_LIVE_FEED_STATUS)},3000);
 })();
 </script>
+<script id="KHAN_FYERS_FULL_NSE_UNIVERSE_V1">
+(function(){
+ if(window.__KHAN_FYERS_FULL_NSE_UNIVERSE_V1)return;
+ window.__KHAN_FYERS_FULL_NSE_UNIVERSE_V1=true;
+ var universe=[],selected=new Set(),panel=null,results=null,search=null,plan=null,info=null;
+ function node(tag,attrs,txt){var n=document.createElement(tag);Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,attrs[k])});if(txt!==undefined)n.textContent=txt;return n}
+ function ensure(){
+  if(panel&&panel.isConnected)return;
+  panel=node("section",{id:"khan-full-nse-universe"});
+  panel.style.cssText="margin:10px 12px;padding:12px;border:1px solid #cbd5e1;border-radius:14px;background:#fff;color:#111827;font:12px system-ui;position:relative;z-index:50";
+  var head=node("div",{}, "COMPLETE NSE STOCK DIRECTORY");
+  head.style.cssText="font-weight:900;font-size:13px;margin-bottom:5px";
+  info=node("div",{}, "Loading official FYERS NSE symbol master…");
+  info.style.cssText="font-size:10px;color:#64748b;margin-bottom:8px";
+  search=node("input",{type:"search",placeholder:"Search any NSE stock / symbol"});
+  search.style.cssText="box-sizing:border-box;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;margin-bottom:8px";
+  plan=node("select",{});
+  plan.style.cssText="padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:11px;margin-right:6px";
+  plan.appendChild(node("option",{value:"100"},"FYERS Standard • max 100 symbols"));
+  plan.appendChild(node("option",{value:"5000"},"FYERS Prime • max 5,000 symbols"));
+  var subscribe=node("button",{},"SUBSCRIBE SELECTED LIVE");
+  subscribe.style.cssText="padding:9px 11px;border:0;border-radius:8px;background:#0f172a;color:white;font-size:10px;font-weight:900;margin:4px 0";
+  results=node("div",{});
+  results.style.cssText="max-height:310px;overflow:auto;border-top:1px solid #e2e8f0;margin-top:8px";
+  panel.appendChild(head);panel.appendChild(info);panel.appendChild(search);panel.appendChild(plan);panel.appendChild(subscribe);panel.appendChild(results);
+  subscribe.addEventListener("click",function(){
+   var list=Array.from(selected);
+   if(!list.length){info.textContent="Select one or more stocks first.";return}
+   var max=Number(plan.value),current=(window.KHAN_LIVE_SYMBOLS||[]).length;
+   if(current+list.length>max){info.textContent="Limit: "+max+". Already subscribed/requested: "+current+". Select fewer stocks or confirm your FYERS plan.";return}
+   if(!window.KHAN_FYERS||!window.KHAN_FYERS.hasToken()){info.textContent="Import today's FYERS access token first.";return}
+   list.forEach(function(sym){if((window.KHAN_LIVE_SYMBOLS||[]).indexOf(sym)<0)window.KHAN_LIVE_SYMBOLS.push(sym)});
+   window.KHAN_LIVE_FEED_STATUS.expected=window.KHAN_LIVE_SYMBOLS.length;
+   window.KHAN_FYERS.subscribeSymbols(list.join(","),max);
+   selected.clear();render();
+   info.textContent="Subscription request sent for "+list.length+" stocks. Waiting for verified live ticks…";
+  });
+  search.addEventListener("input",render);
+  var anchor=document.getElementById("khan-market-trend-live")||document.getElementById("khan-fyers-panel");
+  if(anchor)anchor.insertAdjacentElement("afterend",panel);else document.body.appendChild(panel);
+  render();
+ }
+ function render(){
+  if(!results)return;
+  results.textContent="";
+  var q=(search.value||"").trim().toUpperCase();
+  var rows=universe.filter(function(sym){return !q||sym.toUpperCase().indexOf(q)>=0}).slice(0,120);
+  var live=window.KHAN_LIVE_PRICES||{};
+  rows.forEach(function(sym){
+   var row=node("div",{});row.style.cssText="display:flex;align-items:center;gap:7px;padding:7px 2px;border-bottom:1px solid #f1f5f9";
+   var cb=node("input",{type:"checkbox"});cb.checked=selected.has(sym);
+   cb.addEventListener("change",function(){if(cb.checked)selected.add(sym);else selected.delete(sym);info.textContent=universe.length+" NSE stocks • "+selected.size+" selected • "+(window.KHAN_LIVE_SYMBOLS||[]).length+" symbols subscribed/requested"});
+   var name=node("span",{},sym.replace(/^NSE:/,"").replace(/-EQ$/,""));name.style.cssText="font-weight:800;flex:1";
+   var quote=live[sym],price=node("span",{},quote&&Date.now()-quote.receivedAt<20000?"₹"+Number(quote.lp).toFixed(2):"—");
+   price.style.cssText="font-variant-numeric:tabular-nums;color:"+(quote&&Number(quote.ch)>=0?"#15803d":"#dc2626")+";font-weight:800";
+   row.appendChild(cb);row.appendChild(name);row.appendChild(price);results.appendChild(row);
+  });
+  var tail=node("div",{},rows.length?"Showing "+rows.length+" of "+universe.length+" matching symbols. Search to find any listed stock.":"No matching NSE stock found.");
+  tail.style.cssText="padding:8px;color:#64748b;font-size:10px";results.appendChild(tail);
+  if(info&&universe.length)info.textContent=universe.length+" NSE equity symbols loaded • "+selected.size+" selected • "+(window.KHAN_LIVE_SYMBOLS||[]).length+" subscribed/requested";
+ }
+ window.onKhanSymbolMaster=function(raw){
+  try{
+   var data=typeof raw==="string"?JSON.parse(raw):raw;
+   universe=Array.isArray(data)?data.filter(function(x){return typeof x==="string"&&/^NSE:[A-Z0-9&._-]+-EQ$/.test(x)}).sort():[];
+   ensure();render();
+   if(info)info.textContent=universe.length+" active NSE equity symbols loaded from FYERS Symbol Master • daily updated";
+  }catch(e){if(info)info.textContent="Could not read the FYERS NSE symbol master."}
+ };
+ function start(){
+  ensure();
+  if(window.KHAN_FYERS&&window.KHAN_FYERS.loadSymbolMaster)window.KHAN_FYERS.loadSymbolMaster();
+  else if(info)info.textContent="FYERS native bridge unavailable in this app build.";
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+ new MutationObserver(function(){if(!panel||!panel.isConnected)ensure()}).observe(document.documentElement,{childList:true,subtree:true});
+ if(window.KHAN_ON_LIVE_PRICES)window.KHAN_ON_LIVE_PRICES(function(){if(panel&&panel.isConnected&&results&&results.childElementCount)render()});
+})();
+</script>
 <script id="KHAN_FYERS_OPTION_CHAIN_V1">
 (function(){
  if(window.__KHAN_FYERS_OPTION_CHAIN_V1)return;
