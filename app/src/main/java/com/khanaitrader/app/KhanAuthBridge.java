@@ -10,12 +10,18 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.PhoneAuthCredential;
 import com.google.firebase.auth.PhoneAuthOptions;
 import com.google.firebase.auth.PhoneAuthProvider;
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.WriteBatch;
 
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -99,42 +105,93 @@ public final class KhanAuthBridge {
             callback("window.khanAuthError(" + JSONObject.quote("Please sign in first.") + ")");
             return;
         }
-        FirebaseFirestore.getInstance().collection("users").document(user.getUid())
-            .collection("appState").document("main").get()
-            .addOnSuccessListener(doc -> {
-                if (!doc.exists()) {
-                    callback("window.khanCloudStateMissing&&window.khanCloudStateMissing()");
-                    return;
-                }
-                String payload = doc.getString("payload");
-                if (payload == null) {
-                    callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
-                        JSONObject.quote("Cloud backup is empty.") + ")");
-                    return;
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        com.google.firebase.firestore.DocumentReference root = db.collection("users")
+            .document(user.getUid()).collection("appState").document("main");
+        root.get().addOnSuccessListener(doc -> {
+            if (!doc.exists()) {
+                callback("window.khanCloudStateMissing&&window.khanCloudStateMissing()");
+                return;
+            }
+            // Read older single-document backups for backward compatibility.
+            String legacyPayload = doc.getString("payload");
+            if (legacyPayload != null) {
+                callback("window.khanCloudStateLoaded&&window.khanCloudStateLoaded(" +
+                    JSONObject.quote(legacyPayload) + ")");
+                return;
+            }
+            Long chunkCount = doc.getLong("chunks");
+            if (chunkCount == null || chunkCount < 1 || chunkCount > 450) {
+                callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
+                    JSONObject.quote("Cloud backup index is invalid.") + ")");
+                return;
+            }
+            List<Task<DocumentSnapshot>> reads = new ArrayList<>();
+            for (int i = 0; i < chunkCount; i++) {
+                String partId = String.format(java.util.Locale.US, "%05d", i);
+                reads.add(root.collection("chunks").document(partId).get());
+            }
+            Tasks.whenAllSuccess(reads).addOnSuccessListener(parts -> {
+                StringBuilder payload = new StringBuilder();
+                for (Object part : parts) {
+                    if (!(part instanceof DocumentSnapshot)) {
+                        callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
+                            JSONObject.quote("A cloud backup part is missing.") + ")");
+                        return;
+                    }
+                    String value = ((DocumentSnapshot) part).getString("data");
+                    if (value == null) {
+                        callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
+                            JSONObject.quote("A cloud backup part is empty.") + ")");
+                        return;
+                    }
+                    payload.append(value);
                 }
                 callback("window.khanCloudStateLoaded&&window.khanCloudStateLoaded(" +
-                    JSONObject.quote(payload) + ")");
-            })
-            .addOnFailureListener(e -> callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
-                JSONObject.quote(e.getMessage() == null ? "Could not load cloud backup." : e.getMessage()) + ")"));
+                    JSONObject.quote(payload.toString()) + ")");
+            }).addOnFailureListener(e -> callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
+                JSONObject.quote(e.getMessage() == null ? "Could not read cloud backup parts." : e.getMessage()) + ")"));
+        }).addOnFailureListener(e -> callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
+            JSONObject.quote(e.getMessage() == null ? "Could not load cloud backup." : e.getMessage()) + ")"));
+    }
+
+    private Task<Void> writeCloudSnapshot(String uid, String payload) {
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        com.google.firebase.firestore.DocumentReference root = db.collection("users")
+            .document(uid).collection("appState").document("main");
+        final int chunkSize = 180000;
+        int count = Math.max(1, (payload.length() + chunkSize - 1) / chunkSize);
+        if (count > 450) {
+            throw new IllegalArgumentException("Backup is too large to store safely.");
+        }
+        WriteBatch batch = db.batch();
+        for (int i = 0; i < count; i++) {
+            int from = i * chunkSize;
+            int to = Math.min(payload.length(), from + chunkSize);
+            Map<String, Object> part = new HashMap<>();
+            part.put("data", payload.substring(from, to));
+            String partId = String.format(java.util.Locale.US, "%05d", i);
+            batch.set(root.collection("chunks").document(partId), part);
+        }
+        Map<String, Object> metadata = new HashMap<>();
+        metadata.put("chunks", count);
+        metadata.put("updatedAt", FieldValue.serverTimestamp());
+        batch.set(root, metadata);
+        return batch.commit();
     }
 
     @JavascriptInterface
     public void saveCloudState(String payload) {
         FirebaseUser user = auth.getCurrentUser();
         if (user == null) return;
-        if (payload == null || payload.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 850000) {
+        try {
+            writeCloudSnapshot(user.getUid(), payload == null ? "{}" : payload)
+                .addOnFailureListener(e -> callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
+                    JSONObject.quote(e.getMessage() == null ? "Cloud backup failed." : e.getMessage()) + ")"));
+        } catch (Exception e) {
             callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
-                JSONObject.quote("Backup is too large for one Firestore document.") + ")");
-            return;
+                JSONObject.quote(e.getMessage() == null ? "Cloud backup is too large." : e.getMessage()) + ")");
         }
-        Map<String, Object> data = new HashMap<>();
-        data.put("payload", payload);
-        data.put("updatedAt", FieldValue.serverTimestamp());
-        FirebaseFirestore.getInstance().collection("users").document(user.getUid())
-            .collection("appState").document("main").set(data)
-            .addOnFailureListener(e -> callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
-                JSONObject.quote(e.getMessage() == null ? "Cloud backup failed." : e.getMessage()) + ")"));
     }
 
     @JavascriptInterface
@@ -144,17 +201,18 @@ public final class KhanAuthBridge {
             callback("window.khanAuthSignedOut&&window.khanAuthSignedOut()");
             return;
         }
-        Map<String, Object> data = new HashMap<>();
-        data.put("payload", payload == null ? "{}" : payload);
-        data.put("updatedAt", FieldValue.serverTimestamp());
-        FirebaseFirestore.getInstance().collection("users").document(user.getUid())
-            .collection("appState").document("main").set(data)
-            .addOnSuccessListener(unused -> {
-                auth.signOut();
-                callback("window.khanAuthSignedOut&&window.khanAuthSignedOut()");
-            })
-            .addOnFailureListener(e -> callback("window.khanAuthError(" +
-                JSONObject.quote(e.getMessage() == null ? "Could not save before sign out." : e.getMessage()) + ")"));
+        try {
+            writeCloudSnapshot(user.getUid(), payload == null ? "{}" : payload)
+                .addOnSuccessListener(unused -> {
+                    auth.signOut();
+                    callback("window.khanAuthSignedOut&&window.khanAuthSignedOut()");
+                })
+                .addOnFailureListener(e -> callback("window.khanAuthError(" +
+                    JSONObject.quote(e.getMessage() == null ? "Could not save before sign out." : e.getMessage()) + ")"));
+        } catch (Exception e) {
+            callback("window.khanAuthError(" +
+                JSONObject.quote(e.getMessage() == null ? "Could not save before sign out." : e.getMessage()) + ")");
+        }
     }
 
     private void callback(String javascript) {
