@@ -738,6 +738,7 @@ public class MainActivity extends Activity {
         if (webView != null) {
             webView.stopLoading();
             webView.removeJavascriptInterface("KHAN_FYERS");
+            webView.removeJavascriptInterface("KHAN_AUTH");
             webView.destroy();
             webView = null;
         }
