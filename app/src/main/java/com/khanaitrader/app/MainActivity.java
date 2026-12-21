@@ -42,6 +42,7 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private volatile String lastWebError = "";
     private static final int PICK_TOKEN_FILE = 721;
     private static final String APP_ID = "L687OPYY22-100";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -107,6 +108,15 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                view.postDelayed(() -> showStartupDiagnostic("App screen did not become visible"), 10000);
+            }
+
+            @Override
+            public void onReceivedError(WebView view, android.webkit.WebResourceRequest request, android.webkit.WebResourceError error) {
+                if (request.isForMainFrame()) {
+                    lastWebError = "Page load error " + error.getErrorCode() + ": " + error.getDescription();
+                    showStartupDiagnostic("Main page failed to load");
+                }
             }
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
@@ -547,6 +557,33 @@ public void getOptionChain(String symbol, String strikeCount, String expiry, Str
             safeStatus + "," + safeMessage + ");}" +
             "else if(window.onKhanFyersToken){window.onKhanFyersToken(" +
             safeStatus + "," + safeMessage + ");}", null));
+    }
+
+
+    private void showStartupDiagnostic(String reason) {
+        if (webView == null) return;
+        String safeReason = JSONObject.quote(reason == null ? "Startup error" : reason);
+        String safeError = JSONObject.quote(lastWebError == null ? "" : lastWebError);
+        webView.post(() -> {
+            if (webView == null) return;
+            webView.evaluateJavascript(
+                "(function(){try{" +
+                "var root=document.getElementById('root'),visible=false;" +
+                "if(root){var nodes=root.querySelectorAll('*');for(var i=0;i<nodes.length;i++){" +
+                "var e=nodes[i],c=getComputedStyle(e),r=e.getBoundingClientRect();" +
+                "if(c.display!=='none'&&c.visibility!=='hidden'&&Number(c.opacity)!==0&&r.width>1&&r.height>1&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth){visible=true;break;}}}" +
+                "if(visible)return;" +
+                "var old=document.getElementById('khan-native-startup-error');if(old)old.remove();" +
+                "var p=document.createElement('main');p.id='khan-native-startup-error';" +
+                "p.style.cssText='position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#f8fafc;color:#111827;padding:24px 18px;font:14px system-ui;box-sizing:border-box';" +
+                "var h=document.createElement('h2');h.textContent='KHAN AI TRADER • SCREEN STARTUP ERROR';h.style.cssText='font-size:20px;font-weight:800;margin:0 0 14px';" +
+                "var d=document.createElement('pre');d.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font:13px system-ui';" +
+                "d.textContent='Reason: '+ " + safeReason + " + '\\nPage: '+document.readyState+'\\nRoot: '+(root?'found':'missing')+'\\nRoot children: '+(root?root.children.length:0)+'\\nBody text length: '+((document.body&&document.body.innerText)||'').length+'\\nJavaScript errors: '+((window.__KHAN_BOOT_ERRORS||[]).join(' | ')||'none captured')+'\\nWebView console: '+ " + safeError + ";" +
+                "p.appendChild(h);p.appendChild(d);document.body.appendChild(p);" +
+                "}catch(e){document.body.innerText='KHAN AI TRADER startup diagnostic failed: '+e;}})();",
+                null
+            );
+        });
     }
 
     private int dp(int value) {
