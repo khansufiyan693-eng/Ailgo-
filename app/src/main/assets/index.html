@@ -2596,14 +2596,25 @@ body{touch-action:pan-y; -webkit-text-size-adjust:100%}
   window.addEventListener("unhandledrejection",function(e){record(e.reason||"Unhandled promise rejection");});
   setTimeout(function(){
     var root=document.getElementById("root");
-    if(root&&!root.firstElementChild){
+    var visible=false;
+    if(root){
+      var nodes=root.querySelectorAll("*");
+      for(var i=0;i<nodes.length;i++){
+        var el=nodes[i],cs=getComputedStyle(el),rect=el.getBoundingClientRect();
+        if(cs.display!=="none"&&cs.visibility!=="hidden"&&Number(cs.opacity)!==0&&rect.width>1&&rect.height>1){visible=true;break;}
+      }
+      if(root.innerText&&root.innerText.trim().length>0)visible=true;
+    }
+    if(!visible){
       var panel=document.createElement("main");
-      panel.style.cssText="min-height:100vh;background:#f8fafc;color:#111827;padding:28px 18px;font:14px system-ui;box-sizing:border-box";
-      var heading=document.createElement("h2");heading.textContent="KHAN AI TRADER could not start";heading.style.cssText="font-size:21px;font-weight:800;margin:0 0 12px";
+      panel.style.cssText="position:fixed;inset:0;z-index:2147483647;overflow:auto;min-height:100vh;background:#f8fafc;color:#111827;padding:28px 18px;font:14px system-ui;box-sizing:border-box";
+      var heading=document.createElement("h2");heading.textContent="KHAN AI TRADER startup diagnostic";heading.style.cssText="font-size:21px;font-weight:800;margin:0 0 12px";
       var detail=document.createElement("p");detail.style.cssText="line-height:1.6;overflow-wrap:anywhere";
-      detail.textContent=errors.length?"Startup error: "+errors.join(" | "):"The app page loaded, but its main screen did not render. This is a WebView/app startup issue.";
-      var hint=document.createElement("p");hint.style.cssText="color:#475569;line-height:1.6";hint.textContent="Please share this message with support. No real orders have been placed.";
-      panel.appendChild(heading);panel.appendChild(detail);panel.appendChild(hint);root.replaceChildren(panel);
+      detail.textContent=errors.length?"JavaScript error: "+errors.join(" | "):"WebView loaded the HTML, but the app screen is not visibly rendering.";
+      var state=document.createElement("p");state.style.cssText="line-height:1.6;overflow-wrap:anywhere;color:#334155";
+      state.textContent="Page: "+document.readyState+" • Root: "+(root?"found":"missing")+" • Root children: "+(root?root.children.length:0)+" • Body text length: "+(document.body.innerText||"").length;
+      var hint=document.createElement("p");hint.style.cssText="color:#475569;line-height:1.6";hint.textContent="Share this diagnostic text with support. Paper mode only; no real orders.";
+      panel.appendChild(heading);panel.appendChild(detail);panel.appendChild(state);panel.appendChild(hint);document.body.appendChild(panel);
     }
   },8000);
 })();
