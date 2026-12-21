@@ -101,10 +101,23 @@ public class MainActivity extends Activity {
         webView.setFocusableInTouchMode(true);
         webView.setVerticalScrollBarEnabled(true);
         webView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
-        webView.setOnTouchListener((view, event) -> false);
+        webView.setOnTouchListener((view, event) -> {
+            if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
+                android.util.Log.e("KHAN_TOUCH_DIAG", "NATIVE ACTION_DOWN x=" + event.getX() + " y=" + event.getY());
+                webView.post(() -> webView.evaluateJavascript(
+                    "window.__KHAN_NATIVE_TOUCH&&window.__KHAN_NATIVE_TOUCH(" +
+                    event.getX() + "," + event.getY() + ")", null));
+            }
+            return false;
+        });
 
         webView.addJavascriptInterface(new FyersBridge(), "KHAN_FYERS");
         webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                view.evaluateJavascript("(function(){if(window.__KHAN_TOUCH_DIAG_INSTALLED)return;window.__KHAN_TOUCH_DIAG_INSTALLED=true;var p=document.createElement('div');p.id='khan-touch-diagnostic';p.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:2147483647;background:#111827;color:#fff;padding:8px 10px;border-radius:8px;font:11px/1.4 monospace;pointer-events:none;opacity:.94;white-space:pre-wrap';p.textContent='KHAN DIAG: waiting for touch';document.body.appendChild(p);var native='NO';window.__KHAN_NATIVE_TOUCH=function(x,y){native='YES x='+Math.round(x)+' y='+Math.round(y);update()};var last='none',clicks=0,scrolls=0;function update(){var e=document.elementFromPoint(window.__kx||0,window.__ky||0);p.textContent='NATIVE TOUCH: '+native+'\\nWEB EVENT: '+last+' | clicks: '+clicks+' | scrolls: '+scrolls+'\\nSCROLL: y='+Math.round(window.scrollY)+' h='+document.documentElement.scrollHeight+' vh='+window.innerHeight+'\\nHIT: '+(e?(e.tagName+'.'+String(e.className||'').toString().slice(0,90)):'n/a')}['pointerdown','touchstart','click'].forEach(function(n){document.addEventListener(n,function(e){last=n+' '+e.target.tagName+'.'+String(e.target.className||'').toString().slice(0,65);if(n==='click')clicks++;if(e.changedTouches&&e.changedTouches[0]){window.__kx=e.changedTouches[0].clientX;window.__ky=e.changedTouches[0].clientY}else{window.__kx=e.clientX||0;window.__ky=e.clientY||0}update()},true)});window.addEventListener('scroll',function(){scrolls++;update()},true);update()})()", null);
+            }
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return url == null || !url.startsWith("file:///android_asset/");
