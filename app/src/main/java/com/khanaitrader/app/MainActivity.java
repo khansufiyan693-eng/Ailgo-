@@ -168,8 +168,17 @@ public class MainActivity extends Activity {
         appRoot.addView(nativeTouchProbe, probeParams);
 
         webView.setOnTouchListener((view, event) -> {
+            int touchAction = event.getActionMasked();
+            android.view.ViewParent touchParent = view.getParent();
+            if (touchParent != null) {
+                if (touchAction == MotionEvent.ACTION_DOWN || touchAction == MotionEvent.ACTION_MOVE) {
+                    touchParent.requestDisallowInterceptTouchEvent(true);
+                } else if (touchAction == MotionEvent.ACTION_UP || touchAction == MotionEvent.ACTION_CANCEL) {
+                    touchParent.requestDisallowInterceptTouchEvent(false);
+                }
+            }
             String action;
-            switch (event.getActionMasked()) {
+            switch (touchAction) {
                 case MotionEvent.ACTION_DOWN: action = "DOWN"; break;
                 case MotionEvent.ACTION_MOVE: action = "MOVE"; break;
                 case MotionEvent.ACTION_UP: action = "UP"; break;
