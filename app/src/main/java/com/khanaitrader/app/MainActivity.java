@@ -260,11 +260,13 @@ public class MainActivity extends Activity {
                     result.put("derivativeCount", derivativeCount);
                     result.put("instruments", normalized);
                     final String payload = JSONObject.quote(result.toString());
+                    final int finalEquityCount = equityCount;
+                    final int finalDerivativeCount = derivativeCount;
                     runOnUiThread(() -> {
                         if (webView != null) webView.evaluateJavascript(
                             "window.onKhanAngelOneScripMaster&&window.onKhanAngelOneScripMaster(" + payload + ");", null);
                         if (nativeTouchStatus != null) nativeTouchStatus.setText(
-                            "ANGEL ONE MASTER READY • " + equityCount + " EQUITY • " + derivativeCount + " F&O");
+                            "ANGEL ONE MASTER READY • " + finalEquityCount + " EQUITY • " + finalDerivativeCount + " F&O");
                     });
                 } catch (Exception e) {
                     final String message = e.getMessage() == null ? "Download failed" : e.getMessage();
