@@ -7,9 +7,7 @@ import android.os.Bundle;
 import android.os.Build;
 import android.view.Window;
 import android.view.View;
-import android.view.Gravity;
 import android.widget.FrameLayout;
-import android.widget.TextView;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -44,9 +42,6 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private WebView webView;
-    private TextView touchDiag;
-    private volatile String nativeTouchStatus = "NATIVE TOUCH: waiting";
-    private volatile String webEventStatus = "WEB EVENT: waiting";
     private static final int PICK_TOKEN_FILE = 721;
     private static final String APP_ID = "L687OPYY22-100";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -107,34 +102,11 @@ public class MainActivity extends Activity {
         webView.setFocusableInTouchMode(true);
         webView.setVerticalScrollBarEnabled(true);
         webView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
-        webView.setOnTouchListener((view, event) -> {
-            int action = event.getActionMasked();
-            float density = getResources().getDisplayMetrics().density;
-            if (action == android.view.MotionEvent.ACTION_DOWN) {
-                nativeTouchStatus = "NATIVE TOUCH: YES  x=" + Math.round(event.getX()) + " y=" + Math.round(event.getY());
-                android.util.Log.e("KHAN_TOUCH_DIAG", nativeTouchStatus);
-                updateTouchDiagnostic();
-            } else if (action == android.view.MotionEvent.ACTION_UP) {
-                final float x = event.getX() / density;
-                final float y = event.getY() / density;
-                final String js = "(function(){var x=" + x + ",y=" + y + ";var t=document.elementFromPoint(x,y);if(!t)return;var p={bubbles:true,cancelable:true,view:window,clientX:x,clientY:y,button:0,buttons:1};try{t.dispatchEvent(new PointerEvent('pointerdown',Object.assign({pointerId:1,pointerType:'touch',isPrimary:true},p)));t.dispatchEvent(new PointerEvent('pointerup',Object.assign({pointerId:1,pointerType:'touch',isPrimary:true,buttons:0},p)));}catch(e){}t.dispatchEvent(new MouseEvent('mousedown',p));t.dispatchEvent(new MouseEvent('mouseup',Object.assign({},p,{buttons:0})));t.dispatchEvent(new MouseEvent('click',Object.assign({},p,{buttons:0})));try{KHAN_TOUCH_DIAG.onWebEvent('SYNTHETIC CLICK '+t.tagName+'.'+String(t.className||'').slice(0,35));}catch(e){}})();";
-                webView.evaluateJavascript(js, value -> {
-                    webEventStatus = "JS RESULT: " + (value == null ? "null" : value);
-                    updateTouchDiagnostic();
-                });
-            }
-            return false;
-        });
-
         webView.addJavascriptInterface(new FyersBridge(), "KHAN_FYERS");
-        webView.addJavascriptInterface(new TouchDiagnosticBridge(), "KHAN_TOUCH_DIAG");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                webEventStatus = "PAGE FINISHED: " + url;
-                updateTouchDiagnostic();
-                view.evaluateJavascript("(function(){['pointerdown','touchstart','click'].forEach(function(n){document.addEventListener(n,function(e){try{KHAN_TOUCH_DIAG.onWebEvent(n+' '+e.target.tagName+'.'+String(e.target.className||'').toString().slice(0,55))}catch(x){}},true)});window.addEventListener('scroll',function(){try{KHAN_TOUCH_DIAG.onWebEvent('SCROLL y='+Math.round(window.scrollY))}catch(x){}},true)})()", null);
             }
             @Override
             public void onReceivedError(WebView view, android.webkit.WebResourceRequest request, android.webkit.WebResourceError error) {
@@ -169,20 +141,6 @@ public class MainActivity extends Activity {
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT
         ));
-        touchDiag = new TextView(this);
-        touchDiag.setTextColor(android.graphics.Color.WHITE);
-        touchDiag.setTextSize(11);
-        touchDiag.setTypeface(android.graphics.Typeface.MONOSPACE);
-        touchDiag.setBackgroundColor(android.graphics.Color.rgb(17, 24, 39));
-        touchDiag.setPadding(dp(10), dp(8), dp(10), dp(8));
-        touchDiag.setText("KHAN TOUCH DIAGNOSTICS\nNATIVE TOUCH: waiting\nWEB EVENT: waiting");
-        FrameLayout.LayoutParams diagParams = new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT,
-            Gravity.BOTTOM
-        );
-        diagParams.setMargins(dp(6), 0, dp(6), dp(6));
-        appRoot.addView(touchDiag, diagParams);
         setContentView(appRoot);
         webView.loadUrl("file:///android_asset/index.html");
         if (getSharedPreferences("fyers_private", MODE_PRIVATE)
@@ -601,22 +559,6 @@ public void getOptionChain(String symbol, String strikeCount, String expiry, Str
 
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
-    }
-
-    private void updateTouchDiagnostic() {
-        runOnUiThread(() -> {
-            if (touchDiag != null) {
-                touchDiag.setText("KHAN TOUCH DIAGNOSTICS\n" + nativeTouchStatus + "\n" + webEventStatus);
-            }
-        });
-    }
-
-    private class TouchDiagnosticBridge {
-        @JavascriptInterface
-        public void onWebEvent(String event) {
-            webEventStatus = "WEB EVENT: " + event;
-            updateTouchDiagnostic();
-        }
     }
 
     private void handleSystemBack() {
