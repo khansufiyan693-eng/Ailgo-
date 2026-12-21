@@ -2619,6 +2619,9 @@ body{touch-action:pan-y; -webkit-text-size-adjust:100%}
   }catch(e){box.textContent="ANGEL ONE MASTER ERROR • "+String(e.message||e).slice(0,110)}
  };
  window.onKhanAngelOneScripMasterError=function(message){box.textContent="ANGEL ONE MASTER ERROR • "+String(message).slice(0,110)};
+ if(window.KHAN_FYERS&&typeof window.KHAN_FYERS.loadAngelOneScripMaster==="function"){
+  window.KHAN_FYERS.loadAngelOneScripMaster();
+ }
 })();
 </script>
 <script id="KHAN_WEBVIEW_BOOT_GUARD">
