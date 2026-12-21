@@ -28,6 +28,7 @@ jobs:
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Print Firebase phone-auth signing fingerprints
+        continue-on-error: true
         run: |
           gradle --no-daemon :app:signingReport
       - name: Upload APK
