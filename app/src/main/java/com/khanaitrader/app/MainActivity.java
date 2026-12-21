@@ -118,7 +118,10 @@ public class MainActivity extends Activity {
                 final float x = event.getX() / density;
                 final float y = event.getY() / density;
                 final String js = "(function(){var x=" + x + ",y=" + y + ";var t=document.elementFromPoint(x,y);if(!t)return;var p={bubbles:true,cancelable:true,view:window,clientX:x,clientY:y,button:0,buttons:1};try{t.dispatchEvent(new PointerEvent('pointerdown',Object.assign({pointerId:1,pointerType:'touch',isPrimary:true},p)));t.dispatchEvent(new PointerEvent('pointerup',Object.assign({pointerId:1,pointerType:'touch',isPrimary:true,buttons:0},p)));}catch(e){}t.dispatchEvent(new MouseEvent('mousedown',p));t.dispatchEvent(new MouseEvent('mouseup',Object.assign({},p,{buttons:0})));t.dispatchEvent(new MouseEvent('click',Object.assign({},p,{buttons:0})));try{KHAN_TOUCH_DIAG.onWebEvent('SYNTHETIC CLICK '+t.tagName+'.'+String(t.className||'').slice(0,35));}catch(e){}})();";
-                webView.evaluateJavascript(js, null);
+                webView.evaluateJavascript(js, value -> {
+                    webEventStatus = "JS RESULT: " + (value == null ? "null" : value);
+                    updateTouchDiagnostic();
+                });
             }
             return false;
         });
@@ -129,10 +132,18 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                webEventStatus = "WEB EVENT: page loaded";
+                webEventStatus = "PAGE FINISHED: " + url;
                 updateTouchDiagnostic();
                 view.evaluateJavascript("(function(){['pointerdown','touchstart','click'].forEach(function(n){document.addEventListener(n,function(e){try{KHAN_TOUCH_DIAG.onWebEvent(n+' '+e.target.tagName+'.'+String(e.target.className||'').toString().slice(0,55))}catch(x){}},true)});window.addEventListener('scroll',function(){try{KHAN_TOUCH_DIAG.onWebEvent('SCROLL y='+Math.round(window.scrollY))}catch(x){}},true)})()", null);
             }
+            @Override
+            public void onReceivedError(WebView view, android.webkit.WebResourceRequest request, android.webkit.WebResourceError error) {
+                if (request.isForMainFrame()) {
+                    webEventStatus = "PAGE ERROR: " + error.getErrorCode();
+                    updateTouchDiagnostic();
+                }
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return url == null || !url.startsWith("file:///android_asset/");
