@@ -109,14 +109,6 @@ public class MainActivity extends Activity {
                 super.onPageFinished(view, url);
             }
             @Override
-            public void onReceivedError(WebView view, android.webkit.WebResourceRequest request, android.webkit.WebResourceError error) {
-                if (request.isForMainFrame()) {
-                    webEventStatus = "PAGE ERROR: " + error.getErrorCode();
-                    updateTouchDiagnostic();
-                }
-            }
-
-            @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return url == null || !url.startsWith("file:///android_asset/");
             }
