@@ -173,7 +173,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void subscribeSymbols(String csv, int planLimit) {
             if (csv == null || csv.length() > 100000 || (planLimit != 100 && planLimit != 5000) ||
-                !csv.matches("[A-Za-z0-9:_,-]{1,100000}")) {
+                !csv.matches("[A-Za-z0-9:_&.,-]{1,100000}")) {
                 notifyPage("error", "Invalid symbol subscription request");
                 return;
             }
