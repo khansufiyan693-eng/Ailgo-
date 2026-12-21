@@ -14,6 +14,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import org.json.JSONObject;
+import org.json.JSONArray;
 
 import com.tts.in.websocket.FyersSocket;
 import com.tts.in.websocket.FyersSocketDelegate;
@@ -21,6 +22,11 @@ import com.tts.in.model.FyersClass;
 import in.tts.hsjavalib.ChannelModes;
 import java.util.Arrays;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Set;
 
 
 import java.io.BufferedReader;
@@ -66,6 +72,7 @@ public class MainActivity extends Activity {
         "NSE:DRREDDY-EQ", "NSE:HEROMOTOCO-EQ",
         "NSE:BAJAJ-AUTO-EQ", "NSE:WIPRO-EQ"
     );
+    private final Set<String> subscribedSymbols = Collections.synchronizedSet(new HashSet<>(FYERS_STREAM_SYMBOLS));
 
 
     @Override
@@ -120,6 +127,84 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void startLiveStream() {
             MainActivity.this.startFyersDataSocket();
+        }
+
+        @JavascriptInterface
+        public void loadSymbolMaster() {
+            executor.execute(() -> {
+                HttpURLConnection connection = null;
+                try {
+                    URL url = new URL("https://public.fyers.in/sym_details/NSE_CM_sym_master.json");
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setConnectTimeout(20000);
+                    connection.setReadTimeout(30000);
+                    connection.setRequestProperty("User-Agent", "KHAN-AI-TRADER/1.0");
+                    int status = connection.getResponseCode();
+                    if (status < 200 || status >= 300) throw new Exception("Symbol master HTTP " + status);
+                    StringBuilder body = new StringBuilder();
+                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(), "UTF-8"))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) body.append(line);
+                    }
+                    JSONObject master = new JSONObject(body.toString());
+                    JSONArray result = new JSONArray();
+                    Iterator<String> keys = master.keys();
+                    while (keys.hasNext()) {
+                        String symbol = keys.next();
+                        if (!symbol.startsWith("NSE:") || !symbol.endsWith("-EQ")) continue;
+                        JSONObject details = master.optJSONObject(symbol);
+                        if (details != null && details.has("tradeStatus") && details.optInt("tradeStatus", 1) != 1) continue;
+                        result.put(symbol);
+                    }
+                    final String payload = result.toString();
+                    final String safe = JSONObject.quote(payload);
+                    runOnUiThread(() -> {
+                        if (webView != null) webView.evaluateJavascript("window.onKhanSymbolMaster&&window.onKhanSymbolMaster(" + safe + ");", null);
+                    });
+                } catch (Exception e) {
+                    notifyPage("error", "FYERS NSE symbol master could not be loaded");
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void subscribeSymbols(String csv, int planLimit) {
+            if (csv == null || csv.length() > 100000 || (planLimit != 100 && planLimit != 5000) ||
+                !csv.matches("[A-Za-z0-9:_,-]{1,100000}")) {
+                notifyPage("error", "Invalid symbol subscription request");
+                return;
+            }
+            List<String> additions = new ArrayList<>();
+            synchronized (subscribedSymbols) {
+                for (String symbol : csv.split(",")) {
+                    if (!symbol.matches("NSE:[A-Z0-9&._-]+-EQ")) continue;
+                    if (!subscribedSymbols.contains(symbol)) additions.add(symbol);
+                }
+                if (subscribedSymbols.size() + additions.size() > planLimit) {
+                    notifyPage("error", "FYERS plan limit reached: " + planLimit + " symbols");
+                    return;
+                }
+                subscribedSymbols.addAll(additions);
+            }
+            if (additions.isEmpty()) {
+                notifyPage("connecting", "Selected stocks are already subscribed");
+                return;
+            }
+            FyersSocket socket = fyersDataSocket;
+            if (socket != null) {
+                try {
+                    socket.SubscribeData(additions);
+                    notifyPage("connecting", additions.size() + " additional NSE stocks subscribed");
+                } catch (Exception e) {
+                    synchronized (subscribedSymbols) { subscribedSymbols.removeAll(additions); }
+                    notifyPage("error", "Could not subscribe selected stocks");
+                }
+            } else {
+                startFyersDataSocket();
+            }
         }
 
         @JavascriptInterface
@@ -346,7 +431,9 @@ public void getOptionChain(String symbol, String strikeCount, String expiry, Str
     }
 
     private void socketSubscribe(FyersSocket socket) {
-        socket.SubscribeData(FYERS_STREAM_SYMBOLS);
+        List<String> symbols;
+        synchronized (subscribedSymbols) { symbols = new ArrayList<>(subscribedSymbols); }
+        socket.SubscribeData(symbols);
         fyersStreamStarting = false;
     }
 
