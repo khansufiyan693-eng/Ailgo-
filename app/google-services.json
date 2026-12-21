@@ -1,0 +1,28 @@
+{
+  "project_info": {
+    "project_number": "56136199795",
+    "project_id": "khan-ai-trader",
+    "storage_bucket": "khan-ai-trader.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:56136199795:android:86db6f3eb6ff5aa3ee0406",
+        "android_client_info": {
+          "package_name": "com.khanaitrader.app"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "AIzaSyA3CyjOaEv2vutQZS1ztSp1DmD15_qAgLA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
