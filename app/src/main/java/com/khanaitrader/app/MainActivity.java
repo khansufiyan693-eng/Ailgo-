@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Build;
 import android.view.Window;
+import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -91,6 +92,16 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        settings.setAllowFileAccessFromFileURLs(true);
+        settings.setAllowUniversalAccessFromFileURLs(true);
+
+        webView.setClickable(true);
+        webView.setFocusable(true);
+        webView.setFocusableInTouchMode(true);
+        webView.setVerticalScrollBarEnabled(true);
+        webView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        webView.setOnTouchListener((view, event) -> false);
 
         webView.addJavascriptInterface(new FyersBridge(), "KHAN_FYERS");
         webView.setWebViewClient(new WebViewClient() {
@@ -105,7 +116,14 @@ public class MainActivity extends Activity {
                 return !url.startsWith("file:///android_asset/");
             }
         });
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
+                android.util.Log.e("KHAN_WEBVIEW", message.message() + " @ " +
+                    message.sourceId() + ":" + message.lineNumber());
+                return true;
+            }
+        });
 
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
