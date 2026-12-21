@@ -164,7 +164,7 @@ public class MainActivity extends Activity {
         touchDiag.setTypeface(android.graphics.Typeface.MONOSPACE);
         touchDiag.setBackgroundColor(android.graphics.Color.rgb(17, 24, 39));
         touchDiag.setPadding(dp(10), dp(8), dp(10), dp(8));
-        touchDiag.setText("KHAN TOUCH DIAGNOSTICS\\nNATIVE TOUCH: waiting\\nWEB EVENT: waiting");
+        touchDiag.setText("KHAN TOUCH DIAGNOSTICS\nNATIVE TOUCH: waiting\nWEB EVENT: waiting");
         FrameLayout.LayoutParams diagParams = new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -595,7 +595,7 @@ public void getOptionChain(String symbol, String strikeCount, String expiry, Str
     private void updateTouchDiagnostic() {
         runOnUiThread(() -> {
             if (touchDiag != null) {
-                touchDiag.setText("KHAN TOUCH DIAGNOSTICS\\n" + nativeTouchStatus + "\\n" + webEventStatus);
+                touchDiag.setText("KHAN TOUCH DIAGNOSTICS\n" + nativeTouchStatus + "\n" + webEventStatus);
             }
         });
     }
