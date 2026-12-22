@@ -48,6 +48,10 @@ public class MainActivity extends Activity {
     private static final int PICK_TOKEN_FILE = 721;
     private static final String APP_ID = "L687OPYY22-100";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    // Keep quote REST requests independent from SDK/WebSocket connection work.
+    // ConnectHSM may block while negotiating; it must never starve quote polling.
+    private final ExecutorService fyersRestExecutor = Executors.newFixedThreadPool(2);
+    private final ExecutorService fyersSocketExecutor = Executors.newSingleThreadExecutor();
 
     private volatile FyersSocket fyersDataSocket;
     private volatile boolean fyersStreamStarting = false;
@@ -357,7 +361,7 @@ public class MainActivity extends Activity {
                 return;
             }
 
-            executor.execute(() -> {
+            fyersRestExecutor.execute(() -> {
                 HttpURLConnection connection = null;
                 String result;
 
@@ -497,7 +501,7 @@ public class MainActivity extends Activity {
         }
 
         fyersStreamStarting = true;
-        executor.execute(() -> {
+        fyersSocketExecutor.execute(() -> {
             try {
                 FyersClass fyers = FyersClass.getInstance();
                 fyers.clientId = APP_ID;
@@ -715,6 +719,8 @@ public class MainActivity extends Activity {
             webView = null;
         }
         executor.shutdownNow();
+        fyersRestExecutor.shutdownNow();
+        fyersSocketExecutor.shutdownNow();
         super.onDestroy();
     }
 }
