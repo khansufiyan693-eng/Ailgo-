@@ -233,13 +233,6 @@
         const lots = Math.min(requestedLots, affordableLots);
         if (!(lots > 0)) continue;
         const qty = lots * lot;
-        const entry = c.price;
-        const stop = +(entry * 0.92).toFixed(2);
-        const target = +(entry * 1.20).toFixed(2);
-        const quote = {
-          verified: true, source: "FYERS", timestamp: c.chainReceivedAt,
-          underlyingTimestamp: c.quote.receivedAt, mode: "PAPER_ONLY"
-        };
         const indicators = {
           trend: true, volume: c.volume > 0, oi: c.oi > 0,
           priceAction: c.score >= 65, marketRegime: true
