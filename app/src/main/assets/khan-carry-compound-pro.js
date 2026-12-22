@@ -116,7 +116,7 @@
     const buyCost=entry*qty+charges(entry*qty,"BUY");
     if(buyCost>state.capital)return null;
     return {symbol,entry,target,qty,buyCost,estimatedNetAtTarget:netAt(entry,target,qty),
-      drawdownPct:drawdown*100,recoveryPct:recovery*100,quote:q,
+      drawdownPct:drawdown*100,recoveryPct:recovery*100,
       quote:{...q,verified:true,mode:"PAPER_ONLY"},
       deliveryEligibleAt:Date.now()+CFG.settlementDays*24*60*60*1000,
       status:"PENDING_BUY",strategy:"PULLBACK_REBOUND",stopLoss:null};
@@ -186,12 +186,12 @@
     p.exitReason=exit.reason;p.exitedAt=Date.now();
     emit("position-closed",{position:p});return p;
   }
-  function start(options) {
+  function restorePositions(positions) {\n    state.openPositions=Array.isArray(positions)?positions.filter(p=>p&&p.status==="OPEN"&&p.symbol&&num(p.entry)>0&&num(p.qty)>0).map(p=>Object.assign({},p,{stopLoss:null})):[];\n    return state.openPositions.length;\n  }\n  function start(options) {
     const o=options||{};
     state.mode=o.mode==="MANUAL"?"MANUAL":"AUTO";
     state.symbols=(Array.isArray(o.symbols)&&o.symbols.length?o.symbols:AUTO_UNIVERSE)
       .map(x=>String(x).toUpperCase().replace(/[^A-Z0-9&.-]/g,"")).filter(Boolean).slice(0,CFG.maxSymbols);
-    state.capital=Math.max(0,num(o.capital)||0);
+    state.capital=Math.max(0,num(o.capital)||0);\n    if(Array.isArray(o.positions))restorePositions(o.positions);
     state.quantity=Math.max(1,Math.floor(num(o.quantity)||1));
     if(!state.capital){status("Set available paper capital before starting.","CAPITAL_REQUIRED");return false}
     state.running=true;
@@ -211,7 +211,7 @@
   }
   function on(fn){if(typeof fn!=="function")return()=>{};state.listeners.add(fn);return()=>state.listeners.delete(fn)}
   w.KHAN_CARRY_COMPOUND_PRO=Object.freeze({
-    config:CFG,autoUniverse:AUTO_UNIVERSE.slice(),start,stop,scan,remember,
+    config:CFG,autoUniverse:AUTO_UNIVERSE.slice(),start,stop,scan,remember,restorePositions,
     evaluateExits,registerBuy,registerSell,on,
     getState:()=>({running:state.running,busy:state.busy,mode:state.mode,
       symbols:state.symbols.slice(),capital:state.capital,quantity:state.quantity,
