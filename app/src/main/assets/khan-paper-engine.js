@@ -242,7 +242,7 @@
         };
         if (w.KHAN_LIVE_SYMBOLS && !w.KHAN_LIVE_SYMBOLS.includes(c.symbol)) w.KHAN_LIVE_SYMBOLS.push(c.symbol);
         if (w.KHAN_FYERS && typeof w.KHAN_FYERS.subscribeSymbols === "function") {
-          try { w.KHAN_FYERS.subscribeSymbols(c.symbol, 100); } catch (_) {}
+          try { w.KHAN_FYERS.subscribeSymbols(c.symbol, 100); state.activeOptionSymbols.add(c.symbol); } catch (_) {}
         }
         const optionQuote = await waitForLiveQuote(c.symbol, 10000);
         if (!optionQuote || Math.abs(optionQuote.lp - c.price) / c.price > 0.07) continue;
@@ -299,6 +299,15 @@
     else if (finite(position.target) > 0 && price >= finite(position.target)) exit = { reason: "Target Hit", price };
     return { position: updated, exit };
   }
+  function releaseOption(symbol) {
+    const value = String(symbol || "");
+    if (!/^(NSE|BSE):[A-Z0-9&._-]{3,40}(CE|PE)$/.test(value)) return;
+    state.activeOptionSymbols.delete(value);
+    delete state.quoteHistory[value];
+    if (Array.isArray(w.KHAN_LIVE_SYMBOLS)) w.KHAN_LIVE_SYMBOLS = w.KHAN_LIVE_SYMBOLS.filter(x => x !== value);
+    if (w.KHAN_LIVE_PRICES) delete w.KHAN_LIVE_PRICES[value];
+    try { if (w.KHAN_FYERS && typeof w.KHAN_FYERS.unsubscribeSymbols === "function") w.KHAN_FYERS.unsubscribeSymbols(value); } catch (_) {}
+  }
   function start() { state.running = true; status("Paper engine armed — waiting for valid FYERS signals.", "ARMED"); }
   function stop() { state.running = false; status("New entries stopped. Existing paper positions still require exit monitoring.", "STOPPED"); }
   function on(fn) { if (typeof fn !== "function") return function(){}; state.listeners.add(fn); return ()=>state.listeners.delete(fn); }
@@ -312,7 +321,7 @@
   });
   w.KHAN_PAPER_ENGINE = Object.freeze({
     indexes: INDEXES.map(x=>({key:x.key,symbol:x.symbol})),
-    start, stop, on, scanNifty, liveQuote, marketBias, trailPosition,
+    start, stop, on, scanNifty, liveQuote, marketBias, trailPosition, releaseOption,
     getState: () => ({ running:state.running,busy:state.busy,lastStatus:state.lastStatus,lastScanAt:state.lastScanAt,activeOptionSymbols:Array.from(state.activeOptionSymbols) }),
     paperOnly: true,
     version: "1.0.0"
