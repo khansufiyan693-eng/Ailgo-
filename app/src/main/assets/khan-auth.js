@@ -87,18 +87,41 @@
   function restore(payload) {
     var data;
     try { data = JSON.parse(payload || "{}"); } catch (_) { data = null; }
-    if (!data || typeof data !== "object" || Array.isArray(data)) { show("Cloud backup could not be read. Local data has not been changed."); return; }
-    var current = snapshot(), same = JSON.stringify(current) === JSON.stringify(data);
-    if (!same) {
-      syncing = true;
-      try {
-        original.clear.call(localStorage);
-        Object.keys(data).forEach(function (k) { if (typeof data[k] === "string") original.setItem.call(localStorage, k, data[k]); });
-      } finally { syncing = false; }
-      location.reload();
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      show("Cloud backup could not be read. Local data has not been changed.");
       return;
     }
-    ready = true; overlay.style.display = "none"; logoutBtn.style.display = "block";
+    var current = snapshot(), keys = Object.keys(data), same = keys.length === Object.keys(current).length;
+    if (same) {
+      for (var i = 0; i < keys.length; i++) {
+        if (typeof data[keys[i]] !== "string" || current[keys[i]] !== data[keys[i]]) { same = false; break; }
+      }
+    }
+    var uid = "";
+    try { uid = bridge.getUid() || ""; } catch (_) {}
+    var reloadKey = "__KHAN_CLOUD_RESTORE_RELOAD__" + uid;
+    if (!same) {
+      var alreadyReloaded = false;
+      try { alreadyReloaded = sessionStorage.getItem(reloadKey) === "1"; } catch (_) {}
+      if (!alreadyReloaded) {
+        syncing = true;
+        try {
+          original.clear.call(localStorage);
+          keys.forEach(function (k) {
+            if (typeof data[k] === "string") original.setItem.call(localStorage, k, data[k]);
+          });
+          try { sessionStorage.setItem(reloadKey, "1"); } catch (_) {}
+        } finally { syncing = false; }
+        location.reload();
+        return;
+      }
+      // The cloud snapshot has already been applied during this page session.
+      // Do not reload forever if app startup adds version-specific default keys.
+    }
+    try { sessionStorage.removeItem(reloadKey); } catch (_) {}
+    ready = true;
+    if (overlay) overlay.style.display = "none";
+    if (logoutBtn) logoutBtn.style.display = "block";
   }
 
   window.khanCloudStateLoaded = function (payload) { restore(payload); };
