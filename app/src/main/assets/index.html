@@ -3215,7 +3215,7 @@ window.onKhanFyersLotSize=function(id,lot,symbol){
  window.KHAN_PENDING_FYERS_OPTION=null;
  status("Verified FYERS contract • Lot size "+lot+" • PAPER ONLY");
 };
-window.onKhanFyersOptionChain=function(id,raw){try{window.dispatchEvent(new CustomEvent("khan-fyers-chain",{detail:{id:id,raw:raw}}));}catch(e){}if(!pending[id])return;delete pending[id];try{var d=typeof raw==="string"?JSON.parse(raw):raw;if(!d||d.s!=="ok"||!d.data)throw Error(d&&d.message?d.message:"Request failed");render(d.data)}catch(e){status("FYERS ERROR: "+(e.message||"Unavailable"))}};
+window.onKhanFyersOptionChain=function(id,raw){try{window.dispatchEvent(new CustomEvent("khan-fyers-chain",{detail:{id:id,raw:raw,receivedAt:Date.now()}}));}catch(e){}if(!pending[id])return;delete pending[id];try{var d=typeof raw==="string"?JSON.parse(raw):raw;if(!d||d.s!=="ok"||!d.data)throw Error(d&&d.message?d.message:"Request failed");render(d.data)}catch(e){status("FYERS ERROR: "+(e.message||"Unavailable"))}};
  el("kfo-load").onclick=load;
  if(window.KHAN_FYERS&&window.KHAN_FYERS.hasToken())load();
 })();
