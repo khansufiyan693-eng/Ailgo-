@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.os.Build;
 import android.view.Window;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -105,44 +104,6 @@ public class MainActivity extends Activity {
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);
 
-        // Keep Chromium's original touch stream. If Android receives a tap but
-        // WebView fails to emit DOM click, dispatch one guarded DOM click.
-        final float[] tapStart = new float[2];
-        final boolean[] tapMoved = new boolean[1];
-        final int tapSlop = android.view.ViewConfiguration.get(this).getScaledTouchSlop();
-        webView.setOnTouchListener((view, event) -> {
-            int action = event.getActionMasked();
-            if (action == MotionEvent.ACTION_DOWN) {
-                tapStart[0] = event.getX();
-                tapStart[1] = event.getY();
-                tapMoved[0] = false;
-                if (view.getParent() != null) view.getParent().requestDisallowInterceptTouchEvent(true);
-            } else if (action == MotionEvent.ACTION_MOVE) {
-                float dx = event.getX() - tapStart[0];
-                float dy = event.getY() - tapStart[1];
-                if (dx * dx + dy * dy > tapSlop * tapSlop) tapMoved[0] = true;
-            } else if (action == MotionEvent.ACTION_UP) {
-                if (view.getParent() != null) view.getParent().requestDisallowInterceptTouchEvent(false);
-                float dx = event.getX() - tapStart[0];
-                float dy = event.getY() - tapStart[1];
-                if (!tapMoved[0] && dx * dx + dy * dy <= tapSlop * tapSlop) {
-                    final float density = getResources().getDisplayMetrics().density;
-                    final float scale = webView.getScale() > 0f ? webView.getScale() : 1f;
-                    final float cssX = (event.getX() / density) / scale;
-                    final float cssY = (event.getY() / density) / scale;
-                    webView.postDelayed(() -> {
-                        if (webView != null) webView.evaluateJavascript(
-                            "window.__KHAN_NATIVE_TAP && window.__KHAN_NATIVE_TAP(" + cssX + "," + cssY + ");",
-                            null
-                        );
-                    }, 280);
-                }
-            } else if (action == MotionEvent.ACTION_CANCEL) {
-                tapMoved[0] = true;
-                if (view.getParent() != null) view.getParent().requestDisallowInterceptTouchEvent(false);
-            }
-            return false;
-        });
         webView.setVerticalScrollBarEnabled(true);
         webView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         webView.addJavascriptInterface(new FyersBridge(), "KHAN_FYERS");
@@ -184,13 +145,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        FrameLayout appRoot = new FrameLayout(this);
-        appRoot.addView(webView, new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT
-        ));
-
-        setContentView(appRoot);
+        setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
         if (getSharedPreferences("fyers_private", MODE_PRIVATE)
                 .contains("access_token")) {
