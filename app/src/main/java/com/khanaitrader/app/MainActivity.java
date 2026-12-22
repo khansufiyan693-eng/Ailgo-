@@ -112,7 +112,6 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                view.postDelayed(() -> showStartupDiagnostic("App screen did not become visible"), 10000);
             }
 
             @Override
