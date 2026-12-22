@@ -240,10 +240,7 @@
           trend: true, volume: c.volume > 0, oi: c.oi > 0,
           priceAction: c.score >= 65, marketRegime: true
         };
-        if (w.KHAN_LIVE_SYMBOLS && !w.KHAN_LIVE_SYMBOLS.includes(c.symbol)) w.KHAN_LIVE_SYMBOLS.push(c.symbol);
-        if (w.KHAN_FYERS && typeof w.KHAN_FYERS.subscribeSymbols === "function") {
-          try { w.KHAN_FYERS.subscribeSymbols(c.symbol, 100); state.activeOptionSymbols.add(c.symbol); } catch (_) {}
-        }
+        ensureOptionSubscribed(c.symbol);
         const optionQuote = await waitForLiveQuote(c.symbol, 10000);
         if (!optionQuote || Math.abs(optionQuote.lp - c.price) / c.price > 0.07) continue;
         const entry = finite(optionQuote.lp);
@@ -299,6 +296,16 @@
     else if (finite(position.target) > 0 && price >= finite(position.target)) exit = { reason: "Target Hit", price };
     return { position: updated, exit };
   }
+  function ensureOptionSubscribed(symbol) {
+    const value = String(symbol || "");
+    if (!/^(NSE|BSE):[A-Z0-9&._-]{3,40}(CE|PE)$/.test(value)) return false;
+    if (Array.isArray(w.KHAN_LIVE_SYMBOLS) && !w.KHAN_LIVE_SYMBOLS.includes(value)) w.KHAN_LIVE_SYMBOLS.push(value);
+    if (!state.activeOptionSymbols.has(value) && w.KHAN_FYERS && typeof w.KHAN_FYERS.subscribeSymbols === "function") {
+      try { w.KHAN_FYERS.subscribeSymbols(value, 100); state.activeOptionSymbols.add(value); }
+      catch (_) { return false; }
+    }
+    return true;
+  }
   function releaseOption(symbol) {
     const value = String(symbol || "");
     if (!/^(NSE|BSE):[A-Z0-9&._-]{3,40}(CE|PE)$/.test(value)) return;
@@ -321,7 +328,7 @@
   });
   w.KHAN_PAPER_ENGINE = Object.freeze({
     indexes: INDEXES.map(x=>({key:x.key,symbol:x.symbol})),
-    start, stop, on, scanNifty, liveQuote, marketBias, trailPosition, releaseOption,
+    start, stop, on, scanNifty, liveQuote, marketBias, trailPosition, ensureOptionSubscribed, releaseOption,
     getState: () => ({ running:state.running,busy:state.busy,lastStatus:state.lastStatus,lastScanAt:state.lastScanAt,activeOptionSymbols:Array.from(state.activeOptionSymbols) }),
     paperOnly: true,
     version: "1.0.0"
