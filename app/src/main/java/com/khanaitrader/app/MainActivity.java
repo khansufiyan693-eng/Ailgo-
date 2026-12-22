@@ -44,6 +44,8 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private final java.util.Map<String, Integer> fyersOptionLotCache = java.util.Collections.synchronizedMap(new java.util.HashMap<>());
+    private final java.util.Map<String, org.json.JSONObject> fyersFoMasterCache = java.util.Collections.synchronizedMap(new java.util.HashMap<>());
     private volatile String lastWebError = "";
     private static final int PICK_TOKEN_FILE = 721;
     private static final String APP_ID = "L687OPYY22-100";
@@ -407,24 +409,37 @@ public class MainActivity extends Activity {
             new Thread(() -> {
                 int lot = 0;
                 try {
-                    String master = symbol.startsWith("BSE:")
-                        ? "https://public.fyers.in/sym_details/BSE_FO_sym_master.json"
-                        : "https://public.fyers.in/sym_details/NSE_FO_sym_master.json";
-                    java.net.HttpURLConnection c = (java.net.HttpURLConnection)
-                        new java.net.URL(master).openConnection();
-                    c.setRequestMethod("GET");
-                    c.setConnectTimeout(15000);
-                    c.setReadTimeout(20000);
-                    StringBuilder body = new StringBuilder();
-                    try (java.io.BufferedReader r = new java.io.BufferedReader(
-                        new java.io.InputStreamReader(c.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
-                        String line;
-                        while ((line = r.readLine()) != null) body.append(line);
+                    Integer cachedLot = fyersOptionLotCache.get(symbol);
+                    if (cachedLot != null) {
+                        lot = cachedLot;
+                    } else {
+                        String exchange = symbol.startsWith("BSE:") ? "BSE" : "NSE";
+                        org.json.JSONObject root = fyersFoMasterCache.get(exchange);
+                        if (root == null) {
+                            synchronized (fyersFoMasterCache) {
+                                root = fyersFoMasterCache.get(exchange);
+                                if (root == null) {
+                                    String master = "https://public.fyers.in/sym_details/" + exchange + "_FO_sym_master.json";
+                                    java.net.HttpURLConnection c = (java.net.HttpURLConnection)
+                                        new java.net.URL(master).openConnection();
+                                    c.setRequestMethod("GET");
+                                    c.setConnectTimeout(15000);
+                                    c.setReadTimeout(25000);
+                                    StringBuilder body = new StringBuilder();
+                                    try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                                        new java.io.InputStreamReader(c.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+                                        String line;
+                                        while ((line = reader.readLine()) != null) body.append(line);
+                                    } finally { c.disconnect(); }
+                                    root = new org.json.JSONObject(body.toString());
+                                    fyersFoMasterCache.put(exchange, root);
+                                }
+                            }
+                        }
+                        org.json.JSONObject item = root.optJSONObject(symbol);
+                        if (item != null) lot = item.optInt("minLotSize", 0);
+                        if (lot > 0) fyersOptionLotCache.put(symbol, lot);
                     }
-                    c.disconnect();
-                    org.json.JSONObject root = new org.json.JSONObject(body.toString());
-                    org.json.JSONObject item = root.optJSONObject(symbol);
-                    if (item != null) lot = item.optInt("minLotSize", 0);
                 } catch (Exception ignored) {}
                 final int result = lot;
                 webView.post(() -> webView.evaluateJavascript(
