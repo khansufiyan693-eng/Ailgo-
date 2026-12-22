@@ -268,8 +268,6 @@ public class MainActivity extends Activity {
                     runOnUiThread(() -> {
                         if (webView != null) webView.evaluateJavascript(
                             "window.onKhanAngelOneScripMaster&&window.onKhanAngelOneScripMaster(" + payload + ");", null);
-                        if (nativeTouchStatus != null) nativeTouchStatus.setText(
-                            "ANGEL ONE MASTER READY • " + finalEquityCount + " EQUITY • " + finalDerivativeCount + " F&O");
                     });
                 } catch (Exception e) {
                     final String message = e.getMessage() == null ? "Download failed" : e.getMessage();
