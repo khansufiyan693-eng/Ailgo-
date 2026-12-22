@@ -45,7 +45,6 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private WebView webView;
-    private TextView nativeTouchStatus;
     private volatile String lastWebError = "";
     private static final int PICK_TOKEN_FILE = 721;
     private static final String APP_ID = "L687OPYY22-100";
@@ -105,13 +104,36 @@ public class MainActivity extends Activity {
         webView.setClickable(true);
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);
+        // Capture taps on the WebView itself, not at Activity/raw-screen level.
+        // Return false so Chromium always receives the original touch sequence.
+        final float[] touchStart = new float[2];
+        final boolean[] touchMoved = new boolean[1];
         webView.setOnTouchListener((v, event) -> {
-            android.view.ViewParent parent = v.getParent();
             int action = event.getActionMasked();
-            if (parent != null && (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE)) {
-                parent.requestDisallowInterceptTouchEvent(true);
-            } else if (parent != null && (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL)) {
-                parent.requestDisallowInterceptTouchEvent(false);
+            float x = event.getX(), y = event.getY();
+            int slop = android.view.ViewConfiguration.get(MainActivity.this).getScaledTouchSlop();
+            if (action == MotionEvent.ACTION_DOWN) {
+                touchStart[0] = x; touchStart[1] = y; touchMoved[0] = false;
+                v.getParent().requestDisallowInterceptTouchEvent(true);
+            } else if (action == MotionEvent.ACTION_MOVE) {
+                float dx=x-touchStart[0], dy=y-touchStart[1];
+                if (dx*dx+dy*dy > slop*slop) touchMoved[0]=true;
+            } else if (action == MotionEvent.ACTION_UP) {
+                v.getParent().requestDisallowInterceptTouchEvent(false);
+                float dx=x-touchStart[0], dy=y-touchStart[1];
+                if (!touchMoved[0] && dx*dx+dy*dy <= slop*slop) {
+                    final float density=getResources().getDisplayMetrics().density;
+                    final float scale=webView.getScale()>0f?webView.getScale():1f;
+                    final float tapX=(x/density)/scale, tapY=(y/density)/scale;
+                    webView.postDelayed(() -> {
+                        if (webView==null) return;
+                        String js="(function(){try{return window.__khanNativeTap ? window.__khanNativeTap("+tapX+","+tapY+") : 'bridge-missing';}catch(e){return 'js-error:'+String(e);}})()";
+                        webView.evaluateJavascript(js,null);
+                    },180);
+                }
+            } else if (action == MotionEvent.ACTION_CANCEL) {
+                touchMoved[0]=true;
+                v.getParent().requestDisallowInterceptTouchEvent(false);
             }
             return false;
         });
@@ -123,7 +145,6 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (nativeTouchStatus != null) nativeTouchStatus.setText("WEB EVENT WAITING • PAGE READY • TAP SCREEN");
                 view.postDelayed(() -> showStartupDiagnostic("App screen did not become visible"), 10000);
             }
 
@@ -164,22 +185,6 @@ public class MainActivity extends Activity {
             FrameLayout.LayoutParams.MATCH_PARENT
         ));
 
-        nativeTouchStatus = new TextView(this);
-        nativeTouchStatus.setText("WEB EVENT WAITING • PAGE STARTING");
-        nativeTouchStatus.setTextColor(0xFFFFFFFF);
-        nativeTouchStatus.setTextSize(10);
-        nativeTouchStatus.setGravity(Gravity.CENTER);
-        nativeTouchStatus.setSingleLine(true);
-        nativeTouchStatus.setBackgroundColor(0xDD111827);
-        nativeTouchStatus.setClickable(false);
-        nativeTouchStatus.setFocusable(false);
-        nativeTouchStatus.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        FrameLayout.LayoutParams touchStatusParams = new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, (int) (26 * getResources().getDisplayMetrics().density),
-            Gravity.TOP
-        );
-        appRoot.addView(nativeTouchStatus, touchStatusParams);
-
         setContentView(appRoot);
         webView.loadUrl("file:///android_asset/index.html");
         if (getSharedPreferences("fyers_private", MODE_PRIVATE)
@@ -194,68 +199,6 @@ public class MainActivity extends Activity {
                 this::handleSystemBack
             );
         }
-    }
-
-    private float nativeTouchDownX;
-    private float nativeTouchDownY;
-    private boolean nativeTouchCancelled;
-    private long nativeTouchDownAt;
-
-    @Override
-    public boolean dispatchTouchEvent(MotionEvent event) {
-        int action = event.getActionMasked();
-        if (action == MotionEvent.ACTION_DOWN) {
-            nativeTouchDownX = event.getX();
-            nativeTouchDownY = event.getY();
-            nativeTouchDownAt = android.os.SystemClock.uptimeMillis();
-            nativeTouchCancelled = false;
-            if (nativeTouchStatus != null) nativeTouchStatus.setText("ANDROID TOUCH DOWN • WEB EVENT CHECK");
-        } else if (action == MotionEvent.ACTION_MOVE) {
-            if (nativeTouchStatus != null) nativeTouchStatus.setText("ANDROID TOUCH MOVE • SCROLL INPUT RECEIVED");
-        } else if (action == MotionEvent.ACTION_CANCEL) {
-            nativeTouchCancelled = true;
-            if (nativeTouchStatus != null) nativeTouchStatus.setText("ANDROID TOUCH CANCEL");
-        }
-
-        boolean handled = super.dispatchTouchEvent(event);
-
-        if (action == MotionEvent.ACTION_UP) {
-            if (nativeTouchStatus != null) nativeTouchStatus.setText("ANDROID TOUCH UP • WEB EVENT CHECK");
-            long duration = android.os.SystemClock.uptimeMillis() - nativeTouchDownAt;
-            float endDx = event.getX() - nativeTouchDownX;
-            float endDy = event.getY() - nativeTouchDownY;
-            int slop = android.view.ViewConfiguration.get(this).getScaledTouchSlop();
-            // Judge a tap by final finger displacement, not by any intermediate MOVE.
-            // Android may emit small MOVE events during an otherwise stationary tap.
-            boolean isTap = !nativeTouchCancelled && duration < 1000
-                && event.getPointerCount() == 1
-                && (endDx * endDx) + (endDy * endDy) <= (slop * slop);
-            if (isTap && webView != null) {
-                final float rawX = event.getRawX();
-                final float rawY = event.getRawY();
-                webView.postDelayed(() -> {
-                    if (webView != null) {
-                        int[] location = new int[2];
-                        webView.getLocationOnScreen(location);
-                        float density = getResources().getDisplayMetrics().density;
-                        float pageScale = webView.getScale();
-                        if (pageScale <= 0f) pageScale = 1f;
-                        final float tapX = ((rawX - location[0]) / density) / pageScale;
-                        final float tapY = ((rawY - location[1]) / density) / pageScale;
-                        String script = "(function(){try{return window.__khanNativeTap"
-                            + " ? window.__khanNativeTap(" + tapX + "," + tapY + ")"
-                            + " : 'bridge-missing';}catch(e){return 'js-error:'+String(e);}})()";
-                        webView.evaluateJavascript(script, result -> {
-                            if (nativeTouchStatus != null) {
-                                String outcome = result == null ? "null" : result.replace("\\\"","").replace("\\\\n"," ");
-                                nativeTouchStatus.setText("NATIVE TAP • " + outcome);
-                            }
-                        });
-                    }
-                }, 120);
-            }
-        }
-        return handled;
     }
 
     private class FyersBridge {
