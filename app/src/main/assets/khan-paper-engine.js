@@ -83,7 +83,7 @@
       };
       const onChain = ev => {
         const d = ev && ev.detail;
-        if (d && d.id === id) finish(d.raw);
+        if (d && d.id === id) finish(d);
       };
       const timer = setTimeout(() => finish(null), CHAIN_TIMEOUT);
       w.addEventListener("khan-fyers-chain", onChain);
@@ -168,9 +168,11 @@
       for (const index of INDEXES) {
         const bias = marketBias(index);
         if (!bias || bias.direction === "SIDEWAYS") continue;
-        const chainRaw = await requestChain(index);
-        const chain = unpackChain(chainRaw);
-        if (!chain) continue;
+        const chainResult = await requestChain(index);
+        if (!chainResult || !chainResult.raw || Date.now() - chainResult.receivedAt > MAX_QUOTE_AGE) continue;
+        const chain = unpackChain(chainResult.raw);
+        const freshUnderlying = liveQuote(index.symbol);
+        if (!chain || !freshUnderlying) continue;
         const rows = chain.rows.filter(x => finite(x.strike_price) > 0);
         let best = null;
         rows.forEach(row => {
@@ -182,7 +184,8 @@
             underlying: index.key, underlyingSymbol: index.symbol, symbol,
             strike: finite(row.strike_price), expiry: chain.data.expiry || "",
             expiryData: chain.data.expiryData || [], bias: bias.direction,
-            underlyingPrice: finite(bias.quote.lp), quote: bias.quote
+            underlyingPrice: finite(freshUnderlying.lp), quote: freshUnderlying,
+            chainReceivedAt: chainResult.receivedAt
           });
           if (!best || candidate.score > best.score) best = candidate;
         });
@@ -191,7 +194,7 @@
       candidates.sort((a,b)=>b.score-a.score);
       for (const c of candidates) {
         const lot = await requestLot(c.symbol);
-        if (!(lot > 0)) continue;
+        if (!(lot > 0) || Date.now() - c.chainReceivedAt > MAX_QUOTE_AGE || !liveQuote(c.underlyingSymbol)) continue;
         const capital = Math.max(0, finite(opts.capital) || 0);
         const requestedLots = Math.max(1, Math.floor(finite(opts.lots) || 1));
         const affordableLots = Math.floor(capital / (c.price * lot * 1.02));
@@ -202,7 +205,7 @@
         const stop = +(entry * 0.92).toFixed(2);
         const target = +(entry * 1.20).toFixed(2);
         const quote = {
-          verified: true, source: "FYERS", timestamp: Date.now(),
+          verified: true, source: "FYERS", timestamp: c.chainReceivedAt,
           underlyingTimestamp: c.quote.receivedAt, mode: "PAPER_ONLY"
         };
         const indicators = {
