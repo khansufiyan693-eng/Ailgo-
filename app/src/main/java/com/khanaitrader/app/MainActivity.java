@@ -350,8 +350,7 @@ public class MainActivity extends Activity {
                         active.UnSubscribeData(removals);
                         notifyPage("connecting", removals.size() + " closed option contract subscription(s) released");
                     } catch (Exception e) {
-                        synchronized (subscribedSymbols) { subscribedSymbols.addAll(removals); }
-                        notifyPage("error", "Could not release closed option contract subscription");
+                        notifyPage("error", "Closed option contract removed from reconnect list; socket refresh will clear any lingering server subscription");
                     }
                 });
             }
