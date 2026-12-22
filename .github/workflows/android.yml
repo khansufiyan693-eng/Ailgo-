@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [ main, master, smartapi-live-paper-prep, paper-live-three-algo ]
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
