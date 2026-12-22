@@ -57,6 +57,14 @@ public class MainActivity extends Activity {
 
     private volatile FyersSocket fyersDataSocket;
     private volatile boolean fyersStreamStarting = false;
+    private volatile boolean fyersReconnectScheduled = false;
+    private volatile boolean fyersShutdown = false;
+    private int fyersReconnectAttempts = 0;
+    private final android.os.Handler fyersReconnectHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable fyersReconnectRunnable = () -> {
+        synchronized (MainActivity.this) { fyersReconnectScheduled = false; }
+        startFyersDataSocket();
+    };
 
     private static final List<String> FYERS_STREAM_SYMBOLS = Arrays.asList(
         "NSE:NIFTY50-INDEX", "NSE:NIFTYBANK-INDEX",
@@ -537,8 +545,21 @@ public class MainActivity extends Activity {
     }
 
 
+    private synchronized void scheduleFyersReconnect() {
+        if (fyersShutdown || fyersReconnectScheduled || isFinishing() || isDestroyed()) return;
+        String token = getSharedPreferences("fyers_private", MODE_PRIVATE).getString("access_token", "");
+        if (token == null || token.isEmpty()) return;
+        long delayMs = Math.min(60000L, 3000L * (1L << Math.min(fyersReconnectAttempts, 4)));
+        fyersReconnectAttempts++;
+        fyersReconnectScheduled = true;
+        fyersReconnectHandler.removeCallbacks(fyersReconnectRunnable);
+        fyersReconnectHandler.postDelayed(fyersReconnectRunnable, delayMs);
+    }
+
     private synchronized void startFyersDataSocket() {
-        if (fyersStreamStarting || fyersDataSocket != null) return;
+        if (fyersShutdown || fyersStreamStarting || fyersDataSocket != null) return;
+        fyersReconnectHandler.removeCallbacks(fyersReconnectRunnable);
+        fyersReconnectScheduled = false;
 
         String token = getSharedPreferences("fyers_private", MODE_PRIVATE)
             .getString("access_token", "");
@@ -557,6 +578,9 @@ public class MainActivity extends Activity {
                 FyersSocket socket = new FyersSocket(3);
                 socket.webSocketDelegate = new FyersSocketDelegate() {
                     @Override public void OnOpen(String message) {
+                        fyersReconnectAttempts = 0;
+                        fyersReconnectHandler.removeCallbacks(fyersReconnectRunnable);
+                        fyersReconnectScheduled = false;
                         try {
                             socketSubscribe(socket);
                             notifyPage("connecting", "FYERS Data Socket connected; waiting for ticks");
@@ -577,12 +601,17 @@ public class MainActivity extends Activity {
                         forwardFyersTick(data);
                     }
                     @Override public void OnError(JSONObject data) {
-                        notifyPage("error", "FYERS Data Socket error");
+                        fyersDataSocket = null;
+                        fyersStreamStarting = false;
+                        notifyPage("error", "FYERS Data Socket error; automatic reconnect scheduled");
+                        try { socket.CloseHSM(); } catch (Exception ignored) {}
+                        scheduleFyersReconnect();
                     }
                     @Override public void OnClose(String message) {
                         fyersDataSocket = null;
                         fyersStreamStarting = false;
-                        notifyPage("disconnected", "FYERS Data Socket disconnected; REST fallback active");
+                        notifyPage("disconnected", "FYERS Data Socket disconnected; REST fallback active; reconnect scheduled");
+                        scheduleFyersReconnect();
                     }
                     @Override public void OnOrder(JSONObject data) {}
                     @Override public void OnTrade(JSONObject data) {}
@@ -594,7 +623,8 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 fyersDataSocket = null;
                 fyersStreamStarting = false;
-                notifyPage("error", "FYERS Data Socket could not start");
+                notifyPage("error", "FYERS Data Socket could not start; automatic reconnect scheduled");
+                scheduleFyersReconnect();
             }
         });
     }
@@ -621,6 +651,9 @@ public class MainActivity extends Activity {
     }
 
     private synchronized void stopFyersDataSocket() {
+        fyersShutdown = true;
+        fyersReconnectHandler.removeCallbacks(fyersReconnectRunnable);
+        fyersReconnectScheduled = false;
         FyersSocket socket = fyersDataSocket;
         fyersDataSocket = null;
         fyersStreamStarting = false;
