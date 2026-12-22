@@ -29,7 +29,7 @@
     "TATACONSUM","M&M","BPCL","IOC","GAIL","SUZLON","RBLBANK"
   ];
   const state = {
-    running:false, busy:false, mode:"AUTO", symbols:AUTO_UNIVERSE.slice(),
+    running:false, entriesEnabled:false, busy:false, mode:"AUTO", symbols:AUTO_UNIVERSE.slice(),
     capital:0, quantity:1, histories:Object.create(null),
     openPositions:[], lastScanAt:0, lastStatus:"STOPPED",
     timer:null, sampleTimer:null, listeners:new Set()
@@ -67,6 +67,10 @@
     });
   }
   function charges(turnover,side) {
+    if(typeof w.KHAN_CCP_CHARGES==="function") {
+      const c=w.KHAN_CCP_CHARGES(turnover,side);
+      if(Number.isFinite(num(c)))return Math.max(0,num(c));
+    }
     if(typeof w.KHAN_ESTIMATE_CHARGES==="function") {
       const c=w.KHAN_ESTIMATE_CHARGES(turnover,"Delivery",side);
       if(c&&Number.isFinite(num(c.total)))return Math.max(0,num(c.total));
@@ -122,7 +126,7 @@
       status:"PENDING_BUY",strategy:"PULLBACK_REBOUND",stopLoss:null};
   }
   function scan() {
-    if(!state.running||state.busy||Date.now()-state.lastScanAt<CFG.scanEveryMs)return null;
+    if(!state.running||!state.entriesEnabled||state.busy||Date.now()-state.lastScanAt<CFG.scanEveryMs)return null;
     state.lastScanAt=Date.now();state.busy=true;
     try {
       if(!w.KHAN_FYERS||typeof w.KHAN_FYERS.hasToken!=="function"||!w.KHAN_FYERS.hasToken()){
@@ -218,7 +222,7 @@
   w.KHAN_CARRY_COMPOUND_PRO=Object.freeze({
     config:CFG,autoUniverse:AUTO_UNIVERSE.slice(),start,stop,scan,remember,restorePositions,
     evaluateExits,registerBuy,registerSell,on,
-    getState:()=>({running:state.running,busy:state.busy,mode:state.mode,
+    getState:()=>({running:state.running,entriesEnabled:state.entriesEnabled,busy:state.busy,mode:state.mode,
       symbols:state.symbols.slice(),capital:state.capital,quantity:state.quantity,
       openPositions:state.openPositions.map(p=>({...p})),lastScanAt:state.lastScanAt,lastStatus:state.lastStatus}),
     estimateNet:netAt,paperOnly:true,version:"1.0.0"
