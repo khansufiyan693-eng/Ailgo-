@@ -198,7 +198,7 @@ public class MainActivity extends Activity {
 
     private float nativeTouchDownX;
     private float nativeTouchDownY;
-    private boolean nativeTouchMoved;
+    private boolean nativeTouchCancelled;
     private long nativeTouchDownAt;
 
     @Override
@@ -208,16 +208,12 @@ public class MainActivity extends Activity {
             nativeTouchDownX = event.getX();
             nativeTouchDownY = event.getY();
             nativeTouchDownAt = android.os.SystemClock.uptimeMillis();
-            nativeTouchMoved = false;
+            nativeTouchCancelled = false;
             if (nativeTouchStatus != null) nativeTouchStatus.setText("ANDROID TOUCH DOWN • WEB EVENT CHECK");
         } else if (action == MotionEvent.ACTION_MOVE) {
-            float dx = event.getX() - nativeTouchDownX;
-            float dy = event.getY() - nativeTouchDownY;
-            int slop = android.view.ViewConfiguration.get(this).getScaledTouchSlop();
-            if ((dx * dx) + (dy * dy) > (slop * slop)) nativeTouchMoved = true;
             if (nativeTouchStatus != null) nativeTouchStatus.setText("ANDROID TOUCH MOVE • SCROLL INPUT RECEIVED");
         } else if (action == MotionEvent.ACTION_CANCEL) {
-            nativeTouchMoved = true;
+            nativeTouchCancelled = true;
             if (nativeTouchStatus != null) nativeTouchStatus.setText("ANDROID TOUCH CANCEL");
         }
 
@@ -226,8 +222,14 @@ public class MainActivity extends Activity {
         if (action == MotionEvent.ACTION_UP) {
             if (nativeTouchStatus != null) nativeTouchStatus.setText("ANDROID TOUCH UP • WEB EVENT CHECK");
             long duration = android.os.SystemClock.uptimeMillis() - nativeTouchDownAt;
-            boolean isTap = !nativeTouchMoved && duration < 1000 && event.getPointerCount() == 1;
-            nativeTouchMoved = false;
+            float endDx = event.getX() - nativeTouchDownX;
+            float endDy = event.getY() - nativeTouchDownY;
+            int slop = android.view.ViewConfiguration.get(this).getScaledTouchSlop();
+            // Judge a tap by final finger displacement, not by any intermediate MOVE.
+            // Android may emit small MOVE events during an otherwise stationary tap.
+            boolean isTap = !nativeTouchCancelled && duration < 1000
+                && event.getPointerCount() == 1
+                && (endDx * endDx) + (endDy * endDy) <= (slop * slop);
             if (isTap && webView != null) {
                 final float rawX = event.getRawX();
                 final float rawY = event.getRawY();
