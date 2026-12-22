@@ -196,16 +196,56 @@ public class MainActivity extends Activity {
         }
     }
 
+    private float nativeTouchDownX;
+    private float nativeTouchDownY;
+    private boolean nativeTouchMoved;
+    private long nativeTouchDownAt;
+
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
-        if (nativeTouchStatus != null) {
-            int action = event.getActionMasked();
-            if (action == MotionEvent.ACTION_DOWN) nativeTouchStatus.setText("ANDROID TOUCH DOWN • WEB EVENT WAITING");
-            else if (action == MotionEvent.ACTION_UP) nativeTouchStatus.setText("ANDROID TOUCH UP • CHECK WEB EVENT BELOW");
-            else if (action == MotionEvent.ACTION_MOVE) nativeTouchStatus.setText("ANDROID TOUCH MOVE • SCROLL INPUT RECEIVED");
-            else if (action == MotionEvent.ACTION_CANCEL) nativeTouchStatus.setText("ANDROID TOUCH CANCEL");
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            nativeTouchDownX = event.getX();
+            nativeTouchDownY = event.getY();
+            nativeTouchDownAt = android.os.SystemClock.uptimeMillis();
+            nativeTouchMoved = false;
+            if (nativeTouchStatus != null) nativeTouchStatus.setText("ANDROID TOUCH DOWN • WEB EVENT CHECK");
+        } else if (action == MotionEvent.ACTION_MOVE) {
+            float dx = event.getX() - nativeTouchDownX;
+            float dy = event.getY() - nativeTouchDownY;
+            int slop = android.view.ViewConfiguration.get(this).getScaledTouchSlop();
+            if ((dx * dx) + (dy * dy) > (slop * slop)) nativeTouchMoved = true;
+            if (nativeTouchStatus != null) nativeTouchStatus.setText("ANDROID TOUCH MOVE • SCROLL INPUT RECEIVED");
+        } else if (action == MotionEvent.ACTION_CANCEL) {
+            nativeTouchMoved = true;
+            if (nativeTouchStatus != null) nativeTouchStatus.setText("ANDROID TOUCH CANCEL");
         }
-        return super.dispatchTouchEvent(event);
+
+        boolean handled = super.dispatchTouchEvent(event);
+
+        if (action == MotionEvent.ACTION_UP) {
+            if (nativeTouchStatus != null) nativeTouchStatus.setText("ANDROID TOUCH UP • WEB EVENT CHECK");
+            final float tapX = event.getX() - (webView == null ? 0 : webView.getLeft());
+            final float tapY = event.getY() - (webView == null ? 0 : webView.getTop());
+            long duration = android.os.SystemClock.uptimeMillis() - nativeTouchDownAt;
+            boolean isTap = !nativeTouchMoved && duration < 1000 && event.getPointerCount() == 1;
+            nativeTouchMoved = false;
+            if (isTap && webView != null) {
+                webView.postDelayed(() -> {
+                    if (webView != null) {
+                        String script = "window.__khanNativeTap&&window.__khanNativeTap("
+                            + tapX + "," + tapY + ")";
+                        webView.evaluateJavascript(script, result -> {
+                            if (nativeTouchStatus != null && result != null &&
+                                result.contains("clicked")) {
+                                nativeTouchStatus.setText("ANDROID NATIVE TAP • WEB CLICK SENT");
+                            }
+                        });
+                    }
+                }, 120);
+            }
+        }
+        return handled;
     }
 
     private class FyersBridge {
