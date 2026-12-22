@@ -87,7 +87,7 @@
       };
       const timer = setTimeout(() => finish(null), CHAIN_TIMEOUT);
       w.addEventListener("khan-fyers-chain", onChain);
-      try { bridge.getOptionChain(index.symbol, "8", "", id); }
+      try { bridge.getOptionChain(index.symbol, "50", "", id); }
       catch (_) { finish(null); }
     });
   }
