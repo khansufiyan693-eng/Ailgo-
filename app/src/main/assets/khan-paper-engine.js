@@ -133,7 +133,9 @@
     } catch (_) { return null; }
   }
   function scoreOption(row, direction, index, bias) {
-    const type = String(row.option_type || row.optionType || "").toUpperCase();
+    let type = String(row.option_type || row.optionType || "").toUpperCase();
+    if (type === "CALL") type = "CE";
+    if (type === "PUT") type = "PE";
     if (type !== (direction === "CALL" ? "CE" : "PE")) return -1;
     const price = finite(row.ltp || row.lp || row.last_price);
     const oi = finite(row.oi), volume = finite(row.volume || row.vol);
@@ -202,11 +204,16 @@
           const freshRow = freshChain && freshChain.rows.find(row => contractSymbol(row, index.exchange) === c.symbol);
           const freshUnderlying = index && liveQuote(index.symbol);
           if (!freshRow || !freshUnderlying || !(finite(freshRow.ltp || freshRow.lp) > 0)) continue;
-          c.price = finite(freshRow.ltp || freshRow.lp);
+          const refreshedIndex = INDEXES.find(x => x.key === c.underlying);
+          const refreshedBias = refreshedIndex && marketBias(refreshedIndex);
+          const refreshedScore = refreshedBias && refreshedBias.direction === c.bias
+            ? scoreOption(freshRow, c.bias, refreshedIndex, refreshedBias) : -1;
+          if (!refreshedScore || refreshedScore.score < 55) continue;
+          c.price = refreshedScore.price;
           c.chainReceivedAt = freshResult.receivedAt;
           c.quote = freshUnderlying;
-          c.oi = finite(freshRow.oi) || c.oi;
-          c.volume = finite(freshRow.volume) || c.volume;
+          c.oi = refreshedScore.oi;
+          c.volume = refreshedScore.volume;
         }
         const capital = Math.max(0, finite(opts.capital) || 0);
         const requestedLots = Math.max(1, Math.floor(finite(opts.lots) || 1));
