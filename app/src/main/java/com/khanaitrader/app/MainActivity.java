@@ -334,7 +334,8 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("text/plain");
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"text/plain", "application/json", "application/octet-stream"});
                 startActivityForResult(intent, PICK_TOKEN_FILE);
             });
         }
@@ -608,16 +609,36 @@ public class MainActivity extends Activity {
                 while ((line = reader.readLine()) != null) content.append(line.trim());
 
                 String token = content.toString().trim();
+                // Accept the common FYERS token-file formats: raw token, key=value,
+                // or a small JSON object exported by an auth helper.
+                if (token.startsWith("{")) {
+                    JSONObject tokenJson = new JSONObject(token);
+                    token = tokenJson.optString("access_token",
+                        tokenJson.optString("accessToken", tokenJson.optString("token", ""))).trim();
+                } else if (token.startsWith("access_token=")) {
+                    token = token.substring("access_token=".length()).trim();
+                }
+                // Some exported files include the app-id prefix already. The REST
+                // Authorization header adds it, so store only the token portion.
+                String appPrefix = APP_ID + ":";
+                if (token.startsWith(appPrefix)) token = token.substring(appPrefix.length()).trim();
                 if (token.length() < 20 || token.length() > 8192 ||
-                    token.contains(" ") || token.contains("\n")) {
-                    notifyPage("error", "Invalid token file");
+                    token.contains(" ") || token.contains("\n") || token.contains("\r") ||
+                    token.startsWith("{") || token.contains("=")) {
+                    notifyPage("error", "Invalid FYERS token file. Choose today's raw access-token file or a JSON file containing access_token.");
+                    return;
+                }
+                if (token.contains(":")) {
+                    notifyPage("error", "Token app ID does not match this app's configured FYERS client ID.");
                     return;
                 }
 
                 getSharedPreferences("fyers_private", MODE_PRIVATE)
                     .edit().putString("access_token", token).apply();
 
-                notifyPage("success", "FYERS token imported securely");
+                notifyPage("success", "FYERS token imported. Fetching live quotes…");
+                webView.post(() -> webView.evaluateJavascript(
+                    "window.onKhanFyersToken&&window.onKhanFyersToken('success','FYERS token imported. Fetching live quotes…');", null));
                 startFyersDataSocket();
             } catch (Exception e) {
                 notifyPage("error", "Could not import token file");
