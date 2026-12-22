@@ -3064,7 +3064,9 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
   p.textContent="FYERS MARKET TREND • "+names.map(function(n,i){var q=prices&&prices[indices[i]];return n+": "+(q&&Date.now()-Number(q.receivedAt)<=20000?(Number(q.chp)>=0?"▲ ":"▼ ")+Number(q.chp).toFixed(2)+"%":"—")}).join("  |  ")+"  •  NSE STOCK BREADTH: "+(liveStocks.length?stockUp+" UP / "+stockDown+" DOWN / "+stockFlat+" FLAT ("+liveStocks.length+" LIVE)":"WAITING FOR STOCK TICKS")+"  •  "+((status&&status.source)||"NO FEED");
  }
  if(window.KHAN_ON_LIVE_PRICES)window.KHAN_ON_LIVE_PRICES(paint);
- new MutationObserver(function(){paint(window.KHAN_LIVE_PRICES,window.KHAN_LIVE_FEED_STATUS)}).observe(document.documentElement,{childList:true,subtree:true});
+ // Do not observe the whole document here: paint() mutates text nodes and would
+ // retrigger this observer forever, starving WebView touch and scroll events.
+ paint(window.KHAN_LIVE_PRICES,window.KHAN_LIVE_FEED_STATUS);
  setInterval(function(){paint(window.KHAN_LIVE_PRICES,window.KHAN_LIVE_FEED_STATUS)},3000);
 })();
 </script>
