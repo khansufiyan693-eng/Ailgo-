@@ -151,7 +151,8 @@
   }
   async function scanNifty(options) {
     const opts = options || {};
-    if (state.busy) return null;
+    if (state.busy || Date.now() - state.lastScanAt < 18000) return null;
+    state.lastScanAt = Date.now();
     if (!w.KHAN_FYERS || !w.KHAN_FYERS.hasToken || !w.KHAN_FYERS.hasToken()) {
       status("FYERS token required. No simulated option will be bought.", "TOKEN_REQUIRED");
       return null;
@@ -272,7 +273,7 @@
   w.KHAN_PAPER_ENGINE = Object.freeze({
     indexes: INDEXES.map(x=>({key:x.key,symbol:x.symbol})),
     start, stop, on, scanNifty, liveQuote, marketBias, trailPosition,
-    getState: () => ({ running:state.running,busy:state.busy,lastStatus:state.lastStatus,activeOptionSymbols:Array.from(state.activeOptionSymbols) }),
+    getState: () => ({ running:state.running,busy:state.busy,lastStatus:state.lastStatus,lastScanAt:state.lastScanAt,activeOptionSymbols:Array.from(state.activeOptionSymbols) }),
     paperOnly: true,
     version: "1.0.0"
   });
