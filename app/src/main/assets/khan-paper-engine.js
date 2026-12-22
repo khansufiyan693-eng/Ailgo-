@@ -194,7 +194,20 @@
       candidates.sort((a,b)=>b.score-a.score);
       for (const c of candidates) {
         const lot = await requestLot(c.symbol);
-        if (!(lot > 0) || Date.now() - c.chainReceivedAt > MAX_QUOTE_AGE || !liveQuote(c.underlyingSymbol)) continue;
+        if (!(lot > 0)) continue;
+        if (Date.now() - c.chainReceivedAt > MAX_QUOTE_AGE || !liveQuote(c.underlyingSymbol)) {
+          const index = INDEXES.find(x => x.key === c.underlying);
+          const freshResult = index && await requestChain(index);
+          const freshChain = freshResult && Date.now() - freshResult.receivedAt <= MAX_QUOTE_AGE ? unpackChain(freshResult.raw) : null;
+          const freshRow = freshChain && freshChain.rows.find(row => contractSymbol(row, index.exchange) === c.symbol);
+          const freshUnderlying = index && liveQuote(index.symbol);
+          if (!freshRow || !freshUnderlying || !(finite(freshRow.ltp || freshRow.lp) > 0)) continue;
+          c.price = finite(freshRow.ltp || freshRow.lp);
+          c.chainReceivedAt = freshResult.receivedAt;
+          c.quote = freshUnderlying;
+          c.oi = finite(freshRow.oi) || c.oi;
+          c.volume = finite(freshRow.volume) || c.volume;
+        }
         const capital = Math.max(0, finite(opts.capital) || 0);
         const requestedLots = Math.max(1, Math.floor(finite(opts.lots) || 1));
         const affordableLots = Math.floor(capital / (c.price * lot * 1.02));
