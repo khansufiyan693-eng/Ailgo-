@@ -186,12 +186,17 @@
     p.exitReason=exit.reason;p.exitedAt=Date.now();
     emit("position-closed",{position:p});return p;
   }
-  function restorePositions(positions) {\n    state.openPositions=Array.isArray(positions)?positions.filter(p=>p&&p.status==="OPEN"&&p.symbol&&num(p.entry)>0&&num(p.qty)>0).map(p=>Object.assign({},p,{stopLoss:null})):[];\n    return state.openPositions.length;\n  }\n  function start(options) {
+  function restorePositions(positions) {
+    state.openPositions=Array.isArray(positions)?positions.filter(p=>p&&p.status==="OPEN"&&p.symbol&&num(p.entry)>0&&num(p.qty)>0).map(p=>Object.assign({},p,{stopLoss:null})):[];
+    return state.openPositions.length;
+  }
+  function start(options) {
     const o=options||{};
     state.mode=o.mode==="MANUAL"?"MANUAL":"AUTO";
     state.symbols=(Array.isArray(o.symbols)&&o.symbols.length?o.symbols:AUTO_UNIVERSE)
       .map(x=>String(x).toUpperCase().replace(/[^A-Z0-9&.-]/g,"")).filter(Boolean).slice(0,CFG.maxSymbols);
-    state.capital=Math.max(0,num(o.capital)||0);\n    if(Array.isArray(o.positions))restorePositions(o.positions);
+    state.capital=Math.max(0,num(o.capital)||0);
+    if(Array.isArray(o.positions))restorePositions(o.positions);
     state.quantity=Math.max(1,Math.floor(num(o.quantity)||1));
     if(!state.capital){status("Set available paper capital before starting.","CAPITAL_REQUIRED");return false}
     state.running=true;
