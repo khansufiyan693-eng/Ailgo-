@@ -3195,6 +3195,8 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
  }
 
 window.onKhanFyersLotSize=function(id,lot,symbol){
+ try{window.dispatchEvent(new CustomEvent("khan-fyers-lot",{detail:{id:id,lot:lot,symbol:symbol}}));}catch(e){}
+ if(String(id).indexOf("engine_lot_")===0)return;
  var x=window.KHAN_PENDING_FYERS_OPTION;
  if(!x||x.symbol!==symbol)return;
  lot=Number(lot);
@@ -3212,12 +3214,13 @@ window.onKhanFyersLotSize=function(id,lot,symbol){
  window.KHAN_PENDING_FYERS_OPTION=null;
  status("Verified FYERS contract • Lot size "+lot+" • PAPER ONLY");
 };
-window.onKhanFyersOptionChain=function(id,raw){if(!pending[id])return;delete pending[id];try{var d=typeof raw==="string"?JSON.parse(raw):raw;if(!d||d.s!=="ok"||!d.data)throw Error(d&&d.message?d.message:"Request failed");render(d.data)}catch(e){status("FYERS ERROR: "+(e.message||"Unavailable"))}};
+window.onKhanFyersOptionChain=function(id,raw){try{window.dispatchEvent(new CustomEvent("khan-fyers-chain",{detail:{id:id,raw:raw}}));}catch(e){}if(!pending[id])return;delete pending[id];try{var d=typeof raw==="string"?JSON.parse(raw):raw;if(!d||d.s!=="ok"||!d.data)throw Error(d&&d.message?d.message:"Request failed");render(d.data)}catch(e){status("FYERS ERROR: "+(e.message||"Unavailable"))}};
  el("kfo-load").onclick=load;
  if(window.KHAN_FYERS&&window.KHAN_FYERS.hasToken())load();
 })();
 </script>
 
+<script src="khan-paper-engine.js"></script>
 <script src="khan-auth.js"></script>
 </body>
 </html>
