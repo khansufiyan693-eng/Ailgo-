@@ -437,7 +437,7 @@ public class MainActivity extends Activity {
                             }
                         }
                         org.json.JSONObject item = root.optJSONObject(symbol);
-                        if (item != null) lot = item.optInt("minLotSize", 0);
+                        if (item != null && item.optInt("tradeStatus", 0) == 1) lot = item.optInt("minLotSize", 0);
                         if (lot > 0) fyersOptionLotCache.put(symbol, lot);
                     }
                 } catch (Exception ignored) {}
