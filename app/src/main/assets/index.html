@@ -2590,35 +2590,16 @@ body{touch-action:pan-y; -webkit-text-size-adjust:100%}
 </style></head>
 <body>
 
-<script id="KHAN_WEBVIEW_BOOT_GUARD">
+<script id="KHAN_WEBVIEW_ERROR_CAPTURE">
 (function(){
   var errors=[];
-  function record(v){var m=String(v&&v.message||v||"Unknown startup error");errors.push(m);window.__KHAN_BOOT_ERRORS=errors.slice(-4);}
+  function record(v){
+    var m=String(v&&v.message||v||"Unknown startup error");
+    errors.push(m);
+    window.__KHAN_BOOT_ERRORS=errors.slice(-4);
+  }
   window.addEventListener("error",function(e){record(e.error||e.message||"JavaScript error");});
   window.addEventListener("unhandledrejection",function(e){record(e.reason||"Unhandled promise rejection");});
-  setTimeout(function(){
-    var root=document.getElementById("root");
-    var visible=false;
-    if(root){
-      var nodes=root.querySelectorAll("*");
-      for(var i=0;i<nodes.length;i++){
-        var el=nodes[i],cs=getComputedStyle(el),rect=el.getBoundingClientRect();
-        if(cs.display!=="none"&&cs.visibility!=="hidden"&&Number(cs.opacity)!==0&&rect.width>1&&rect.height>1){visible=true;break;}
-      }
-      if(root.innerText&&root.innerText.trim().length>0)visible=true;
-    }
-    if(!visible){
-      var panel=document.createElement("main");
-      panel.style.cssText="position:fixed;inset:0;z-index:2147483647;overflow:auto;min-height:100vh;background:#f8fafc;color:#111827;padding:28px 18px;font:14px system-ui;box-sizing:border-box";
-      var heading=document.createElement("h2");heading.textContent="KHAN AI TRADER startup diagnostic";heading.style.cssText="font-size:21px;font-weight:800;margin:0 0 12px";
-      var detail=document.createElement("p");detail.style.cssText="line-height:1.6;overflow-wrap:anywhere";
-      detail.textContent=errors.length?"JavaScript error: "+errors.join(" | "):"WebView loaded the HTML, but the app screen is not visibly rendering.";
-      var state=document.createElement("p");state.style.cssText="line-height:1.6;overflow-wrap:anywhere;color:#334155";
-      state.textContent="Page: "+document.readyState+" • Root: "+(root?"found":"missing")+" • Root children: "+(root?root.children.length:0)+" • Body text length: "+(document.body.innerText||"").length;
-      var hint=document.createElement("p");hint.style.cssText="color:#475569;line-height:1.6";hint.textContent="Share this diagnostic text with support. Paper mode only; no real orders.";
-      panel.appendChild(heading);panel.appendChild(detail);panel.appendChild(state);panel.appendChild(hint);document.body.appendChild(panel);
-    }
-  },8000);
 })();
 </script><div class="khan-v17-mode">V18 AUTO PAPER MODE • SIMULATED PRICES ONLY • DELIVERY AUTO-SELECTION • NO ANGEL ONE LIVE DATA • NO REAL ORDERS</div>
 <div id="root"></div>
