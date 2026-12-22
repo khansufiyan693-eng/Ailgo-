@@ -91,6 +91,18 @@
       catch (_) { finish(null); }
     });
   }
+  function waitForLiveQuote(symbol, timeoutMs) {
+    return new Promise(resolve => {
+      const started = Date.now(), limit = Math.max(1000, Number(timeoutMs) || 10000);
+      const check = () => {
+        const q = liveQuote(symbol);
+        if (q) return resolve(q);
+        if (Date.now() - started >= limit) return resolve(null);
+        setTimeout(check, 250);
+      };
+      check();
+    });
+  }
   function requestLot(symbol) {
     return new Promise(resolve => {
       const bridge = w.KHAN_FYERS;
@@ -236,6 +248,15 @@
         if (w.KHAN_FYERS && typeof w.KHAN_FYERS.subscribeSymbols === "function") {
           try { w.KHAN_FYERS.subscribeSymbols(c.symbol, 5000); } catch (_) {}
         }
+        const optionQuote = await waitForLiveQuote(c.symbol, 10000);
+        if (!optionQuote || Math.abs(optionQuote.lp - c.price) / c.price > 0.07) continue;
+        const entry = finite(optionQuote.lp);
+        const stop = +(entry * 0.92).toFixed(2);
+        const target = +(entry * 1.20).toFixed(2);
+        const quote = {
+          verified: true, source: "FYERS", timestamp: optionQuote.receivedAt,
+          underlyingTimestamp: c.quote.receivedAt, mode: "PAPER_ONLY"
+        };
         const candidate = {
           symbol: c.underlying, contractSymbol: c.symbol, strike: c.strike,
           type: c.type === "CE" ? "CALL" : "PUT", price: entry,
