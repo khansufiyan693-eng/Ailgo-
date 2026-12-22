@@ -2629,6 +2629,21 @@ body{touch-action:pan-y; -webkit-text-size-adjust:100%}
  window.addEventListener("unhandledrejection",function(e){last="PROMISE ERROR "+String(e.reason||"unknown").slice(0,90);paint()});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",paint);else paint();
  setTimeout(paint,0);
+ var lastClickAt=0,lastClickX=-10000,lastClickY=-10000;
+ document.addEventListener("click",function(e){lastClickAt=Date.now();lastClickX=e.clientX;lastClickY=e.clientY},true);
+ window.__khanNativeTap=function(x,y){
+  try{
+   if(Date.now()-lastClickAt<700&&Math.abs(lastClickX-x)<48&&Math.abs(lastClickY-y)<48)return "already-clicked";
+   var target=document.elementFromPoint(x,y);
+   if(!target||target===document.body||target===document.documentElement)return "no-target";
+   if(target.closest&&target.closest("#khan-touch-diagnostic,#khan-master-diagnostic"))return "diagnostic";
+   var actionable=target.closest&&target.closest("button,a,[role=button],input,select,textarea,[onclick]");
+   if(actionable)target=actionable;
+   if(target.disabled||target.getAttribute("aria-disabled")==="true")return "disabled";
+   if(typeof target.click!=="function")return "not-clickable";
+   fallbacks++;last="NATIVE TAP "+nameOf(target);paint();target.click();return "clicked";
+  }catch(e){last="NATIVE TAP ERROR "+String(e.message||e).slice(0,70);paint();return "error"}
+ };
  window.onKhanAngelOneScripMaster=function(raw){
   try{
    var data=typeof raw==="string"?JSON.parse(raw):raw;
