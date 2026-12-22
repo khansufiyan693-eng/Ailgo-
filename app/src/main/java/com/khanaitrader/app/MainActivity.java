@@ -104,39 +104,6 @@ public class MainActivity extends Activity {
         webView.setClickable(true);
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);
-        // Capture taps on the WebView itself, not at Activity/raw-screen level.
-        // Return false so Chromium always receives the original touch sequence.
-        final float[] touchStart = new float[2];
-        final boolean[] touchMoved = new boolean[1];
-        webView.setOnTouchListener((v, event) -> {
-            int action = event.getActionMasked();
-            float x = event.getX(), y = event.getY();
-            int slop = android.view.ViewConfiguration.get(MainActivity.this).getScaledTouchSlop();
-            if (action == MotionEvent.ACTION_DOWN) {
-                touchStart[0] = x; touchStart[1] = y; touchMoved[0] = false;
-                v.getParent().requestDisallowInterceptTouchEvent(true);
-            } else if (action == MotionEvent.ACTION_MOVE) {
-                float dx=x-touchStart[0], dy=y-touchStart[1];
-                if (dx*dx+dy*dy > slop*slop) touchMoved[0]=true;
-            } else if (action == MotionEvent.ACTION_UP) {
-                v.getParent().requestDisallowInterceptTouchEvent(false);
-                float dx=x-touchStart[0], dy=y-touchStart[1];
-                if (!touchMoved[0] && dx*dx+dy*dy <= slop*slop) {
-                    final float density=getResources().getDisplayMetrics().density;
-                    final float scale=webView.getScale()>0f?webView.getScale():1f;
-                    final float tapX=(x/density)/scale, tapY=(y/density)/scale;
-                    webView.postDelayed(() -> {
-                        if (webView==null) return;
-                        String js="(function(){try{return window.__khanNativeTap ? window.__khanNativeTap("+tapX+","+tapY+") : 'bridge-missing';}catch(e){return 'js-error:'+String(e);}})()";
-                        webView.evaluateJavascript(js,null);
-                    },180);
-                }
-            } else if (action == MotionEvent.ACTION_CANCEL) {
-                touchMoved[0]=true;
-                v.getParent().requestDisallowInterceptTouchEvent(false);
-            }
-            return false;
-        });
         webView.setVerticalScrollBarEnabled(true);
         webView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         webView.addJavascriptInterface(new FyersBridge(), "KHAN_FYERS");
