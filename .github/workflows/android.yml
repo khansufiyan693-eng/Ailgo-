@@ -2,7 +2,7 @@ name: Build KHAN AI TRADER APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master, smartapi-live-paper-prep ]
+    branches: [ main, master, smartapi-live-paper-prep, paper-live-three-algo ]
 permissions:
   contents: read
 jobs:
