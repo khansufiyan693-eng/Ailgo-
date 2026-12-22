@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
     private static final List<String> FYERS_STREAM_SYMBOLS = Arrays.asList(
         "NSE:NIFTY50-INDEX", "NSE:NIFTYBANK-INDEX",
         "NSE:FINNIFTY-INDEX", "NSE:MIDCPNIFTY-INDEX",
+        "BSE:SENSEX-INDEX", "BSE:BANKEX-INDEX",
         "NSE:INDUSINDBK-EQ", "NSE:PCJEWELLER-EQ",
         "NSE:UTLSOLAR-EQ", "NSE:GRASIM-EQ",
         "NSE:HDFCBANK-EQ", "NSE:ICICIGI-EQ",
@@ -296,7 +297,7 @@ public class MainActivity extends Activity {
             List<String> additions = new ArrayList<>();
             synchronized (subscribedSymbols) {
                 for (String symbol : csv.split(",")) {
-                    if (!symbol.matches("NSE:[A-Z0-9&._-]+-EQ")) continue;
+                    if (!symbol.matches("(?:NSE|BSE):[A-Z0-9&._-]{3,40}(?:CE|PE|-EQ|-INDEX)")) continue;
                     if (!subscribedSymbols.contains(symbol)) additions.add(symbol);
                 }
                 if (subscribedSymbols.size() + additions.size() > planLimit) {
@@ -401,11 +402,16 @@ public class MainActivity extends Activity {
         }
         @android.webkit.JavascriptInterface
         public void getOptionLotSize(String symbol, String requestId) {
+            if (symbol == null || !symbol.matches("(?:NSE|BSE):[A-Z0-9&._-]{3,40}(?:CE|PE)") ||
+                requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,70}")) return;
             new Thread(() -> {
                 int lot = 0;
                 try {
+                    String master = symbol.startsWith("BSE:")
+                        ? "https://public.fyers.in/sym_details/BSE_FO_sym_master.json"
+                        : "https://public.fyers.in/sym_details/NSE_FO_sym_master.json";
                     java.net.HttpURLConnection c = (java.net.HttpURLConnection)
-                        new java.net.URL("https://public.fyers.in/sym_details/NSE_FO_sym_master.json").openConnection();
+                        new java.net.URL(master).openConnection();
                     c.setRequestMethod("GET");
                     c.setConnectTimeout(15000);
                     c.setReadTimeout(20000);
@@ -430,7 +436,7 @@ public class MainActivity extends Activity {
 
 @JavascriptInterface
         public void getOptionChain(String symbol, String strikeCount, String expiry, String requestId) {
-                if (symbol == null || !symbol.matches("NSE:NIFTY50-INDEX") ||
+                if (symbol == null || !symbol.matches("(?:NSE:NIFTY50-INDEX|NSE:NIFTYBANK-INDEX|NSE:FINNIFTY-INDEX|NSE:MIDCPNIFTY-INDEX|BSE:SENSEX-INDEX|BSE:BANKEX-INDEX)") ||
                     strikeCount == null || !strikeCount.matches("[1-2]?[0-9]|50") ||
                     requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}") ||
                     (expiry != null && !expiry.isEmpty() && !expiry.matches("[0-9]{9,12}"))) {
