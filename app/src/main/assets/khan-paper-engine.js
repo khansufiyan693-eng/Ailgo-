@@ -242,20 +242,23 @@
         };
         ensureOptionSubscribed(c.symbol);
         const optionQuote = await waitForLiveQuote(c.symbol, 10000);
-        if (!optionQuote || Math.abs(optionQuote.lp - c.price) / c.price > 0.07) continue;
+        const finalIndex = INDEXES.find(x => x.key === c.underlying);
+        const finalBias = finalIndex && marketBias(finalIndex);
+        if (!optionQuote || Math.abs(optionQuote.lp - c.price) / c.price > 0.07 ||
+            !finalBias || finalBias.direction !== c.bias) continue;
         const entry = finite(optionQuote.lp);
         const stop = +(entry * 0.92).toFixed(2);
         const target = +(entry * 1.20).toFixed(2);
         const quote = {
           verified: true, source: "FYERS", timestamp: optionQuote.receivedAt,
-          underlyingTimestamp: c.quote.receivedAt, mode: "PAPER_ONLY"
+          underlyingTimestamp: finalBias.quote.receivedAt, mode: "PAPER_ONLY"
         };
         const candidate = {
           symbol: c.underlying, contractSymbol: c.symbol, strike: c.strike,
           type: c.type === "CE" ? "CALL" : "PUT", price: entry,
           qty, lots, lot, target, stop, expiry: c.expiry,
           quote, indicators, score: c.score, selectionMode: "FYERS_AUTO_ALL_INDEXES",
-          optionOi: c.oi, optionVolume: c.volume, underlyingPrice: c.underlyingPrice,
+          optionOi: c.oi, optionVolume: c.volume, underlyingPrice: finite(finalBias.quote.lp),
           bias: c.bias, source: "FYERS_LIVE_PAPER"
         };
         status("Auto-selected " + c.symbol + " from " + c.underlying + " • verifying live contract tick.", "CONTRACT_SELECTED");
