@@ -62,12 +62,18 @@
     const slow = prices.slice(-12).reduce((a,b)=>a+b,0) / Math.min(12, prices.length);
     const first = prices[Math.max(0, prices.length - 8)];
     const momentum = first > 0 ? (prices[prices.length - 1] - first) / first : 0;
+    const changes = prices.slice(-15).slice(1).map((v, i) => v - prices.slice(-15)[i]);
+    const gains = changes.filter(v => v > 0), losses = changes.filter(v => v < 0).map(v => Math.abs(v));
+    const avgGain = gains.length ? gains.reduce((a,b)=>a+b,0) / changes.length : 0;
+    const avgLoss = losses.length ? losses.reduce((a,b)=>a+b,0) / changes.length : 0;
+    const rsi = avgLoss === 0 ? (avgGain === 0 ? 50 : 100) : 100 - 100 / (1 + avgGain / avgLoss);
     const change = finite(q.chp) / 100;
     const score = (fast > slow ? 1 : fast < slow ? -1 : 0) * 0.45 +
       (momentum > 0 ? 1 : momentum < 0 ? -1 : 0) * 0.35 +
       (change > 0 ? 1 : change < 0 ? -1 : 0) * 0.20;
-    if (Math.abs(score) < 0.48) return { direction: "SIDEWAYS", score, quote: q };
-    return { direction: score > 0 ? "CALL" : "PUT", score: Math.abs(score), quote: q };
+    if (Math.abs(score) < 0.48 || (score > 0 && rsi < 50) || (score < 0 && rsi > 50))
+      return { direction: "SIDEWAYS", score, rsi, quote: q };
+    return { direction: score > 0 ? "CALL" : "PUT", score: Math.abs(score), rsi, quote: q };
   }
   function requestChain(index) {
     return new Promise(resolve => {
@@ -237,7 +243,7 @@
         if (!(lots > 0)) continue;
         const qty = lots * lot;
         const indicators = {
-          trend: true, volume: c.volume > 0, oi: c.oi > 0,
+          trend: true, rsi: Number.isFinite(finalBias.rsi) && (c.bias === "CALL" ? finalBias.rsi >= 50 : finalBias.rsi <= 50), volume: c.volume > 0, oi: c.oi > 0,
           priceAction: c.score >= 65, marketRegime: true
         };
         ensureOptionSubscribed(c.symbol);
