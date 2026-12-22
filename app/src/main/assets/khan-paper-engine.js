@@ -154,7 +154,10 @@
     const greeks = row.greeks || {};
     const delta = finite(greeks.delta);
     if (!(price > 0) || !(oi > 0) || !(volume > 0)) return -1;
-    if (Number.isFinite(delta) && Math.abs(delta) < 0.25) return -1;
+    if (Number.isFinite(delta) && (Math.abs(delta) < 0.25 ||
+        (direction === "CALL" && delta <= 0) || (direction === "PUT" && delta >= 0))) return -1;
+    const bid = finite(row.bid), ask = finite(row.ask);
+    if (bid > 0 && ask > 0 && (ask < bid || (ask - bid) / ((ask + bid) / 2) > 0.08)) return -1;
     const chg = finite(row.oichp || row.oi_change_pct || 0);
     const score = Math.min(30, Math.log10(oi + 1) * 4) +
       Math.min(25, Math.log10(volume + 1) * 5) +
