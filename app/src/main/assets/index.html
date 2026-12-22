@@ -2589,39 +2589,57 @@ body{touch-action:pan-y; -webkit-text-size-adjust:100%}
 }
 </style></head>
 <body>
-<script id="KHAN_TOUCH_DIAGNOSTIC_V2">
+<script id="KHAN_TOUCH_DIAGNOSTIC_V3">
 (function(){
- var box=document.createElement("div");
+ var box=document.createElement("div"),masterBox=document.createElement("div");
  box.id="khan-touch-diagnostic";
  box.style.cssText="position:fixed;left:6px;right:6px;bottom:6px;z-index:2147483646;background:#111827;color:#fff;border:1px solid #64748b;border-radius:9px;padding:6px 9px;font:11px/1.35 monospace;opacity:.94;pointer-events:none;white-space:normal";
- box.textContent="WEB EVENT WAITING • PAGE SCRIPT STARTED";
- function mount(){if(document.body&&!box.isConnected)document.body.appendChild(box)}
- function show(type,e){
-  var x=typeof e.clientX==="number"?e.clientX:0,y=typeof e.clientY==="number"?e.clientY:0;
-  var target=(x||y)?document.elementFromPoint(x,y):e.target;
-  var name=target?(target.tagName.toLowerCase()+(target.id?"#"+target.id:"")):"no target";
-  box.textContent="WEB EVENT "+type.toUpperCase()+" • "+name+" • "+new Date().toLocaleTimeString();
- }
- ["touchstart","pointerdown","pointerup","click","scroll"].forEach(function(type){
-  document.addEventListener(type,function(e){mount();show(type,e)},true);
- });
- window.addEventListener("error",function(e){mount();box.textContent="WEB JS ERROR • "+String(e.message||"unknown").slice(0,110)});
- window.addEventListener("unhandledrejection",function(e){mount();box.textContent="WEB PROMISE ERROR • "+String(e.reason||"unknown").slice(0,110)});
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
- setTimeout(mount,0);
+ masterBox.id="khan-master-diagnostic";
+ masterBox.style.cssText="position:fixed;left:6px;right:6px;bottom:48px;z-index:2147483645;background:#123;color:#fff;border:1px solid #64748b;border-radius:9px;padding:5px 8px;font:10px/1.3 monospace;opacity:.92;pointer-events:none;white-space:normal";
+ var clicks=0,scrolls=0,touchStarts=0,fallbacks=0,last="WAITING",activeTouch=null;
+ function mount(){if(!document.body)return;if(!box.isConnected)document.body.appendChild(box);if(!masterBox.isConnected)document.body.appendChild(masterBox)}
+ function paint(){mount();box.textContent="TOUCH "+touchStarts+" • CLICK "+clicks+" • SCROLL "+scrolls+" • FALLBACK "+fallbacks+" • "+last}
+ function nameOf(el){return el?(el.tagName.toLowerCase()+(el.id?"#"+el.id:"")):"no target"}
+ document.addEventListener("click",function(e){clicks++;last="CLICK "+nameOf(e.target);paint()},true);
+ document.addEventListener("scroll",function(e){scrolls++;last="SCROLL "+nameOf(e.target);paint()},true);
+ document.addEventListener("touchstart",function(e){
+  touchStarts++;var t=e.changedTouches&&e.changedTouches[0];
+  activeTouch=t?{x:t.clientX,y:t.clientY,target:e.target,moved:false,clicks:clicks}:null;
+  last="TOUCH START "+nameOf(e.target);paint();
+ },{capture:true,passive:true});
+ document.addEventListener("touchmove",function(e){
+  if(!activeTouch)return;var t=e.changedTouches&&e.changedTouches[0];if(!t)return;
+  if(Math.abs(t.clientX-activeTouch.x)>18||Math.abs(t.clientY-activeTouch.y)>18)activeTouch.moved=true;
+ },{capture:true,passive:true});
+ document.addEventListener("touchcancel",function(){activeTouch=null;last="TOUCH CANCEL";paint()},{capture:true,passive:true});
+ document.addEventListener("touchend",function(e){
+  var saved=activeTouch;activeTouch=null;if(!saved||saved.moved)return;
+  var t=e.changedTouches&&e.changedTouches[0],target=t?document.elementFromPoint(t.clientX,t.clientY):saved.target;
+  if(!target||!target.isConnected)target=saved.target;
+  window.setTimeout(function(){
+   if(clicks!==saved.clicks)return;
+   if(!target||!target.isConnected||typeof target.click!=="function")return;
+   fallbacks++;last="SYNTHETIC TAP "+nameOf(target);paint();
+   target.click();
+  },350);
+ },{capture:true,passive:true});
+ document.addEventListener("pointerdown",function(e){last="POINTER DOWN "+nameOf(e.target);paint()},true);
+ document.addEventListener("pointerup",function(e){last="POINTER UP "+nameOf(e.target);paint()},true);
+ window.addEventListener("error",function(e){last="JS ERROR "+String(e.message||"unknown").slice(0,90);paint()});
+ window.addEventListener("unhandledrejection",function(e){last="PROMISE ERROR "+String(e.reason||"unknown").slice(0,90);paint()});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",paint);else paint();
+ setTimeout(paint,0);
  window.onKhanAngelOneScripMaster=function(raw){
   try{
    var data=typeof raw==="string"?JSON.parse(raw):raw;
    if(!data||!Array.isArray(data.instruments))throw new Error("Invalid instrument master");
    window.KHAN_ANGELONE_SCRIP_MASTER=data.instruments;
    window.KHAN_ANGELONE_MASTER_INFO={source:data.source,fetchedAt:data.fetchedAt,total:data.total,equityCount:data.equityCount,derivativeCount:data.derivativeCount};
-   box.textContent="ANGEL ONE MASTER READY • "+data.total+" INSTRUMENTS • "+data.equityCount+" EQUITY • "+data.derivativeCount+" F&O";
-  }catch(e){box.textContent="ANGEL ONE MASTER ERROR • "+String(e.message||e).slice(0,110)}
+   masterBox.textContent="ANGEL ONE MASTER READY • "+data.total+" INSTRUMENTS • "+data.equityCount+" EQUITY • "+data.derivativeCount+" F&O";
+  }catch(e){masterBox.textContent="ANGEL ONE MASTER ERROR • "+String(e.message||e).slice(0,110)}
  };
- window.onKhanAngelOneScripMasterError=function(message){box.textContent="ANGEL ONE MASTER ERROR • "+String(message).slice(0,110)};
- if(window.KHAN_FYERS&&typeof window.KHAN_FYERS.loadAngelOneScripMaster==="function"){
-  window.KHAN_FYERS.loadAngelOneScripMaster();
- }
+ window.onKhanAngelOneScripMasterError=function(message){masterBox.textContent="ANGEL ONE MASTER ERROR • "+String(message).slice(0,110)};
+ if(window.KHAN_FYERS&&typeof window.KHAN_FYERS.loadAngelOneScripMaster==="function")window.KHAN_FYERS.loadAngelOneScripMaster();
 })();
 </script>
 <script id="KHAN_WEBVIEW_BOOT_GUARD">
