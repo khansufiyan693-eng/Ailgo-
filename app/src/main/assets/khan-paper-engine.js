@@ -242,14 +242,15 @@
         const lots = Math.min(requestedLots, affordableLots);
         if (!(lots > 0)) continue;
         const qty = lots * lot;
+        const finalIndex = INDEXES.find(x => x.key === c.underlying);
+        const finalBias = finalIndex && marketBias(finalIndex);
+        if (!finalBias || finalBias.direction !== c.bias) continue;
         const indicators = {
           trend: true, rsi: Number.isFinite(finalBias.rsi) && (c.bias === "CALL" ? finalBias.rsi >= 50 : finalBias.rsi <= 50), volume: c.volume > 0, oi: c.oi > 0,
           priceAction: c.score >= 65, marketRegime: true
         };
         ensureOptionSubscribed(c.symbol);
         const optionQuote = await waitForLiveQuote(c.symbol, 10000);
-        const finalIndex = INDEXES.find(x => x.key === c.underlying);
-        const finalBias = finalIndex && marketBias(finalIndex);
         if (!optionQuote || Math.abs(optionQuote.lp - c.price) / c.price > 0.07 ||
             !finalBias || finalBias.direction !== c.bias) continue;
         const entry = finite(optionQuote.lp);
