@@ -225,20 +225,28 @@ public class MainActivity extends Activity {
 
         if (action == MotionEvent.ACTION_UP) {
             if (nativeTouchStatus != null) nativeTouchStatus.setText("ANDROID TOUCH UP • WEB EVENT CHECK");
-            final float tapX = event.getX() - (webView == null ? 0 : webView.getLeft());
-            final float tapY = event.getY() - (webView == null ? 0 : webView.getTop());
             long duration = android.os.SystemClock.uptimeMillis() - nativeTouchDownAt;
             boolean isTap = !nativeTouchMoved && duration < 1000 && event.getPointerCount() == 1;
             nativeTouchMoved = false;
             if (isTap && webView != null) {
+                final float rawX = event.getRawX();
+                final float rawY = event.getRawY();
                 webView.postDelayed(() -> {
                     if (webView != null) {
-                        String script = "window.__khanNativeTap&&window.__khanNativeTap("
-                            + tapX + "," + tapY + ")";
+                        int[] location = new int[2];
+                        webView.getLocationOnScreen(location);
+                        float density = getResources().getDisplayMetrics().density;
+                        float pageScale = webView.getScale();
+                        if (pageScale <= 0f) pageScale = 1f;
+                        final float tapX = ((rawX - location[0]) / density) / pageScale;
+                        final float tapY = ((rawY - location[1]) / density) / pageScale;
+                        String script = "(function(){try{return window.__khanNativeTap"
+                            + " ? window.__khanNativeTap(" + tapX + "," + tapY + ")"
+                            + " : 'bridge-missing';}catch(e){return 'js-error:'+String(e);}})()";
                         webView.evaluateJavascript(script, result -> {
-                            if (nativeTouchStatus != null && result != null &&
-                                result.contains("clicked")) {
-                                nativeTouchStatus.setText("ANDROID NATIVE TAP • WEB CLICK SENT");
+                            if (nativeTouchStatus != null) {
+                                String outcome = result == null ? "null" : result.replace("\\\"","").replace("\\\\n"," ");
+                                nativeTouchStatus.setText("NATIVE TAP • " + outcome);
                             }
                         });
                     }
