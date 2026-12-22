@@ -242,7 +242,7 @@
         };
         if (w.KHAN_LIVE_SYMBOLS && !w.KHAN_LIVE_SYMBOLS.includes(c.symbol)) w.KHAN_LIVE_SYMBOLS.push(c.symbol);
         if (w.KHAN_FYERS && typeof w.KHAN_FYERS.subscribeSymbols === "function") {
-          try { w.KHAN_FYERS.subscribeSymbols(c.symbol, 5000); } catch (_) {}
+          try { w.KHAN_FYERS.subscribeSymbols(c.symbol, 100); } catch (_) {}
         }
         const optionQuote = await waitForLiveQuote(c.symbol, 10000);
         if (!optionQuote || Math.abs(optionQuote.lp - c.price) / c.price > 0.07) continue;
