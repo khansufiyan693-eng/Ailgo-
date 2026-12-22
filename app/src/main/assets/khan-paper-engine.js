@@ -275,7 +275,7 @@
     if (!(entry > 0) || !(initialStop > 0)) return { position, exit: null };
     const risk = entry - initialStop;
     const peak = Math.max(entry, finite(position.peakLtp) || entry, price);
-    const activated = peak >= entry + risk;
+    const activated = peak >= entry + risk * 0.5;
     let nextStop = initialStop;
     if (activated) {
       const h = state.quoteHistory[position.contractSymbol || position.symbol] || [];
