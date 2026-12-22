@@ -331,6 +331,33 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void unsubscribeSymbols(String csv) {
+            if (csv == null || csv.length() > 1000 || !csv.matches("[A-Za-z0-9:_&.,-]{1,1000}")) return;
+            List<String> removals = new ArrayList<>();
+            synchronized (subscribedSymbols) {
+                for (String symbol : csv.split(",")) {
+                    if (!symbol.matches("(?:NSE|BSE):[A-Z0-9&._-]{3,40}(?:CE|PE)")) continue;
+                    if (subscribedSymbols.remove(symbol)) removals.add(symbol);
+                }
+            }
+            if (removals.isEmpty()) return;
+            FyersSocket socket = fyersDataSocket;
+            if (socket != null) {
+                executor.execute(() -> {
+                    try {
+                        FyersSocket active = fyersDataSocket;
+                        if (active == null) return;
+                        active.UnSubscribeData(removals);
+                        notifyPage("connecting", removals.size() + " closed option contract subscription(s) released");
+                    } catch (Exception e) {
+                        synchronized (subscribedSymbols) { subscribedSymbols.addAll(removals); }
+                        notifyPage("error", "Could not release closed option contract subscription");
+                    }
+                });
+            }
+        }
+
+        @JavascriptInterface
         public boolean hasToken() {
             return getSharedPreferences("fyers_private", MODE_PRIVATE)
                 .contains("access_token");
