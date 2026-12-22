@@ -151,7 +151,7 @@
   }
   async function scanNifty(options) {
     const opts = options || {};
-    if (state.busy || Date.now() - state.lastScanAt < 18000) return null;
+    if (!state.running || state.busy || Date.now() - state.lastScanAt < 18000) return null;
     state.lastScanAt = Date.now();
     if (!w.KHAN_FYERS || !w.KHAN_FYERS.hasToken || !w.KHAN_FYERS.hasToken()) {
       status("FYERS token required. No simulated option will be bought.", "TOKEN_REQUIRED");
