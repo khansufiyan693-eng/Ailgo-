@@ -3006,7 +3006,7 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
   window.KHAN_FYERS_REFRESH=refresh;
   window.KHAN_FYERS_CONNECT=function(){if(window.KHAN_FYERS&&window.KHAN_FYERS.hasToken()){window.KHAN_FYERS.startLiveStream();refresh()}else status("Import today's FYERS token file")};
   if(window.KHAN_FYERS&&window.KHAN_FYERS.hasToken()){window.KHAN_FYERS.startLiveStream();refresh()}else status("Import today's FYERS token file");
-  setInterval(function(){if(document.visibilityState==="visible"&&window.KHAN_FYERS&&window.KHAN_FYERS.hasToken())refresh()},15000);
+  // FYERS Standard allows 50 Data API calls/minute; one 48-symbol snapshot every 5s uses 12/minute. This keeps index quotes fresh because Java SDK OnIndex packets do not include a symbol name. Equity/options continue on the Data Socket.\n  setInterval(function(){if(document.visibilityState==="visible"&&window.KHAN_FYERS&&window.KHAN_FYERS.hasToken())refresh()},5000);
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
