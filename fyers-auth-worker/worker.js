@@ -32,9 +32,11 @@ export default {
       login.searchParams.set("redirect_uri", redirectUri);
       login.searchParams.set("response_type", "code");
       login.searchParams.set("state", state);
-      return Response.redirect(login.toString(), 302, {
-        headers: { "Set-Cookie": "khan_fyers_state=" + encodeURIComponent(state) + "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=600" }
-      });
+      return new Response(null, { status: 302, headers: {
+        "Location": login.toString(),
+        "Set-Cookie": "khan_fyers_state=" + encodeURIComponent(state) + "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=600",
+        "Cache-Control": "no-store"
+      }});
     }
 
     if (url.pathname === "/callback") {
