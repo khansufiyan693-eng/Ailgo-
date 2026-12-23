@@ -162,6 +162,7 @@ public class MainActivity extends Activity {
 
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
+        webView.postDelayed(() -> handleFyersAuthIntent(getIntent()), 1200);
         if (getSharedPreferences("fyers_private", MODE_PRIVATE)
                 .contains("access_token")) {
             webView.postDelayed(this::startFyersDataSocket, 1800);
@@ -174,6 +175,30 @@ public class MainActivity extends Activity {
                 this::handleSystemBack
             );
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (webView != null) webView.postDelayed(() -> handleFyersAuthIntent(intent), 500);
+    }
+
+    private void handleFyersAuthIntent(Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+        Uri data = intent.getData();
+        if (!"khanaitrader".equals(data.getScheme()) || !"fyers-auth".equals(data.getHost())) return;
+        String token = data.getQueryParameter("access_token");
+        if (token == null || token.length() < 20 || token.length() > 8192 ||
+            token.contains(" ") || token.contains(":")) {
+            notifyPage("error", "FYERS login returned an invalid token. Please retry.");
+            return;
+        }
+        getSharedPreferences("fyers_private", MODE_PRIVATE).edit()
+            .putString("access_token", token).apply();
+        notifyPage("success", "Daily FYERS login completed. Reconnecting live market data…");
+        startFyersDataSocket();
+        setIntent(new Intent(this, MainActivity.class));
     }
 
     private class FyersBridge {
@@ -368,6 +393,22 @@ public class MainActivity extends Activity {
         public boolean hasToken() {
             return getSharedPreferences("fyers_private", MODE_PRIVATE)
                 .contains("access_token");
+        }
+
+        @JavascriptInterface
+        public void startDailyLogin(String workerUrl) {
+            try {
+                if (workerUrl == null || workerUrl.length() > 500) throw new Exception();
+                Uri uri = Uri.parse(workerUrl.trim());
+                String host = uri.getHost();
+                if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null ||
+                    !uri.getPath().equals("/login") || uri.getQuery() != null ||
+                    uri.getUserInfo() != null) throw new Exception();
+                Intent browser = new Intent(Intent.ACTION_VIEW, uri);
+                startActivity(browser);
+            } catch (Exception e) {
+                notifyPage("error", "Enter your HTTPS Cloudflare Worker URL ending in /login");
+            }
         }
 
         @JavascriptInterface
