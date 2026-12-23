@@ -405,7 +405,10 @@ public class MainActivity extends Activity {
                     !uri.getPath().equals("/login") || uri.getQuery() != null ||
                     uri.getUserInfo() != null) throw new Exception();
                 Intent browser = new Intent(Intent.ACTION_VIEW, uri);
-                startActivity(browser);
+                runOnUiThread(() -> {
+                    try { startActivity(browser); }
+                    catch (Exception launchError) { notifyPage("error", "Could not open FYERS login in browser"); }
+                });
             } catch (Exception e) {
                 notifyPage("error", "Enter your HTTPS Cloudflare Worker URL ending in /login");
             }
