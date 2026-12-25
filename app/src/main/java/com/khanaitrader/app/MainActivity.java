@@ -400,6 +400,68 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface
+        public void getHistory(String symbol, String resolution, String rangeFrom, String rangeTo, String requestId) {
+            if (symbol == null || !symbol.matches("[A-Z]{3,5}:[A-Z0-9&_-]{1,40}") ||
+                resolution == null || !resolution.matches("5S|10S|15S|30S|45S|1|2|3|5|10|15|20|30|45|60|120|180|240|1D|1W|1M") ||
+                rangeFrom == null || !rangeFrom.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}") ||
+                rangeTo == null || !rangeTo.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}") ||
+                requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
+                sendHistoryResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"Invalid historical-data request\\"}");
+                return;
+            }
+            String token = getSharedPreferences("fyers_private", MODE_PRIVATE)
+                .getString("access_token", "");
+            if (token == null || token.isEmpty()) {
+                sendHistoryResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS token not imported\\"}");
+                return;
+            }
+            fyersRestExecutor.execute(() -> {
+                HttpURLConnection connection = null;
+                String result;
+                try {
+                    String query = "symbol=" + URLEncoder.encode(symbol, "UTF-8") +
+                        "&resolution=" + URLEncoder.encode(resolution, "UTF-8") +
+                        "&date_format=1&range_from=" + URLEncoder.encode(rangeFrom, "UTF-8") +
+                        "&range_to=" + URLEncoder.encode(rangeTo, "UTF-8");
+                    URL url = new URL("https://api-t1.fyers.in/data/history?" + query);
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setConnectTimeout(15000);
+                    connection.setReadTimeout(15000);
+                    connection.setRequestProperty("Authorization", APP_ID + ":" + token);
+                    connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+                    int status = connection.getResponseCode();
+                    InputStream stream = status >= 200 && status < 300
+                        ? connection.getInputStream() : connection.getErrorStream();
+                    StringBuilder body = new StringBuilder();
+                    if (stream != null) {
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"));
+                        String line;
+                        while ((line = reader.readLine()) != null) body.append(line);
+                        reader.close();
+                    }
+                    result = body.length() > 0 ? body.toString()
+                        : "{\\"s\\":\\"error\\",\\"message\\":\\"Empty FYERS history response\\"}";
+                } catch (Exception e) {
+                    result = "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS history request failed\\"}";
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+                sendHistoryResult(requestId, result);
+            });
+        }
+
+        private void sendHistoryResult(String requestId, String result) {
+            if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
+            String safeResult = JSONObject.quote(result);
+            runOnUiThread(() -> {
+                if (webView != null) webView.evaluateJavascript(
+                    "window.onKhanFyersHistory&&window.onKhanFyersHistory(" +
+                    JSONObject.quote(requestId) + "," + safeResult + ");", null);
+            });
+        }
+
+        @JavascriptInterface
         public void getMarketDepth(String symbol, String requestId) {
             if (symbol == null || !symbol.matches("[A-Z]{3,5}:[A-Z0-9&_-]{1,40}") ||
                 requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
