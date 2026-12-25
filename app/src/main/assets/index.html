@@ -3099,7 +3099,7 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
  function paint(prices,status){
   document.querySelectorAll("article[data-khan-symbol]").forEach(function(card){
    var code=card.getAttribute("data-khan-symbol"),sym=map[code],q=sym&&prices&&prices[sym];
-   if(!q||!Number.isFinite(Number(q.lp))||Number(q.lp)<=0||Date.now()-Number(q.receivedAt)>20000)return;
+   if(!q||!Number.isFinite(Number(q.lp))||Number(q.lp)<=0||Date.now()-Number(q.receivedAt)>5000)return;
    var btn=card.querySelector("button.flex-1"),parts=btn&&btn.children;
    if(!parts||parts.length<4)return;
    var price=parts[2],change=parts[3],delta=Number(q.ch)||0,pct=Number(q.chp)||0;
@@ -3113,7 +3113,7 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
   var indexMap={NIFTY:"NSE:NIFTY50-INDEX",SENSEX:"BSE:SENSEX-INDEX",BANKNIFTY:"NSE:NIFTYBANK-INDEX",FINNIFTY:"NSE:FINNIFTY-INDEX",BANKEX:"BSE:BANKEX-INDEX",MIDCPNIFTY:"NSE:MIDCPNIFTY-INDEX"};
   document.querySelectorAll("button[data-khan-index]").forEach(function(card){
    var label=card.getAttribute("data-khan-index"),sym=indexMap[label],q=sym&&prices&&prices[sym];
-   if(!q||!Number.isFinite(Number(q.lp))||Number(q.lp)<=0||Date.now()-Number(q.receivedAt)>20000)return;
+   if(!q||!Number.isFinite(Number(q.lp))||Number(q.lp)<=0||Date.now()-Number(q.receivedAt)>5000)return;
    var parts=card.children;if(!parts||parts.length<3)return;
    var delta=Number(q.ch)||0,pct=Number(q.chp)||0,price=parts[1],change=parts[2];
    price.textContent=(delta>=0?"▲ ":"▼ ")+"₹"+fmt(q.lp);
