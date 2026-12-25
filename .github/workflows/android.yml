@@ -61,16 +61,16 @@ jobs:
           pos = 0
           count = 0
           while True:
-              match = re.search(r"<script\\b([^>]*)>", html[pos:], re.I)
+              match = re.search(r"<script\b([^>]*)>", html[pos:], re.I)
               if not match:
                   break
               start = pos + match.end()
-              close = re.search(r"</script\\s*>", html[start:], re.I)
+              close = re.search(r"</script\s*>", html[start:], re.I)
               if not close:
                   raise SystemExit("Unclosed script tag in index.html")
               attrs = match.group(1)
               body = html[start:start + close.start()]
-              if not re.search(r"\\bsrc\\s*=", attrs, re.I) and not re.search(r'type\\s*=\\s*["\\']application/json["\\']', attrs, re.I):
+              if not re.search(r"\bsrc\s*=", attrs, re.I) and "application/json" not in attrs.lower():
                   count += 1
                   Path(f"/tmp/khan-inline-{count}.js").write_text(body, encoding="utf-8")
               pos = start + close.end()
