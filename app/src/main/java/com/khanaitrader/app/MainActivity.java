@@ -406,13 +406,13 @@ public class MainActivity extends Activity {
                 rangeFrom == null || !rangeFrom.matches("[0-9]{9,12}") ||
                 rangeTo == null || !rangeTo.matches("[0-9]{9,12}") ||
                 requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
-                sendHistoryResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"Invalid historical-data request\\"}");
+                sendHistoryResult(requestId, "{\"s\":\"error\",\"message\":\"Invalid historical-data request\"}");
                 return;
             }
             String token = getSharedPreferences("fyers_private", MODE_PRIVATE)
                 .getString("access_token", "");
             if (token == null || token.isEmpty()) {
-                sendHistoryResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS token not imported\\"}");
+                sendHistoryResult(requestId, "{\"s\":\"error\",\"message\":\"FYERS token not imported\"}");
                 return;
             }
             fyersRestExecutor.execute(() -> {
@@ -441,9 +441,9 @@ public class MainActivity extends Activity {
                         reader.close();
                     }
                     result = body.length() > 0 ? body.toString()
-                        : "{\\"s\\":\\"error\\",\\"message\\":\\"Empty FYERS history response\\"}";
+                        : "{\"s\":\"error\",\"message\":\"Empty FYERS history response\"}";
                 } catch (Exception e) {
-                    result = "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS history request failed\\"}";
+                    result = "{\"s\":\"error\",\"message\":\"FYERS history request failed\"}";
                 } finally {
                     if (connection != null) connection.disconnect();
                 }
@@ -465,13 +465,13 @@ public class MainActivity extends Activity {
         public void getMarketDepth(String symbol, String requestId) {
             if (symbol == null || !symbol.matches("[A-Z]{3,5}:[A-Z0-9&_-]{1,40}") ||
                 requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
-                sendMarketDepthResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"Invalid market-depth request\\"}");
+                sendMarketDepthResult(requestId, "{\"s\":\"error\",\"message\":\"Invalid market-depth request\"}");
                 return;
             }
             String token = getSharedPreferences("fyers_private", MODE_PRIVATE)
                 .getString("access_token", "");
             if (token == null || token.isEmpty()) {
-                sendMarketDepthResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS token not imported\\"}");
+                sendMarketDepthResult(requestId, "{\"s\":\"error\",\"message\":\"FYERS token not imported\"}");
                 return;
             }
             fyersRestExecutor.execute(() -> {
@@ -497,9 +497,9 @@ public class MainActivity extends Activity {
                         reader.close();
                     }
                     result = body.length() > 0 ? body.toString()
-                        : "{\\"s\\":\\"error\\",\\"message\\":\\"Empty FYERS depth response\\"}";
+                        : "{\"s\":\"error\",\"message\":\"Empty FYERS depth response\"}";
                 } catch (Exception e) {
-                    result = "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS depth request failed\\"}";
+                    result = "{\"s\":\"error\",\"message\":\"FYERS depth request failed\"}";
                 } finally {
                     if (connection != null) connection.disconnect();
                 }
@@ -532,7 +532,7 @@ public class MainActivity extends Activity {
                 (universe != null && !universe.isEmpty() && !universe.matches("[A-Za-z0-9_]{1,40}")) ||
                 (timeframe != null && !timeframe.isEmpty() && !timeframe.matches("[A-Za-z0-9_]{1,40}")) ||
                 requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
-                sendScreenerResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"Invalid FYERS screener request\\"}");
+                sendScreenerResult(requestId, "{\"s\":\"error\",\"message\":\"Invalid FYERS screener request\"}");
                 return;
             }
             requestFyersScreener(type, screenerId, fields, universe, timeframe, requestId);
@@ -544,7 +544,7 @@ public class MainActivity extends Activity {
             String token = getSharedPreferences("fyers_private", MODE_PRIVATE)
                 .getString("access_token", "");
             if (token == null || token.isEmpty()) {
-                sendScreenerResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS token not imported\\"}");
+                sendScreenerResult(requestId, "{\"s\":\"error\",\"message\":\"FYERS token not imported\"}");
                 return;
             }
             fyersRestExecutor.execute(() -> {
@@ -582,9 +582,9 @@ public class MainActivity extends Activity {
                         reader.close();
                     }
                     result = body.length() > 0 ? body.toString()
-                        : "{\\"s\\":\\"error\\",\\"message\\":\\"Empty FYERS screener response (HTTP " + status + ")\\"}";
+                        : "{\"s\":\"error\",\"message\":\"Empty FYERS screener response (HTTP " + status + ")\"}";
                 } catch (Exception e) {
-                    result = "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS screener request failed\\"}";
+                    result = "{\"s\":\"error\",\"message\":\"FYERS screener request failed\"}";
                 } finally {
                     if (connection != null) connection.disconnect();
                 }
