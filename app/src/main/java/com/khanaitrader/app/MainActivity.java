@@ -46,6 +46,8 @@ public class MainActivity extends Activity {
     private WebView webView;
     private final java.util.Map<String, Integer> fyersOptionLotCache = java.util.Collections.synchronizedMap(new java.util.HashMap<>());
     private final java.util.Map<String, org.json.JSONObject> fyersFoMasterCache = java.util.Collections.synchronizedMap(new java.util.HashMap<>());
+    private final java.util.Map<String, org.json.JSONObject> fyersSymbolMasterCache = java.util.Collections.synchronizedMap(new java.util.HashMap<>());
+    private final java.util.Map<String, Long> fyersSymbolMasterFetchedAt = java.util.Collections.synchronizedMap(new java.util.HashMap<>());
     private volatile String lastWebError = "";
     private static final int PICK_TOKEN_FILE = 721;
     private static final String APP_ID = "L687OPYY22-100";
@@ -526,6 +528,88 @@ public class MainActivity extends Activity {
                     org.json.JSONObject.quote(requestId) + "," + result + "," +
                     org.json.JSONObject.quote(symbol) + ")", null));
             }).start();
+        }
+
+@JavascriptInterface
+        public void searchSymbolMaster(String segment, String query, String requestId) {
+            java.util.Set<String> allowed = new java.util.HashSet<>(java.util.Arrays.asList(
+                "NSE_CM", "NSE_FO", "NSE_CD", "NSE_COM", "BSE_CM", "BSE_FO", "MCX_COM"
+            ));
+            if (segment == null || !allowed.contains(segment) ||
+                query == null || !query.matches("[A-Za-z0-9& ._\\-]{2,80}") ||
+                requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
+                sendSymbolMasterSearchResult(requestId, segment, new org.json.JSONArray(), "Invalid symbol search");
+                return;
+            }
+            final String needle = query.trim().toUpperCase(java.util.Locale.ROOT);
+            fyersRestExecutor.execute(() -> {
+                HttpURLConnection connection = null;
+                try {
+                    org.json.JSONObject root = fyersSymbolMasterCache.get(segment);
+                    Long fetchedAt = fyersSymbolMasterFetchedAt.get(segment);
+                    if (root == null || fetchedAt == null || System.currentTimeMillis() - fetchedAt > 12L * 60L * 60L * 1000L) {
+                        String masterUrl = "https://public.fyers.in/sym_details/" + segment + "_sym_master.json";
+                        connection = (HttpURLConnection) new URL(masterUrl).openConnection();
+                        connection.setRequestMethod("GET");
+                        connection.setConnectTimeout(15000);
+                        connection.setReadTimeout(45000);
+                        connection.setRequestProperty("User-Agent", "KHAN-AI-TRADER/2.0");
+                        connection.setRequestProperty("Accept", "application/json");
+                        int code = connection.getResponseCode();
+                        if (code < 200 || code >= 300) throw new IllegalStateException("FYERS symbol master HTTP " + code);
+                        StringBuilder body = new StringBuilder();
+                        try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+                            String line;
+                            while ((line = reader.readLine()) != null) body.append(line);
+                        }
+                        root = new org.json.JSONObject(body.toString());
+                        fyersSymbolMasterCache.put(segment, root);
+                        fyersSymbolMasterFetchedAt.put(segment, System.currentTimeMillis());
+                    }
+                    org.json.JSONArray matches = new org.json.JSONArray();
+                    java.util.Iterator<String> keys = root.keys();
+                    while (keys.hasNext() && matches.length() < 40) {
+                        String key = keys.next();
+                        org.json.JSONObject item = root.optJSONObject(key);
+                        if (item == null || item.optInt("tradeStatus", 1) == 0) continue;
+                        String symbol = item.optString("symTicker", key);
+                        String name = item.optString("exSymName", item.optString("symDetails", symbol));
+                        String details = item.optString("symDetails", "");
+                        String haystack = (symbol + " " + name + " " + details).toUpperCase(java.util.Locale.ROOT);
+                        if (!haystack.contains(needle)) continue;
+                        org.json.JSONObject result = new org.json.JSONObject();
+                        result.put("symbol", symbol);
+                        result.put("name", name);
+                        result.put("segment", segment);
+                        result.put("lotSize", item.optInt("minLotSize", 0));
+                        result.put("tickSize", item.optDouble("tickSize", 0));
+                        result.put("expiryDate", item.optString("expiryDate", ""));
+                        result.put("strikePrice", item.optString("strikePrice", ""));
+                        result.put("optionType", item.optString("optType", ""));
+                        result.put("tradeStatus", item.optInt("tradeStatus", 1));
+                        result.put("underlying", item.optString("underlyingSymbol", ""));
+                        matches.put(result);
+                    }
+                    sendSymbolMasterSearchResult(requestId, segment, matches, null);
+                } catch (Exception error) {
+                    sendSymbolMasterSearchResult(requestId, segment, new org.json.JSONArray(),
+                        error.getMessage() == null ? "FYERS symbol master search failed" : error.getMessage());
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+            });
+        }
+
+        private void sendSymbolMasterSearchResult(String requestId, String segment, org.json.JSONArray matches, String error) {
+            if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
+            String safeSegment = org.json.JSONObject.quote(segment == null ? "" : segment);
+            String safeMatches = org.json.JSONObject.quote(matches == null ? "[]" : matches.toString());
+            String safeError = error == null ? "null" : org.json.JSONObject.quote(error);
+            String script = "window.onKhanFyersSymbolMasterSearch&&window.onKhanFyersSymbolMasterSearch(" +
+                org.json.JSONObject.quote(requestId) + "," + safeSegment + "," + safeMatches + "," + safeError + ")";
+            runOnUiThread(() -> {
+                if (webView != null) webView.evaluateJavascript(script, null);
+            });
         }
 
 @JavascriptInterface
