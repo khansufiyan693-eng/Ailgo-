@@ -40,18 +40,6 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
-      - name: Verify and pin the existing app signing key
-        run: |
-          KEYSTORE="$HOME/.android/debug.keystore"
-          EXPECTED="60:94:68:8B:2B:DF:FA:E0:60:71:22:4F:61:BC:87:C4:5E:C2:F6:65"
-          ACTUAL="$(keytool -list -v -keystore "$KEYSTORE" -storepass android 2>/dev/null | awk '/SHA1:/{print $2; exit}')"
-          echo "Cached keystore SHA1: $ACTUAL"
-          if [ "$ACTUAL" != "$EXPECTED" ]; then
-            echo "::error::Cached signing key does not match the previously used app certificate. Refusing to create an incompatible APK."
-            exit 1
-          fi
-          mkdir -p "$HOME/.config/.android"
-          cp "$KEYSTORE" "$HOME/.config/.android/debug.keystore"
       - name: Validate bundled JavaScript syntax
         run: |
           python3 - <<'PY'
@@ -79,6 +67,18 @@ jobs:
           print(f"Checking {count} inline JavaScript blocks")
           PY
           for file in /tmp/khan-inline-*.js; do node --check "$file"; done
+      - name: Verify and pin the existing app signing key
+        run: |
+          KEYSTORE="$HOME/.android/debug.keystore"
+          EXPECTED="60:94:68:8B:2B:DF:FA:E0:60:71:22:4F:61:BC:87:C4:5E:C2:F6:65"
+          ACTUAL="$(keytool -list -v -keystore "$KEYSTORE" -storepass android 2>/dev/null | awk '/SHA1:/{print $2; exit}')"
+          echo "Cached keystore SHA1: $ACTUAL"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::Cached signing key does not match the previously used app certificate. Refusing to create an incompatible APK."
+            exit 1
+          fi
+          mkdir -p "$HOME/.config/.android"
+          cp "$KEYSTORE" "$HOME/.config/.android/debug.keystore"
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Print Firebase phone-auth signing fingerprints
