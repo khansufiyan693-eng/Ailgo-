@@ -548,7 +548,7 @@ public class MainActivity extends Activity {
 
 @JavascriptInterface
         public void getOptionChain(String symbol, String strikeCount, String expiry, String requestId) {
-                if (symbol == null || !symbol.matches("NSE:NIFTY50-INDEX") ||
+                if (symbol == null || !symbol.matches("NSE:NIFTY50-INDEX|NSE:NIFTYBANK-INDEX|BSE:SENSEX-INDEX") ||
                     strikeCount == null || !strikeCount.matches("[1-2]?[0-9]|50") ||
                     requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}") ||
                     (expiry != null && !expiry.isEmpty() && !expiry.matches("[0-9]{9,12}"))) {
