@@ -3005,7 +3005,7 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
    });
    window.KHAN_REST_SNAPSHOT_PRICES=received;
    window.KHAN_LIVE_PRICES=received;
-   var receivedCount=symbols.filter(function(sym){var q=received[sym];return q&&Number(q.lp)>0&&now-Number(q.receivedAt)<=20000}).length;window.KHAN_LIVE_FEED_STATUS={state:receivedCount===symbols.length?"REST_SNAPSHOT":"PARTIAL_SNAPSHOT",source:"FYERS_REST",receivedAt:now,expected:symbols.length,received:receivedCount,error:"REST snapshot fallback; waiting for WebSocket ticks"};
+   var receivedCount=symbols.filter(function(sym){var q=received[sym];return q&&Number(q.lp)>0&&now-Number(q.receivedAt)<=5000}).length;window.KHAN_LIVE_FEED_STATUS={state:receivedCount===symbols.length?"REST_SNAPSHOT":"PARTIAL_SNAPSHOT",source:"FYERS_REST",receivedAt:now,expected:symbols.length,received:receivedCount,error:"REST snapshot fallback; waiting for WebSocket ticks"};
    var nifty=received["NSE:NIFTY50-INDEX"],sbin=received["NSE:SBIN-EQ"];
    if(el("kfnifty"))el("kfnifty").textContent=nifty?"₹"+fmt(nifty.lp):"—";
    if(el("kfniftych"))el("kfniftych").textContent=nifty?((nifty.ch>=0?"+":"")+nifty.ch.toFixed(2)+" ("+nifty.chp.toFixed(2)+"%)"):"Quote unavailable";
