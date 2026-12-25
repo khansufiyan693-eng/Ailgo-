@@ -2777,7 +2777,12 @@ function KhanFyersScreeners(){
   let item=available.find(x=>x.id===(selectedId||""))||available[0];
   if(!item){setStatus("Choose a screener after configuration loads.");return;}
   let params=item.supported_params||[];
-  let fields=params.includes("fields")?"t0_close_ltp,t0_per_change,t0_volume":"";
+  let fields="";
+  if(params.includes("fields")){
+   let allowed=(config.column_groups&&config.column_groups[item.column_group])||[];
+   let wanted=item.category==="Fundamentals"?["Valuation Ratios","Growth","Margin & Profitability","P&L – Annual","Quarterly","Balance Sheet","Solvency & Liquidity","Cash Flow"]:["Price & Volume","Returns"];
+   fields=(config.columns||[]).filter(c=>allowed.includes(c.id)&&wanted.includes(c.category)).slice(0,10).map(c=>c.id).join(",");
+  }
   let universe=params.includes("universe")?(item.default_universe||""):"";
   let timeframe=params.includes("timeframe")?(item.default_timeframe||""):"";
   let id="scr"+Date.now().toString().slice(-8);activeRequest.current=id;setBusy(true);setResult(null);setStatus("Running "+item.name+" from FYERS…");
