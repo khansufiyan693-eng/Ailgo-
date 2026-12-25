@@ -2919,7 +2919,11 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
  "NSE:HINDUNILVR-EQ","NSE:TITAN-EQ","NSE:COALINDIA-EQ","NSE:NTPC-EQ",
  "NSE:POWERGRID-EQ","NSE:ULTRACEMCO-EQ","NSE:NESTLEIND-EQ","NSE:BRITANNIA-EQ",
  "NSE:SUNPHARMA-EQ","NSE:CIPLA-EQ","NSE:DRREDDY-EQ","NSE:HEROMOTOCO-EQ",
- "NSE:BAJAJ-AUTO-EQ","NSE:WIPRO-EQ"
+ "NSE:BAJAJ-AUTO-EQ","NSE:WIPRO-EQ",
+ "NSE:LT-EQ","NSE:AXISBANK-EQ","NSE:KOTAKBANK-EQ","NSE:HINDALCO-EQ","NSE:BEL-EQ",
+ "NSE:HAL-EQ","NSE:DLF-EQ","NSE:HCLTECH-EQ","NSE:TECHM-EQ","NSE:TRENT-EQ",
+ "NSE:JSWSTEEL-EQ","NSE:EICHERMOT-EQ","NSE:APOLLOHOSP-EQ","NSE:DIVISLAB-EQ",
+ "NSE:TATACONSUM-EQ","NSE:M&M-EQ","NSE:BPCL-EQ","NSE:IOC-EQ","NSE:GAIL-EQ","NSE:RBLBANK-EQ"
  ];
  var pending={},seq=0,listeners=[];
  window.KHAN_LIVE_PRICES=window.KHAN_LIVE_PRICES||{};
@@ -2953,11 +2957,11 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
    window.KHAN_LIVE_FEED_STATUS.error="Import today's FYERS token file";
    status("Import today's FYERS token file");notify();return;
   }
-  var id="live"+(++seq);pending[id]=Date.now();
+  var batches=[];for(var i=0;i<symbols.length;i+=50)batches.push(symbols.slice(i,i+50));
   window.KHAN_LIVE_FEED_STATUS.state="FETCHING";window.KHAN_LIVE_FEED_STATUS.error="";
-  status("Fetching "+symbols.length+" verified FYERS instruments…");
+  status("Fetching "+symbols.length+" verified FYERS instruments in "+batches.length+" batches…");
   var b=el("kfrefresh");if(b)b.disabled=true;
-  window.KHAN_FYERS.getQuotes(symbols.join(","),id);
+  batches.forEach(function(batch){var id="live"+(++seq);pending[id]=Date.now();window.KHAN_FYERS.getQuotes(batch.join(","),id)});
  }
 
  window.__KHAN_WS_LAST_TICK=window.__KHAN_WS_LAST_TICK||0;
@@ -3029,7 +3033,7 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
 
  window.onKhanFyersQuote=function(id,raw){
   if(!pending[id])return;delete pending[id];
-  var b=el("kfrefresh");if(b)b.disabled=false;
+  var b=el("kfrefresh");if(b&&Object.keys(pending).length===0)b.disabled=false;
   try{
    var d=typeof raw==="string"?JSON.parse(raw):raw;
    if(!d||d.s!=="ok"||!Array.isArray(d.d))throw Error(d&&d.message?d.message:"FYERS quote request failed");
@@ -3045,13 +3049,13 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
    });
    window.KHAN_REST_SNAPSHOT_PRICES=received;
    window.KHAN_LIVE_PRICES=received;
-   window.KHAN_LIVE_FEED_STATUS={state:Object.keys(updated).length===symbols.length?"REST_SNAPSHOT":"PARTIAL_SNAPSHOT",source:"FYERS_REST",receivedAt:now,expected:symbols.length,received:Object.keys(updated).length,error:"REST snapshot fallback; waiting for WebSocket ticks"};
+   var receivedCount=symbols.filter(function(sym){var q=received[sym];return q&&Number(q.lp)>0&&now-Number(q.receivedAt)<=20000}).length;window.KHAN_LIVE_FEED_STATUS={state:receivedCount===symbols.length?"REST_SNAPSHOT":"PARTIAL_SNAPSHOT",source:"FYERS_REST",receivedAt:now,expected:symbols.length,received:receivedCount,error:"REST snapshot fallback; waiting for WebSocket ticks"};
    var nifty=received["NSE:NIFTY50-INDEX"],sbin=received["NSE:SBIN-EQ"];
    if(el("kfnifty"))el("kfnifty").textContent=nifty?"₹"+fmt(nifty.lp):"—";
    if(el("kfniftych"))el("kfniftych").textContent=nifty?((nifty.ch>=0?"+":"")+nifty.ch.toFixed(2)+" ("+nifty.chp.toFixed(2)+"%)"):"Quote unavailable";
    if(el("kfsbin"))el("kfsbin").textContent=sbin?"₹"+fmt(sbin.lp):"—";
    if(el("kfsbinch"))el("kfsbinch").textContent=sbin?((sbin.ch>=0?"+":"")+sbin.ch.toFixed(2)+" ("+sbin.chp.toFixed(2)+"%)"):"Quote unavailable";
-   status("FYERS REST SNAPSHOT FALLBACK "+window.KHAN_LIVE_FEED_STATUS.state+" • "+Object.keys(updated).length+"/"+symbols.length+" • "+new Date(now).toLocaleTimeString());notify();
+   status("FYERS REST SNAPSHOT FALLBACK "+window.KHAN_LIVE_FEED_STATUS.state+" • "+receivedCount+"/"+symbols.length+" fresh quotes • "+new Date(now).toLocaleTimeString());notify();
   }catch(e){
    window.KHAN_LIVE_FEED_STATUS.state="ERROR";window.KHAN_LIVE_FEED_STATUS.error=e.message||"Quote unavailable";
    status("FYERS ERROR: "+window.KHAN_LIVE_FEED_STATUS.error);notify();
