@@ -403,8 +403,8 @@ public class MainActivity extends Activity {
         public void getHistory(String symbol, String resolution, String rangeFrom, String rangeTo, String requestId) {
             if (symbol == null || !symbol.matches("[A-Z]{3,5}:[A-Z0-9&_-]{1,40}") ||
                 resolution == null || !resolution.matches("5S|10S|15S|30S|45S|1|2|3|5|10|15|20|30|45|60|120|180|240|1D|1W|1M") ||
-                rangeFrom == null || !rangeFrom.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}") ||
-                rangeTo == null || !rangeTo.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}") ||
+                rangeFrom == null || !rangeFrom.matches("[0-9]{9,12}") ||
+                rangeTo == null || !rangeTo.matches("[0-9]{9,12}") ||
                 requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
                 sendHistoryResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"Invalid historical-data request\\"}");
                 return;
@@ -421,7 +421,7 @@ public class MainActivity extends Activity {
                 try {
                     String query = "symbol=" + URLEncoder.encode(symbol, "UTF-8") +
                         "&resolution=" + URLEncoder.encode(resolution, "UTF-8") +
-                        "&date_format=1&range_from=" + URLEncoder.encode(rangeFrom, "UTF-8") +
+                        "&date_format=0&range_from=" + URLEncoder.encode(rangeFrom, "UTF-8") +
                         "&range_to=" + URLEncoder.encode(rangeTo, "UTF-8");
                     URL url = new URL("https://api-t1.fyers.in/data/history?" + query);
                     connection = (HttpURLConnection) url.openConnection();
