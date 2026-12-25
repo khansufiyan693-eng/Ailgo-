@@ -573,6 +573,7 @@ public class MainActivity extends Activity {
                         org.json.JSONObject item = root.optJSONObject(key);
                         if (item == null || item.optInt("tradeStatus", 1) == 0) continue;
                         String symbol = item.optString("symTicker", key);
+                        if (!symbol.contains(":")) symbol = (segment.startsWith("MCX") ? "MCX:" : segment.startsWith("BSE") ? "BSE:" : "NSE:") + symbol;
                         String name = item.optString("exSymName", item.optString("symDetails", symbol));
                         String details = item.optString("symDetails", "");
                         String haystack = (symbol + " " + name + " " + details).toUpperCase(java.util.Locale.ROOT);
