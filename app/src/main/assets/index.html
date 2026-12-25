@@ -2901,7 +2901,7 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
   try{fn(window.KHAN_LIVE_PRICES,window.KHAN_LIVE_FEED_STATUS)}catch(e){}
   return function(){listeners=listeners.filter(function(x){return x!==fn})};
  };
- window.KHAN_REQUEST_QUOTE=function(symbol){var value=String(symbol||"").trim().toUpperCase();if(!/^(NSE|BSE|MCX):[A-Z0-9&._-]{2,60}$/.test(value)||!window.KHAN_FYERS||typeof window.KHAN_FYERS.getQuotes!=="function")return false;var id="adhoc"+(++seq);pending[id]=Date.now();try{window.KHAN_FYERS.getQuotes(value,id);return id}catch(err){delete pending[id];status("FYERS quote request failed for "+value+": "+String(err&&err.message||err));return false}};
+ window.KHAN_REQUEST_QUOTE=function(symbol){var value=String(symbol||"").trim().toUpperCase();if(!/^(NSE|BSE|MCX):[A-Z0-9&._-]{2,60}$/.test(value)||!window.KHAN_FYERS||typeof window.KHAN_FYERS.getQuotes!=="function")return false;if(typeof window.KHAN_FYERS.hasToken==="function"&&!window.KHAN_FYERS.hasToken()){status("Import your FYERS token before requesting live quotes.");return false}var id="adhoc"+(++seq);pending[id]=Date.now();try{window.KHAN_FYERS.getQuotes(value,id);return id}catch(err){delete pending[id];status("FYERS quote request failed for "+value+": "+String(err&&err.message||err));return false}};
  function updateHomeFeedStatus(){var b=el("khan-market-data-status");if(!b)return;var st=window.KHAN_LIVE_FEED_STATUS&&window.KHAN_LIVE_FEED_STATUS.state||"WAITING";b.textContent=st==="STREAMING"?"FYERS LIVE DATA CONNECTED":(st==="REST_SNAPSHOT"||st==="PARTIAL_SNAPSHOT")?"FYERS REST BACKUP ACTIVE":st==="TOKEN_REQUIRED"?"FYERS TOKEN REQUIRED":"FYERS LIVE DATA CONNECTING";}
  function notify(){
   updateHomeFeedStatus();
@@ -2919,6 +2919,7 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
    window.KHAN_LIVE_FEED_STATUS.error="Import today's FYERS token file";
    status("Import today's FYERS token file");notify();return;
   }
+  if(Object.keys(pending).length){status("A FYERS quote request is already running; waiting for its response.");return}
   var batches=[];for(var i=0;i<symbols.length;i+=50)batches.push(symbols.slice(i,i+50));
   window.KHAN_LIVE_FEED_STATUS.state="FETCHING";window.KHAN_LIVE_FEED_STATUS.error="";
   status("Fetching "+symbols.length+" verified FYERS instruments in "+batches.length+" batches…");
