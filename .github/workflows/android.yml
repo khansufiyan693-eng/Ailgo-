@@ -40,6 +40,45 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
+      - name: Verify and pin the existing app signing key
+        run: |
+          KEYSTORE="$HOME/.android/debug.keystore"
+          EXPECTED="60:94:68:8B:2B:DF:FA:E0:60:71:22:4F:61:BC:87:C4:5E:C2:F6:65"
+          ACTUAL="$(keytool -list -v -keystore "$KEYSTORE" -storepass android 2>/dev/null | awk '/SHA1:/{print $2; exit}')"
+          echo "Cached keystore SHA1: $ACTUAL"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::Cached signing key does not match the previously used app certificate. Refusing to create an incompatible APK."
+            exit 1
+          fi
+          mkdir -p "$HOME/.config/.android"
+          cp "$KEYSTORE" "$HOME/.config/.android/debug.keystore"
+      - name: Validate bundled JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("app/src/main/assets/index.html").read_text(encoding="utf-8")
+          pos = 0
+          count = 0
+          while True:
+              match = re.search(r"<script\\b([^>]*)>", html[pos:], re.I)
+              if not match:
+                  break
+              start = pos + match.end()
+              close = re.search(r"</script\\s*>", html[start:], re.I)
+              if not close:
+                  raise SystemExit("Unclosed script tag in index.html")
+              attrs = match.group(1)
+              body = html[start:start + close.start()]
+              if not re.search(r"\\bsrc\\s*=", attrs, re.I) and not re.search(r'type\\s*=\\s*["\\']application/json["\\']', attrs, re.I):
+                  count += 1
+                  Path(f"/tmp/khan-inline-{count}.js").write_text(body, encoding="utf-8")
+              pos = start + close.end()
+          if count == 0:
+              raise SystemExit("No inline JavaScript blocks were found")
+          print(f"Checking {count} inline JavaScript blocks")
+          PY
+          for file in /tmp/khan-inline-*.js; do node --check "$file"; done
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Print Firebase phone-auth signing fingerprints
