@@ -2731,7 +2731,7 @@ z.useEffect(()=>{
  let sym=String(symbol||"").trim().toUpperCase();
  if(!sym.includes(":")){let ix={"NIFTY":"NSE:NIFTY50-INDEX","NIFTY50":"NSE:NIFTY50-INDEX","BANKNIFTY":"NSE:NIFTYBANK-INDEX","SENSEX":"BSE:SENSEX-INDEX"};sym=ix[sym]||("NSE:"+sym+"-EQ");}
  let tf=String(timeframe||"5m").toUpperCase(),res={"1M":"1","1MIN":"1","1M ":"1","3M":"3","5M":"5","10M":"10","15M":"15","30M":"30","1H":"60","60M":"60","2H":"120","4H":"240","1D":"1D","1W":"1W","1MO":"1M"}[tf]||"5";
- let days=(res==="1D"||res==="1W"||res==="1M")?365:60,now=new Date(),to=now.toISOString().slice(0,10),from=new Date(now.getTime()-days*86400000).toISOString().slice(0,10),id="chart_"+Date.now();
+ let days=(res==="1D"||res==="1W"||res==="1M")?365:60,nowSec=Math.floor(Date.now()/1000),to=String(Math.floor(nowSec/60)*60-60),from=String(Number(to)-days*86400),id="chart_"+Date.now();
  setRealBars([]);setChartState("Loading verified FYERS candles…");
  window.onKhanFyersHistory=function(rid,raw){
   if(rid!==id)return;
