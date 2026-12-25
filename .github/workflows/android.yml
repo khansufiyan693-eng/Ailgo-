@@ -67,6 +67,11 @@ jobs:
           print(f"Checking {count} inline JavaScript blocks")
           PY
           for file in /tmp/khan-inline-*.js; do node --check "$file"; done
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+      - name: Print Firebase phone-auth signing fingerprints
+        continue-on-error: true
+        run: gradle --no-daemon :app:signingReport
       - name: Verify and pin the existing app signing key
         run: |
           KEYSTORE="$HOME/.android/debug.keystore"
@@ -79,11 +84,6 @@ jobs:
           fi
           mkdir -p "$HOME/.config/.android"
           cp "$KEYSTORE" "$HOME/.config/.android/debug.keystore"
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
-      - name: Print Firebase phone-auth signing fingerprints
-        continue-on-error: true
-        run: gradle --no-daemon :app:signingReport
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
