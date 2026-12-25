@@ -2763,7 +2763,7 @@ function KhanFyersScreeners(){
      setStatus("FYERS Screeners connected • "+(parsed.data.screeners_standard||[]).length+" standard screeners available.");
     }else{
      setResult(parsed.data||{});
-     setStatus("FYERS screener data received • "+((parsed.data&&parsed.data.body)||[]).length+" matching rows.");
+     let stamp=Number(parsed.data.last_update_time||parsed.data.fetch_time||0);setStatus("FYERS screener data received • "+((parsed.data&&parsed.data.body)||[]).length+" matching rows"+(stamp?" • last update "+new Date(stamp*1000).toLocaleString("en-IN"):""));
     }
    }catch(e){setResult(null);setStatus("FYERS Screeners: "+(e.message||"request failed"));}
    setBusy(false);
