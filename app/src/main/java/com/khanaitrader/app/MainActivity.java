@@ -369,7 +369,7 @@ public class MainActivity extends Activity {
             List<String> removals = new ArrayList<>();
             synchronized (subscribedSymbols) {
                 for (String symbol : csv.split(",")) {
-                    if (!symbol.matches("(?:NSE|BSE):[A-Z0-9&._-]{3,40}(?:CE|PE)")) continue;
+                    if (!symbol.matches("(?:NSE|BSE|MCX):[A-Z0-9&._-]{3,60}(?:CE|PE)")) continue;
                     if (subscribedSymbols.remove(symbol)) removals.add(symbol);
                 }
             }
@@ -491,7 +491,7 @@ public class MainActivity extends Activity {
                     if (cachedLot != null) {
                         lot = cachedLot;
                     } else {
-                        String exchange = symbol.startsWith("BSE:") ? "BSE" : "NSE";
+                        String exchange = symbol.startsWith("MCX:") ? "MCX" : (symbol.startsWith("BSE:") ? "BSE" : "NSE");
                         org.json.JSONObject root = fyersFoMasterCache.get(exchange);
                         if (root == null) {
                             synchronized (fyersFoMasterCache) {
@@ -602,7 +602,7 @@ public class MainActivity extends Activity {
 
 @JavascriptInterface
         public void getOptionChain(String symbol, String strikeCount, String expiry, String requestId) {
-                if (symbol == null || !symbol.matches("(?:NSE:NIFTY50-INDEX|NSE:NIFTYBANK-INDEX|NSE:FINNIFTY-INDEX|NSE:MIDCPNIFTY-INDEX|BSE:SENSEX-INDEX|BSE:BANKEX-INDEX)") ||
+                if (symbol == null || !symbol.matches("(?:NSE|BSE|MCX):[A-Z0-9&._-]{2,60}") ||
                     strikeCount == null || !strikeCount.matches("[1-2]?[0-9]|50") ||
                     requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}") ||
                     (expiry != null && !expiry.isEmpty() && !expiry.matches("[0-9]{9,12}"))) {
