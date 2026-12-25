@@ -1,7 +1,7 @@
 /**
  * KHAN AI TRADER - FYERS daily OAuth callback.
- * Deploy as a Cloudflare Worker. Set FYERS_APP_ID and FYERS_APP_ID_HASH
- * as Worker secrets/variables. Never put the app secret in Android or Git.
+ * Set FYERS_APP_ID as a plain Worker variable and FYERS_APP_SECRET
+ * as a Worker secret. The app secret stays on Cloudflare, never Android or Git.
  */
 const APP_SCHEME = "khanaitrader://fyers-auth";
 
@@ -19,8 +19,8 @@ async function sha256Hex(value) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!env.FYERS_APP_ID || !env.FYERS_APP_ID_HASH) {
-      return new Response("Worker configuration missing FYERS_APP_ID / FYERS_APP_ID_HASH", { status: 500 });
+    if (!env.FYERS_APP_ID || !env.FYERS_APP_SECRET) {
+      return new Response("Worker configuration missing FYERS_APP_ID / FYERS_APP_SECRET", { status: 500 });
     }
 
     if (url.pathname === "/login") {
@@ -47,10 +47,11 @@ export default {
         return new Response("FYERS login state check failed. Return to KHAN AI TRADER and retry.", { status: 400 });
       }
 
+      const appIdHash = await sha256Hex(env.FYERS_APP_ID + ":" + env.FYERS_APP_SECRET);
       const response = await fetch("https://api-t1.fyers.in/api/v3/validate-authcode", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ grant_type: "authorization_code", appIdHash: env.FYERS_APP_ID_HASH, code })
+        body: JSON.stringify({ grant_type: "authorization_code", appIdHash, code })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.s !== "ok" || !data.access_token) {
