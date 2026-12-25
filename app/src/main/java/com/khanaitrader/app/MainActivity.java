@@ -399,6 +399,62 @@ public class MainActivity extends Activity {
                 sendResult(requestId, result);
             });
         }
+        @JavascriptInterface
+        public void getMarketDepth(String symbol, String requestId) {
+            if (symbol == null || !symbol.matches("[A-Z]{3,5}:[A-Z0-9&_-]{1,40}") ||
+                requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
+                sendMarketDepthResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"Invalid market-depth request\\"}");
+                return;
+            }
+            String token = getSharedPreferences("fyers_private", MODE_PRIVATE)
+                .getString("access_token", "");
+            if (token == null || token.isEmpty()) {
+                sendMarketDepthResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS token not imported\\"}");
+                return;
+            }
+            fyersRestExecutor.execute(() -> {
+                HttpURLConnection connection = null;
+                String result;
+                try {
+                    String query = "symbol=" + URLEncoder.encode(symbol, "UTF-8") + "&ohlcv_flag=1";
+                    URL url = new URL("https://api-t1.fyers.in/data/depth?" + query);
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setConnectTimeout(12000);
+                    connection.setReadTimeout(12000);
+                    connection.setRequestProperty("Authorization", APP_ID + ":" + token);
+                    connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+                    int status = connection.getResponseCode();
+                    InputStream stream = status >= 200 && status < 300
+                        ? connection.getInputStream() : connection.getErrorStream();
+                    StringBuilder body = new StringBuilder();
+                    if (stream != null) {
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"));
+                        String line;
+                        while ((line = reader.readLine()) != null) body.append(line);
+                        reader.close();
+                    }
+                    result = body.length() > 0 ? body.toString()
+                        : "{\\"s\\":\\"error\\",\\"message\\":\\"Empty FYERS depth response\\"}";
+                } catch (Exception e) {
+                    result = "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS depth request failed\\"}";
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+                sendMarketDepthResult(requestId, result);
+            });
+        }
+
+        private void sendMarketDepthResult(String requestId, String result) {
+            if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
+            String safeResult = JSONObject.quote(result);
+            runOnUiThread(() -> {
+                if (webView != null) webView.evaluateJavascript(
+                    "window.onKhanFyersMarketDepth&&window.onKhanFyersMarketDepth(" +
+                    JSONObject.quote(requestId) + "," + safeResult + ");", null);
+            });
+        }
+
         @android.webkit.JavascriptInterface
         public void getOptionLotSize(String symbol, String requestId) {
             new Thread(() -> {
