@@ -2755,6 +2755,7 @@ function KhanFyersScreeners(){
     let parsed=typeof body==="string"?JSON.parse(body):body;
     if(!parsed||parsed.s!=="ok")throw Error(parsed&&parsed.message?parsed.message:"FYERS screener request failed");
     if(parsed.data&&Array.isArray(parsed.data.screeners_standard)){
+     window.KHAN_FYERS_SCREENERS_CONFIG={data:parsed.data,fetchedAt:Date.now()};
      setConfig(parsed.data);
      let first=(parsed.data.screeners_standard||[])[0];
      setSelectedId(first?first.id:"");
