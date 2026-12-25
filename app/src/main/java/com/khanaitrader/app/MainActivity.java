@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
     private volatile boolean fyersStreamStarting = false;
 
     private static final List<String> FYERS_STREAM_SYMBOLS = Arrays.asList(
-        "NSE:NIFTY50-INDEX", "NSE:NIFTYBANK-INDEX",
+        "NSE:NIFTY50-INDEX", "NSE:NIFTYBANK-INDEX", "BSE:SENSEX-INDEX",
         "NSE:FINNIFTY-INDEX", "NSE:MIDCPNIFTY-INDEX",
         "NSE:INDUSINDBK-EQ", "NSE:PCJEWELLER-EQ",
         "NSE:UTLSOLAR-EQ", "NSE:GRASIM-EQ",
