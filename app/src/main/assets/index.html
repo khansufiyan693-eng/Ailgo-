@@ -2731,6 +2731,7 @@ return i("div",{className:"min-h-screen bg-white text-zinc-900",style:{fontFamil
  z.useEffect(()=>{
   let cancelled=false,requestId="hist_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
   let rawSymbol=String(symbol||"").trim().toUpperCase(),fySymbol=rawSymbol;
+  if(rawSymbol==="CRUDEOIL"||rawSymbol==="CRUDEOILM"){setBars([]);setLoading(false);setError("Select a specific MCX crude-oil futures contract. The generic commodity label is not a valid historical-data symbol.");return()=>{cancelled=true};}
   const aliases={"NIFTY":"NSE:NIFTY50-INDEX","NIFTY 50":"NSE:NIFTY50-INDEX","NIFTY50":"NSE:NIFTY50-INDEX","BANKNIFTY":"NSE:NIFTYBANK-INDEX","BANK NIFTY":"NSE:NIFTYBANK-INDEX","SENSEX":"BSE:SENSEX-INDEX","FINNIFTY":"NSE:FINNIFTY-INDEX","MIDCPNIFTY":"NSE:MIDCPNIFTY-INDEX","BANKEX":"BSE:BANKEX-INDEX"};
   if(aliases[rawSymbol])fySymbol=aliases[rawSymbol];
   else if(!/^(NSE|BSE|MCX):/.test(rawSymbol))fySymbol="NSE:"+rawSymbol.replace(/[^A-Z0-9&._-]/g,"")+"-EQ";
