@@ -517,6 +517,91 @@ public class MainActivity extends Activity {
             });
         }
 
+        @JavascriptInterface
+        public void getScreenersConfig(String requestId) {
+            requestFyersScreener("config", "", "", "", "", requestId);
+        }
+
+        @JavascriptInterface
+        public void getScreener(String type, String screenerId, String fields,
+                                String universe, String timeframe, String requestId) {
+            if (type == null || !(type.equals("standard") || type.equals("technical") ||
+                    type.equals("candlestick")) ||
+                screenerId == null || !screenerId.matches("[A-Za-z0-9_]{1,80}") ||
+                (fields != null && !fields.isEmpty() && !fields.matches("[A-Za-z0-9_,]{1,400}")) ||
+                (universe != null && !universe.isEmpty() && !universe.matches("[A-Za-z0-9_]{1,40}")) ||
+                (timeframe != null && !timeframe.isEmpty() && !timeframe.matches("[A-Za-z0-9_]{1,40}")) ||
+                requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
+                sendScreenerResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"Invalid FYERS screener request\\"}");
+                return;
+            }
+            requestFyersScreener(type, screenerId, fields, universe, timeframe, requestId);
+        }
+
+        private void requestFyersScreener(String type, String screenerId, String fields,
+                                          String universe, String timeframe, String requestId) {
+            if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
+            String token = getSharedPreferences("fyers_private", MODE_PRIVATE)
+                .getString("access_token", "");
+            if (token == null || token.isEmpty()) {
+                sendScreenerResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS token not imported\\"}");
+                return;
+            }
+            fyersRestExecutor.execute(() -> {
+                HttpURLConnection connection = null;
+                String result;
+                try {
+                    String endpoint = "https://api-t1.fyers.in/api/v3/screeners/" + type;
+                    String query = "";
+                    if (!type.equals("config")) {
+                        query = "screener_id=" + URLEncoder.encode(screenerId, "UTF-8");
+                        if (fields != null && !fields.isEmpty())
+                            query += "&fields=" + URLEncoder.encode(fields, "UTF-8");
+                        if (universe != null && !universe.isEmpty())
+                            query += "&universe=" + URLEncoder.encode(universe, "UTF-8");
+                        if (timeframe != null && !timeframe.isEmpty())
+                            query += "&timeframe=" + URLEncoder.encode(timeframe, "UTF-8");
+                    }
+                    URL url = new URL(endpoint + (query.isEmpty() ? "" : "?" + query));
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setConnectTimeout(15000);
+                    connection.setReadTimeout(20000);
+                    connection.setRequestProperty("Authorization", APP_ID + ":" + token);
+                    connection.setRequestProperty("Accept", "application/json");
+                    connection.setRequestProperty("User-Agent", "KHAN-AI-TRADER/1.0");
+                    int status = connection.getResponseCode();
+                    InputStream stream = status >= 200 && status < 300
+                        ? connection.getInputStream() : connection.getErrorStream();
+                    StringBuilder body = new StringBuilder();
+                    if (stream != null) {
+                        BufferedReader reader = new BufferedReader(
+                            new InputStreamReader(stream, "UTF-8"));
+                        String line;
+                        while ((line = reader.readLine()) != null) body.append(line);
+                        reader.close();
+                    }
+                    result = body.length() > 0 ? body.toString()
+                        : "{\\"s\\":\\"error\\",\\"message\\":\\"Empty FYERS screener response (HTTP " + status + ")\\"}";
+                } catch (Exception e) {
+                    result = "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS screener request failed\\"}";
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+                sendScreenerResult(requestId, result);
+            });
+        }
+
+        private void sendScreenerResult(String requestId, String result) {
+            if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
+            String safe = JSONObject.quote(result == null ? "{}" : result);
+            runOnUiThread(() -> {
+                if (webView != null) webView.evaluateJavascript(
+                    "window.onKhanFyersScreener&&window.onKhanFyersScreener(" +
+                    JSONObject.quote(requestId) + "," + safe + ");", null);
+            });
+        }
+
         @android.webkit.JavascriptInterface
         public void getOptionLotSize(String symbol, String requestId) {
             new Thread(() -> {
