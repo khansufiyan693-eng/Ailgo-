@@ -518,7 +518,7 @@ public class MainActivity extends Activity {
                             }
                         }
                         org.json.JSONObject item = root.optJSONObject(symbol);
-                        if (item != null && item.optInt("tradeStatus", 0) == 1) lot = item.optInt("minLotSize", 0);
+                        if (item != null && item.optInt("tradeStatus", 0) == 1) lot = "MCX".equals(exchange) ? item.optInt("qtyMultiplier", item.optInt("minLotSize", 0)) : item.optInt("minLotSize", 0);
                         if (lot > 0) fyersOptionLotCache.put(symbol, lot);
                     }
                 } catch (Exception ignored) {}
@@ -533,7 +533,7 @@ public class MainActivity extends Activity {
 @JavascriptInterface
         public void searchSymbolMaster(String segment, String query, String requestId) {
             java.util.Set<String> allowed = new java.util.HashSet<>(java.util.Arrays.asList(
-                "NSE_CM", "NSE_FO", "NSE_CD", "BSE_CM", "BSE_FO", "MCX_COM"
+                "NSE_CM", "NSE_FO", "NSE_CD", "NSE_COM", "BSE_CM", "BSE_FO", "MCX_COM"
             ));
             if (segment == null || !allowed.contains(segment) ||
                 query == null || !query.matches("[A-Za-z0-9& ._:\\-]{2,80}") ||
@@ -582,13 +582,14 @@ public class MainActivity extends Activity {
                         result.put("symbol", symbol);
                         result.put("name", name);
                         result.put("segment", segment);
-                        result.put("lotSize", item.optInt("minLotSize", 0));
+                        int lotSize = ("MCX_COM".equals(segment) || "NSE_COM".equals(segment) || "NSE_CD".equals(segment)) ? item.optInt("qtyMultiplier", item.optInt("minLotSize", 0)) : item.optInt("minLotSize", 0);
+                        result.put("lotSize", lotSize);
                         result.put("tickSize", item.optDouble("tickSize", 0));
                         result.put("expiryDate", item.optString("expiryDate", ""));
                         result.put("strikePrice", item.optString("strikePrice", ""));
                         result.put("optionType", item.optString("optType", ""));
                         result.put("tradeStatus", item.optInt("tradeStatus", 1));
-                        result.put("underlying", item.optString("underlyingSymbol", ""));
+                        result.put("underlying", item.optString("underSym", ""));
                         matches.put(result);
                     }
                     sendSymbolMasterSearchResult(requestId, segment, matches, null);
