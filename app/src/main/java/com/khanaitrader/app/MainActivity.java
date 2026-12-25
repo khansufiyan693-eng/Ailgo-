@@ -558,7 +558,7 @@ public class MainActivity extends Activity {
                 try {
                     String query = "symbol=" + URLEncoder.encode(symbol, "UTF-8") +
                         "&resolution=" + URLEncoder.encode(resolution, "UTF-8") +
-                        "&date_format=0&range_from=" + from + "&range_to=" + to + "&cont_flag=1";
+                        "&date_format=0&range_from=" + from + "&range_to=" + to;
                     URL url = new URL("https://api-t1.fyers.in/data/history?" + query);
                     connection = (HttpURLConnection) url.openConnection();
                     connection.setRequestMethod("GET");
