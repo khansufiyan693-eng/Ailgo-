@@ -2768,6 +2768,7 @@ function KhanFyersScreeners(){
   };
   let bridge=window.KHAN_FYERS;
   if(!bridge||!bridge.hasToken()){setStatus("Import today's FYERS token to load official Screeners.");return ()=>{window.onKhanFyersScreener=null;};}
+  let cached=window.KHAN_FYERS_SCREENERS_CONFIG;if(cached&&cached.data&&Date.now()-cached.fetchedAt<12*60*60*1000){setConfig(cached.data);let first=(cached.data.screeners_standard||[])[0];setSelectedId(first?first.id:"");setStatus("Cached FYERS Screeners configuration • refreshes daily.");return ()=>{window.onKhanFyersScreener=null;};}
   let id="scfg"+Date.now().toString().slice(-8);activeRequest.current=id;setBusy(true);bridge.getScreenersConfig(id);
   return ()=>{window.onKhanFyersScreener=null;};
  },[]);
