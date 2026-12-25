@@ -536,7 +536,7 @@ public class MainActivity extends Activity {
                 "NSE_CM", "NSE_FO", "NSE_CD", "NSE_COM", "BSE_CM", "BSE_FO", "MCX_COM"
             ));
             if (segment == null || !allowed.contains(segment) ||
-                query == null || !query.matches("[A-Za-z0-9& ._\\-]{2,80}") ||
+                query == null || !query.matches("[A-Za-z0-9& ._:\\-]{2,80}") ||
                 requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
                 sendSymbolMasterSearchResult(requestId, segment, new org.json.JSONArray(), "Invalid symbol search");
                 return;
