@@ -7,7 +7,7 @@
   if (w.KHAN_CARRY_COMPOUND_PRO) return;
 
   const CFG = Object.freeze({
-    minNetProfit: 200,
+    minNetProfit: 250,
     settlementDays: 2,
     maxQuoteAgeMs: 5000,
     sampleEveryMs: 10000,
@@ -203,6 +203,7 @@
     if(Array.isArray(o.positions))restorePositions(o.positions);
     state.quantity=Math.max(1,Math.floor(num(o.quantity)||1));
     if(!state.capital){status("Set available paper capital before starting.","CAPITAL_REQUIRED");return false}
+    state.entriesEnabled=o.entriesEnabled!==false;
     state.running=true;
     if(state.sampleTimer)clearInterval(state.sampleTimer);
     if(state.timer)clearInterval(state.timer);
@@ -213,15 +214,17 @@
   }
   function stop() {
     state.running=false;
+    state.entriesEnabled=false;
     if(state.timer)clearInterval(state.timer);
     if(state.sampleTimer)clearInterval(state.sampleTimer);
     state.timer=state.sampleTimer=null;
     status("New entries stopped. Existing delivery positions remain monitored when restarted.","STOPPED");
   }
+  function setEntriesEnabled(enabled){state.entriesEnabled=!!enabled;status(state.entriesEnabled?"New delivery entries enabled.":"New delivery entries paused; open positions are retained.",state.entriesEnabled?"ENTRIES_ENABLED":"ENTRIES_PAUSED");return state.entriesEnabled}
   function on(fn){if(typeof fn!=="function")return()=>{};state.listeners.add(fn);return()=>state.listeners.delete(fn)}
   w.KHAN_CARRY_COMPOUND_PRO=Object.freeze({
     config:CFG,autoUniverse:AUTO_UNIVERSE.slice(),start,stop,scan,remember,restorePositions,
-    evaluateExits,registerBuy,registerSell,on,
+    evaluateExits,registerBuy,registerSell,setEntriesEnabled,on,
     getState:()=>({running:state.running,entriesEnabled:state.entriesEnabled,busy:state.busy,mode:state.mode,
       symbols:state.symbols.slice(),capital:state.capital,quantity:state.quantity,
       openPositions:state.openPositions.map(p=>({...p})),lastScanAt:state.lastScanAt,lastStatus:state.lastStatus}),
