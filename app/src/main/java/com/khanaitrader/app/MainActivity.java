@@ -497,7 +497,8 @@ public class MainActivity extends Activity {
                             synchronized (fyersFoMasterCache) {
                                 root = fyersFoMasterCache.get(exchange);
                                 if (root == null) {
-                                    String master = "https://public.fyers.in/sym_details/" + exchange + "_FO_sym_master.json";
+                                    String masterSegment = "MCX".equals(exchange) ? "MCX_COM" : exchange + "_FO";
+                                    String master = "https://public.fyers.in/sym_details/" + masterSegment + "_sym_master.json";
                                     java.net.HttpURLConnection c = (java.net.HttpURLConnection)
                                         new java.net.URL(master).openConnection();
                                     c.setRequestMethod("GET");
