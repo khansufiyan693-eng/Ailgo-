@@ -533,7 +533,7 @@ public class MainActivity extends Activity {
 @JavascriptInterface
         public void searchSymbolMaster(String segment, String query, String requestId) {
             java.util.Set<String> allowed = new java.util.HashSet<>(java.util.Arrays.asList(
-                "NSE_CM", "NSE_FO", "NSE_CD", "NSE_COM", "BSE_CM", "BSE_FO", "MCX_COM"
+                "NSE_CM", "NSE_FO", "NSE_CD", "BSE_CM", "BSE_FO", "MCX_COM"
             ));
             if (segment == null || !allowed.contains(segment) ||
                 query == null || !query.matches("[A-Za-z0-9& ._:\\-]{2,80}") ||
