@@ -528,6 +528,79 @@ public class MainActivity extends Activity {
         }
 
 @JavascriptInterface
+        public void getHistory(String symbol, String resolution, String rangeFrom, String rangeTo, String requestId) {
+            if (symbol == null || !symbol.matches("(?:NSE|BSE|MCX):[A-Z0-9&._-]{2,60}") ||
+                resolution == null || !resolution.matches("(?:5S|10S|15S|30S|45S|1|2|3|5|10|15|20|30|60|120|240|D|1D|1W|1M)") ||
+                rangeFrom == null || !rangeFrom.matches("[0-9]{9,12}") ||
+                rangeTo == null || !rangeTo.matches("[0-9]{9,12}") ||
+                requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
+                sendHistoryResult(requestId, "{\"s\":\"error\",\"message\":\"Invalid history request\"}");
+                return;
+            }
+            final long from;
+            final long to;
+            try {
+                from = Long.parseLong(rangeFrom);
+                to = Long.parseLong(rangeTo);
+                if (from >= to || to - from > 366L * 24L * 60L * 60L) throw new IllegalArgumentException();
+            } catch (Exception invalidRange) {
+                sendHistoryResult(requestId, "{\"s\":\"error\",\"message\":\"Invalid history date range\"}");
+                return;
+            }
+            String token = getSharedPreferences("fyers_private", MODE_PRIVATE).getString("access_token", "");
+            if (token.isEmpty()) {
+                sendHistoryResult(requestId, "{\"s\":\"error\",\"message\":\"FYERS token not imported\"}");
+                return;
+            }
+            fyersRestExecutor.execute(() -> {
+                HttpURLConnection connection = null;
+                String result;
+                try {
+                    String query = "symbol=" + URLEncoder.encode(symbol, "UTF-8") +
+                        "&resolution=" + URLEncoder.encode(resolution, "UTF-8") +
+                        "&date_format=0&range_from=" + from + "&range_to=" + to + "&cont_flag=1";
+                    URL url = new URL("https://api-t1.fyers.in/data/history?" + query);
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setConnectTimeout(15000);
+                    connection.setReadTimeout(20000);
+                    connection.setRequestProperty("Authorization", APP_ID + ":" + token);
+                    connection.setRequestProperty("Accept", "application/json");
+                    connection.setRequestProperty("User-Agent", "KHAN-AI-TRADER/1.0");
+                    int status = connection.getResponseCode();
+                    InputStream stream = status >= 200 && status < 300
+                        ? connection.getInputStream() : connection.getErrorStream();
+                    StringBuilder body = new StringBuilder();
+                    if (stream != null) {
+                        try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"))) {
+                            String line;
+                            while ((line = reader.readLine()) != null) body.append(line);
+                        }
+                    }
+                    result = body.length() > 0 ? body.toString()
+                        : "{\"s\":\"error\",\"message\":\"Empty FYERS history response (HTTP " + status + ")\"}";
+                } catch (Exception e) {
+                    result = "{\"s\":\"error\",\"message\":\"FYERS history request failed\"}";
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+                sendHistoryResult(requestId, result);
+            });
+        }
+
+        private void sendHistoryResult(String requestId, String result) {
+            if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
+            try {
+                String safeResult = JSONObject.quote(result);
+                runOnUiThread(() -> {
+                    if (webView != null) webView.evaluateJavascript(
+                        "window.onKhanFyersHistory&&window.onKhanFyersHistory('" +
+                        requestId + "'," + safeResult + ");", null);
+                });
+            } catch (Exception ignored) {}
+        }
+
+@JavascriptInterface
         public void getOptionChain(String symbol, String strikeCount, String expiry, String requestId) {
                 if (symbol == null || !symbol.matches("(?:NSE:NIFTY50-INDEX|NSE:NIFTYBANK-INDEX|NSE:FINNIFTY-INDEX|NSE:MIDCPNIFTY-INDEX|BSE:SENSEX-INDEX|BSE:BANKEX-INDEX)") ||
                     strikeCount == null || !strikeCount.matches("[1-2]?[0-9]|50") ||
