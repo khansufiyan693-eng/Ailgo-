@@ -186,7 +186,9 @@ public final class KhanAuthBridge {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         com.google.firebase.firestore.DocumentReference root = db.collection("users")
             .document(uid).collection("appState").document("main");
-        final int chunkSize = 180000;
+        // Keep each Firestore write batch comfortably below the 10 MiB request limit.
+        // 50k UTF-16 chars is at most about 150 KiB in UTF-8; 40 chunks stay below 6 MiB.
+        final int chunkSize = 50000;
         List<String> chunks = new ArrayList<>();
         for (int from = 0; from < payload.length();) {
             int to = Math.min(payload.length(), from + chunkSize);
@@ -204,18 +206,44 @@ public final class KhanAuthBridge {
         if (count > 450) {
             throw new IllegalArgumentException("Backup is too large to store safely.");
         }
-        WriteBatch batch = db.batch();
-        for (int i = 0; i < count; i++) {
-            Map<String, Object> part = new HashMap<>();
-            part.put("data", chunks.get(i));
-            String partId = String.format(java.util.Locale.US, "%05d", i);
-            batch.set(root.collection("chunks").document(partId), part);
+        Task<Void> chain = Tasks.forResult(null);
+        final int writesPerBatch = 40;
+        for (int from = 0; from < count; from += writesPerBatch) {
+            WriteBatch chunkBatch = db.batch();
+            int to = Math.min(count, from + writesPerBatch);
+            for (int i = from; i < to; i++) {
+                Map<String, Object> part = new HashMap<>();
+                part.put("data", chunks.get(i));
+                String partId = String.format(java.util.Locale.US, "%05d", i);
+                chunkBatch.set(root.collection("chunks").document(partId), part);
+            }
+            final WriteBatch currentBatch = chunkBatch;
+            chain = chain.continueWithTask(previous -> {
+                if (!previous.isSuccessful()) {
+                    Exception failure = previous.getException();
+                    return Tasks.forException(failure == null
+                        ? new IllegalStateException("A previous cloud backup batch failed.")
+                        : failure);
+                }
+                return currentBatch.commit();
+            });
         }
+
+        // Publish the new chunk count only after every chunk is safely written.
         Map<String, Object> metadata = new HashMap<>();
         metadata.put("chunks", count);
         metadata.put("updatedAt", FieldValue.serverTimestamp());
-        batch.set(root, metadata);
-        return batch.commit();
+        WriteBatch metadataBatch = db.batch();
+        metadataBatch.set(root, metadata);
+        return chain.continueWithTask(previous -> {
+            if (!previous.isSuccessful()) {
+                Exception failure = previous.getException();
+                return Tasks.forException(failure == null
+                    ? new IllegalStateException("Cloud backup chunks could not be saved.")
+                    : failure);
+            }
+            return metadataBatch.commit();
+        });
     }
 
     @JavascriptInterface
