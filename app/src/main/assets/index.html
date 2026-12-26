@@ -3336,6 +3336,28 @@ window.onKhanFyersOptionChain=function(id,raw){if(!pending[id])return;delete pen
 })();
 </script>
 
+<script id="KHAN_FYERS_CONNECT_CONTROL">
+(function(){
+ function mount(){
+  if(!document.body||document.getElementById("khan-fyers-connect-control"))return;
+  var button=document.createElement("button");
+  button.id="khan-fyers-connect-control";
+  button.type="button";
+  button.textContent="CONNECT FYERS";
+  button.style.cssText="position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:2147482000;border:0;border-radius:999px;padding:11px 15px;background:#123b72;color:#fff;font:800 11px system-ui;box-shadow:0 4px 16px #0003;letter-spacing:.2px;display:none";
+  button.addEventListener("click",function(){if(window.KHAN_FYERS&&window.KHAN_FYERS.importToken)window.KHAN_FYERS.importToken();else button.textContent="FYERS BRIDGE UNAVAILABLE";});
+  document.body.appendChild(button);
+  function update(){
+   var ready=!document.body.classList.contains("khan-auth-gated");
+   button.style.display=ready?"block":"none";
+   button.textContent=window.KHAN_FYERS&&window.KHAN_FYERS.hasToken&&window.KHAN_FYERS.hasToken()?"FYERS TOKEN • CHANGE":"CONNECT FYERS";
+  }
+  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  update();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
+})();
+</script>
 <!-- Firebase login is handled by the single React KhanFirebaseGate above. Do not load the legacy duplicate overlay. -->
 </body>
 </html>
