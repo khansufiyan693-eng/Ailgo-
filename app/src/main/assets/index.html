@@ -2813,16 +2813,26 @@ function ME({position:n,trades:u,instrument:l,timeframe:r,setTimeframe:f,fullscr
  let [phase,setPhase]=z.useState("checking"),[phone,setPhone]=z.useState("+91"),[otp,setOtp]=z.useState(""),[message,setMessage]=z.useState("Checking secure account…"),[version,setVersion]=z.useState(0),[userPhone,setUserPhone]=z.useState("");
  z.useEffect(()=>{
   let auth=window.KHAN_AUTH;
+  let cloudLoadTimer=null;
+  const stopCloudWatchdog=()=>{if(cloudLoadTimer!==null){clearTimeout(cloudLoadTimer);cloudLoadTimer=null;}};
+  const beginCloudLoad=(statusText)=>{
+   stopCloudWatchdog();setPhase("loading");setMessage(statusText);
+   try{auth.loadCloudState();}catch(e){setPhase("error");setMessage("Cloud account bridge failed: "+String(e&&e.message||e));return;}
+   cloudLoadTimer=setTimeout(()=>{
+    setPhase(current=>current==="loading"?"error":current);
+    setMessage("Firebase did not answer within 25 seconds. Check internet and Firestore rules, then retry.");
+   },25000);
+  };
   if(!auth){setPhase("error");setMessage("Firebase authentication bridge is unavailable.");return;}
-  window.khanAuthOtpSent=()=>{setPhase("otp");setMessage("OTP sent. Enter the six-digit code.");};
-  window.khanAuthError=(m)=>{setPhase("login");setMessage(String(m||"Phone verification failed."));};
-  window.khanAuthSignedIn=(uid,p)=>{try{localStorage.removeItem("khan_ai_trader_main_state_v1");}catch(e){}window.KHAN_CURRENT_CLOUD_STATE=null;setUserPhone(p||phone);setPhase("loading");setMessage("Loading this phone number's private paper account…");auth.loadCloudState();};
-  window.khanCloudStateLoaded=(payload)=>{try{let obj=JSON.parse(payload||"{}");localStorage.setItem("khan_ai_trader_main_state_v1",JSON.stringify(obj));window.KHAN_CURRENT_CLOUD_STATE=JSON.stringify(obj);setPhase("ready");setMessage("");setVersion(v=>v+1);}catch(e){setPhase("error");setMessage("Cloud account data could not be read safely.");}};
-  window.khanCloudStateMissing=()=>{try{localStorage.removeItem("khan_ai_trader_main_state_v1");}catch(e){}window.KHAN_CURRENT_CLOUD_STATE="{}";setPhase("ready");setMessage("New independent paper account created.");setVersion(v=>v+1);};
-  window.khanCloudSaveError=(m)=>{setMessage("Cloud backup error: "+String(m||"backup failed"));try{if(auth.getUid())setPhase("error");}catch(e){setPhase("error");}};
-  window.khanAuthSignedOut=()=>{try{localStorage.removeItem("khan_ai_trader_main_state_v1");}catch(e){}window.KHAN_CURRENT_CLOUD_STATE=null;setUserPhone("");setOtp("");setPhase("login");setMessage("Signed out. Your saved cloud history remains with this phone account.");};
-  try{let uid=auth.getUid();if(uid){setPhase("loading");setMessage("Loading your private paper account…");auth.loadCloudState();}else{setPhase("login");setMessage("Sign in with your mobile number to open your separate paper account.");}}catch(e){setPhase("error");setMessage("Firebase setup error: "+(e.message||"could not initialise"));}
-  return ()=>{window.khanAuthOtpSent=null;window.khanAuthError=null;window.khanAuthSignedIn=null;window.khanCloudStateLoaded=null;window.khanCloudStateMissing=null;window.khanCloudSaveError=null;window.khanAuthSignedOut=null;};
+  window.khanAuthOtpSent=()=>{stopCloudWatchdog();setPhase("otp");setMessage("OTP sent. Enter the six-digit code.");};
+  window.khanAuthError=(m)=>{stopCloudWatchdog();setPhase("login");setMessage(String(m||"Phone verification failed."));};
+  window.khanAuthSignedIn=(uid,p)=>{try{localStorage.removeItem("khan_ai_trader_main_state_v1");}catch(e){}window.KHAN_CURRENT_CLOUD_STATE=null;setUserPhone(p||phone);beginCloudLoad("Loading this phone number's private paper account…");};
+  window.khanCloudStateLoaded=(payload)=>{stopCloudWatchdog();try{let obj=JSON.parse(payload||"{}");localStorage.setItem("khan_ai_trader_main_state_v1",JSON.stringify(obj));window.KHAN_CURRENT_CLOUD_STATE=JSON.stringify(obj);setPhase("ready");setMessage("");setVersion(v=>v+1);}catch(e){setPhase("error");setMessage("Cloud account data could not be read safely: "+String(e&&e.message||e));}};
+  window.khanCloudStateMissing=()=>{stopCloudWatchdog();try{localStorage.removeItem("khan_ai_trader_main_state_v1");}catch(e){}window.KHAN_CURRENT_CLOUD_STATE="{}";setPhase("ready");setMessage("New independent paper account created.");setVersion(v=>v+1);};
+  window.khanCloudSaveError=(m)=>{stopCloudWatchdog();setPhase("error");setMessage("Cloud account error: "+String(m||"cloud operation failed"));};
+  window.khanAuthSignedOut=()=>{stopCloudWatchdog();try{localStorage.removeItem("khan_ai_trader_main_state_v1");}catch(e){}window.KHAN_CURRENT_CLOUD_STATE=null;setUserPhone("");setOtp("");setPhase("login");setMessage("Signed out. Your saved cloud history remains with this phone account.");};
+  try{let uid=auth.getUid();if(uid){beginCloudLoad("Loading your private paper account…");}else{setPhase("login");setMessage("Sign in with your mobile number to open your separate paper account.");}}catch(e){setPhase("error");setMessage("Firebase setup error: "+(e.message||"could not initialise"));}
+  return ()=>{stopCloudWatchdog();window.khanAuthOtpSent=null;window.khanAuthError=null;window.khanAuthSignedIn=null;window.khanCloudStateLoaded=null;window.khanCloudStateMissing=null;window.khanCloudSaveError=null;window.khanAuthSignedOut=null;};
  },[]);
  const send=()=>{if(!/^\+[1-9][0-9]{7,14}$/.test(phone.trim())){setMessage("Enter a valid mobile number with country code, e.g. +919876543210.");return;}setMessage("Sending OTP…");window.KHAN_AUTH.sendOtp(phone.trim());};
  const verify=()=>{if(!/^[0-9]{6}$/.test(otp.trim())){setMessage("Enter the six-digit OTP.");return;}setPhase("loading");setMessage("Verifying OTP and loading your account…");window.KHAN_AUTH.verifyOtp(otp.trim());};
