@@ -156,10 +156,9 @@ public class MainActivity extends Activity {
 
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
-        if (getSharedPreferences("fyers_private", MODE_PRIVATE)
-                .contains("access_token")) {
-            webView.postDelayed(this::startFyersDataSocket, 1800);
-        }
+        // Do not auto-start the FYERS SDK during app startup.
+        // A previously saved token must never prevent the login screen from rendering.
+        // FYERS connects only after the user explicitly saves/imports the token.
 
 
         if (Build.VERSION.SDK_INT >= 33) {
