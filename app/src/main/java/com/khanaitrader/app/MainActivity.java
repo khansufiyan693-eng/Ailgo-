@@ -121,6 +121,24 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                // React startup failures do not trigger onReceivedError. Detect a blank
+                // login root and show the captured JavaScript/WebView error on-screen.
+                view.postDelayed(() -> {
+                    if (webView != view) return;
+                    view.evaluateJavascript(
+                        "(function(){var root=document.getElementById('root');if(!root)return false;" +
+                        "var nodes=root.querySelectorAll('*');for(var i=0;i<nodes.length;i++){" +
+                        "var e=nodes[i],c=getComputedStyle(e),b=e.getBoundingClientRect();" +
+                        "if(c.display!=='none'&&c.visibility!=='hidden'&&Number(c.opacity)!==0&&" +
+                        "b.width>1&&b.height>1&&b.bottom>0&&b.right>0&&b.top<innerHeight&&b.left<innerWidth)return true;}" +
+                        "return false;})()",
+                        value -> {
+                            if ("false".equals(value)) {
+                                showStartupDiagnostic("Login screen did not render after page load");
+                            }
+                        }
+                    );
+                }, 2500);
             }
 
             @Override
