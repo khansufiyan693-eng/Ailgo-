@@ -2737,6 +2737,22 @@ z.useEffect(()=>{
  let tf=String(timeframe||"5m").toUpperCase(),res={"1M":"1","1MIN":"1","1M ":"1","3M":"3","5M":"5","10M":"10","15M":"15","30M":"30","1H":"60","60M":"60","2H":"120","4H":"240","1D":"1D","1W":"1W","1MO":"1M"}[tf]||"5";
  let days=(res==="1D"||res==="1W"||res==="1M")?365:60,nowSec=Math.floor(Date.now()/1000),to=String(Math.floor(nowSec/60)*60-60),from=String(Number(to)-days*86400),id="chart_"+Date.now();
  setRealBars([]);setChartState("Loading verified FYERS candles…");
+ const candleStep=/^\d+$/.test(res)?Number(res)*60:(res==="1D"?86400:(res==="1W"?604800:(res==="1M"?2592000:300)));
+ const liveTickHandler=function(event){
+  const quote=event&&event.detail&&event.detail[sym];
+  if(!quote||!Number.isFinite(Number(quote.lp))||Number(quote.lp)<=0)return;
+  const stamp=Number(quote.lastTradeTime)>0?Number(quote.lastTradeTime):Math.floor(Date.now()/1000);
+  const bucket=candleStep===86400?Math.floor((stamp+19800)/86400)*86400-19800:Math.floor(stamp/candleStep)*candleStep;
+  const lp=Number(quote.lp);
+  setRealBars(previous=>{
+   const rows=previous.slice(),last=rows[rows.length-1];
+   if(last&&Number(last.time)===bucket){rows[rows.length-1]={...last,high:Math.max(last.high,lp),low:Math.min(last.low,lp),close:lp};}
+   else{rows.push({time:bucket,open:lp,high:lp,low:lp,close:lp,volume:0});}
+   return rows.slice(-500);
+  });
+  setChartState("FYERS LIVE CANDLE • "+new Date(stamp*1000).toLocaleTimeString());
+ };
+ window.addEventListener("khan-fyers-live-tick",liveTickHandler);
  window.onKhanFyersHistory=function(rid,raw){
   if(rid!==id)return;
   try{let d=typeof raw==="string"?JSON.parse(raw):raw;if(!d||d.s!=="ok"||!Array.isArray(d.candles))throw Error(d&&d.message?d.message:"No historical candles returned");
@@ -2745,7 +2761,7 @@ z.useEffect(()=>{
   }catch(e){setRealBars([]);setChartState("FYERS chart unavailable: "+(e.message||"request failed"));}
  };
  bridge.getHistory(sym,res,from,to,id);
- return ()=>{if(window.onKhanFyersHistory)window.onKhanFyersHistory=null;};
+ return ()=>{window.removeEventListener("khan-fyers-live-tick",liveTickHandler);if(window.onKhanFyersHistory)window.onKhanFyersHistory=null;};
 },[symbol,timeframe,reload]);
 let base=Number(price)||0,bars=realBars,closes=bars.map(b=>b.close),gains=0,losses=0;for(let j=Math.max(1,closes.length-14);j<closes.length;j++){let d=closes[j]-closes[j-1];if(d>0)gains+=d;else losses-=d}let rs=losses>0?(gains/14)/(losses/14):gains>0?Infinity:0,rsi=rs===Infinity?100:100-100/(1+rs),ema=(period)=>{let k=2/(period+1),v=closes[0]||0;for(let j=1;j<closes.length;j++)v=closes[j]*k+v*(1-k);return v},macd=closes.length>=26?ema(12)-ema(26):NaN,sma20=closes.length>=20?closes.slice(-20).reduce((a,b)=>a+b,0)/20:NaN,ema20=closes.length>=20?ema(20):NaN,std20=closes.length>=20?Math.sqrt(closes.slice(-20).reduce((a,b)=>a+(b-sma20)*(b-sma20),0)/20):NaN,bbUpper=sma20+2*std20,bbLower=sma20-2*std20,atr14=bars.length>=15?bars.slice(-14).reduce((a,b,j)=>a+Math.max(b.high-b.low,Math.abs(b.high-(bars[bars.length-15+j]||b).close),Math.abs(b.low-(bars[bars.length-15+j]||b).close)),0)/14:NaN;
 if(!bars.length)return i("section",{className:"khan-chart-screen",children:[i("header",{className:"khan-chart-header",children:[i("button",{className:"khan-chart-back",onClick:onBack,"aria-label":"Back",children:"‹"}),i("div",{className:"khan-chart-symbols",children:[i("div",{className:"khan-chart-symbol-active",children:[i("b",{children:symbol}),i("span",{children:"FYERS"}),i("small",{children:"Historical market data"})]})]})]}),i("div",{className:"p-5 text-sm text-zinc-600",children:chartState}),i("div",{className:"khan-chart-actions",children:[i("button",{className:"buy",onClick:onBuy,children:"BUY"}),i("button",{className:"sell",onClick:onSell,children:"SELL"})]})]});
