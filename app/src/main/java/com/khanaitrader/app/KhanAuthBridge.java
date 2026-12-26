@@ -3,6 +3,8 @@ package com.khanaitrader.app;
 import android.app.Activity;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import android.os.Handler;
+import android.os.Looper;
 
 import com.google.firebase.FirebaseException;
 import com.google.firebase.auth.FirebaseAuth;
@@ -24,6 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class KhanAuthBridge {
     private final Activity activity;
@@ -105,24 +108,37 @@ public final class KhanAuthBridge {
             callback("window.khanAuthError(" + JSONObject.quote("Please sign in first.") + ")");
             return;
         }
+
+        // Never leave the WebView on an endless PLEASE WAIT screen when the
+        // device is offline, Firestore is unreachable, or a read is stalled.
+        AtomicBoolean completed = new AtomicBoolean(false);
+        Handler mainHandler = new Handler(Looper.getMainLooper());
+        Runnable timeout = () -> finishCloudLoad(completed, null,
+            "window.khanCloudSaveError&&window.khanCloudSaveError(" +
+            JSONObject.quote("Cloud account load timed out. Check your internet connection and Firestore rules, then tap RETRY CLOUD ACCOUNT LOAD.") + ")");
+        mainHandler.postDelayed(timeout, 20000);
+
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         com.google.firebase.firestore.DocumentReference root = db.collection("users")
             .document(user.getUid()).collection("appState").document("main");
         root.get().addOnSuccessListener(doc -> {
             if (!doc.exists()) {
-                callback("window.khanCloudStateMissing&&window.khanCloudStateMissing()");
+                finishCloudLoad(completed, timeout,
+                    "window.khanCloudStateMissing&&window.khanCloudStateMissing()");
                 return;
             }
             // Read older single-document backups for backward compatibility.
             String legacyPayload = doc.getString("payload");
             if (legacyPayload != null) {
-                callback("window.khanCloudStateLoaded&&window.khanCloudStateLoaded(" +
+                finishCloudLoad(completed, timeout,
+                    "window.khanCloudStateLoaded&&window.khanCloudStateLoaded(" +
                     JSONObject.quote(legacyPayload) + ")");
                 return;
             }
             Long chunkCount = doc.getLong("chunks");
             if (chunkCount == null || chunkCount < 1 || chunkCount > 450) {
-                callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
+                finishCloudLoad(completed, timeout,
+                    "window.khanCloudSaveError&&window.khanCloudSaveError(" +
                     JSONObject.quote("Cloud backup index is invalid.") + ")");
                 return;
             }
@@ -135,24 +151,35 @@ public final class KhanAuthBridge {
                 StringBuilder payload = new StringBuilder();
                 for (Object part : parts) {
                     if (!(part instanceof DocumentSnapshot)) {
-                        callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
+                        finishCloudLoad(completed, timeout,
+                            "window.khanCloudSaveError&&window.khanCloudSaveError(" +
                             JSONObject.quote("A cloud backup part is missing.") + ")");
                         return;
                     }
                     String value = ((DocumentSnapshot) part).getString("data");
                     if (value == null) {
-                        callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
+                        finishCloudLoad(completed, timeout,
+                            "window.khanCloudSaveError&&window.khanCloudSaveError(" +
                             JSONObject.quote("A cloud backup part is empty.") + ")");
                         return;
                     }
                     payload.append(value);
                 }
-                callback("window.khanCloudStateLoaded&&window.khanCloudStateLoaded(" +
+                finishCloudLoad(completed, timeout,
+                    "window.khanCloudStateLoaded&&window.khanCloudStateLoaded(" +
                     JSONObject.quote(payload.toString()) + ")");
-            }).addOnFailureListener(e -> callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
+            }).addOnFailureListener(e -> finishCloudLoad(completed, timeout,
+                "window.khanCloudSaveError&&window.khanCloudSaveError(" +
                 JSONObject.quote(e.getMessage() == null ? "Could not read cloud backup parts." : e.getMessage()) + ")"));
-        }).addOnFailureListener(e -> callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
+        }).addOnFailureListener(e -> finishCloudLoad(completed, timeout,
+            "window.khanCloudSaveError&&window.khanCloudSaveError(" +
             JSONObject.quote(e.getMessage() == null ? "Could not load cloud backup." : e.getMessage()) + ")"));
+    }
+
+    private void finishCloudLoad(AtomicBoolean completed, Runnable timeout, String javascript) {
+        if (!completed.compareAndSet(false, true)) return;
+        if (timeout != null) new Handler(Looper.getMainLooper()).removeCallbacks(timeout);
+        callback(javascript);
     }
 
     private Task<Void> writeCloudSnapshot(String uid, String payload) {
