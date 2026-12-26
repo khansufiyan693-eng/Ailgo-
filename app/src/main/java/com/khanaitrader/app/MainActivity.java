@@ -884,9 +884,13 @@ public class MainActivity extends Activity {
                 getSharedPreferences("fyers_private", MODE_PRIVATE)
                     .edit().putString("access_token", token).apply();
 
-                notifyPage("success", "FYERS token imported. Fetching live quotes…");
+                notifyPage("success", "FYERS token imported. Reconnecting with the new token…");
                 webView.post(() -> webView.evaluateJavascript(
-                    "window.onKhanFyersToken&&window.onKhanFyersToken('success','FYERS token imported. Fetching live quotes…');", null));
+                    "window.onKhanFyersToken&&window.onKhanFyersToken('success','FYERS token imported. Reconnecting with the new token…');", null));
+                fyersReconnectHandler.removeCallbacksAndMessages(null);
+                fyersReconnectAttempts = 0;
+                fyersReconnectPending = false;
+                stopFyersDataSocket();
                 startFyersDataSocket();
             } catch (Exception e) {
                 notifyPage("error", "Could not import token file");
