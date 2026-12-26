@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
     private final ExecutorService fyersSocketExecutor = Executors.newSingleThreadExecutor();
 
     private volatile FyersSocket fyersDataSocket;
+    private volatile FyersSocket fyersIntentionallyClosedSocket;
     private volatile boolean fyersStreamStarting = false;
     private final android.os.Handler fyersReconnectHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private volatile int fyersReconnectAttempts = 0;
@@ -742,10 +743,17 @@ public class MainActivity extends Activity {
                         forwardFyersTick(data);
                     }
                     @Override public void OnError(JSONObject data) {
+                        if (fyersIntentionallyClosedSocket == socket) return;
                         notifyPage("error", "FYERS Data Socket error; reconnecting");
                         scheduleFyersReconnect(socket);
                     }
                     @Override public void OnClose(String message) {
+                        if (fyersIntentionallyClosedSocket == socket) {
+                            fyersIntentionallyClosedSocket = null;
+                            if (fyersDataSocket == socket) fyersDataSocket = null;
+                            fyersStreamStarting = false;
+                            return;
+                        }
                         if (fyersDataSocket == socket) fyersDataSocket = null;
                         fyersStreamStarting = false;
                         notifyPage("disconnected", "FYERS Data Socket disconnected; REST fallback active");
@@ -772,6 +780,7 @@ public class MainActivity extends Activity {
         fyersReconnectPending = true;
         fyersStreamStarting = false;
         if (failedSocket != null) {
+            fyersIntentionallyClosedSocket = failedSocket;
             try { failedSocket.CloseHSM(); } catch (Exception ignored) {}
             if (fyersDataSocket == failedSocket) fyersDataSocket = null;
         }
@@ -787,9 +796,11 @@ public class MainActivity extends Activity {
             String token = getSharedPreferences("fyers_private", MODE_PRIVATE).getString("access_token", "");
             fyersReconnectPending = false;
             if (token == null || token.isEmpty() || isFinishing() || isDestroyed()) return;
-            if (fyersDataSocket != null) {
-                try { fyersDataSocket.CloseHSM(); } catch (Exception ignored) {}
-                fyersDataSocket = null;
+            FyersSocket oldSocket = fyersDataSocket;
+            fyersDataSocket = null;
+            if (oldSocket != null) {
+                fyersIntentionallyClosedSocket = oldSocket;
+                try { oldSocket.CloseHSM(); } catch (Exception ignored) {}
             }
             notifyPage("connecting", "Reconnecting FYERS Data Socket (" + attempt + "/" + FYERS_MAX_RECONNECT_ATTEMPTS + ")");
             startFyersDataSocket();
@@ -822,6 +833,7 @@ public class MainActivity extends Activity {
         fyersDataSocket = null;
         fyersStreamStarting = false;
         if (socket != null) {
+            fyersIntentionallyClosedSocket = socket;
             try { socket.CloseHSM(); } catch (Exception ignored) {}
         }
     }
