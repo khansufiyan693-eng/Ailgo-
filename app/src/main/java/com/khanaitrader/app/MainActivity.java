@@ -746,7 +746,7 @@ public class MainActivity extends Activity {
                 };
 
                 fyersDataSocket = socket;
-                socket.ConnectHSM(ChannelModes.LITE);
+                socket.ConnectHSM(ChannelModes.FULL);
             } catch (Exception e) {
                 fyersDataSocket = null;
                 fyersStreamStarting = false;
