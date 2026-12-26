@@ -769,6 +769,8 @@ public class MainActivity extends Activity {
 
     private void scheduleFyersReconnect(FyersSocket failedSocket) {
         if (isFinishing() || isDestroyed() || fyersReconnectPending) return;
+        fyersReconnectPending = true;
+        fyersStreamStarting = false;
         if (failedSocket != null) {
             try { failedSocket.CloseHSM(); } catch (Exception ignored) {}
             if (fyersDataSocket == failedSocket) fyersDataSocket = null;
@@ -779,7 +781,6 @@ public class MainActivity extends Activity {
             return;
         }
         int attempt = ++fyersReconnectAttempts;
-        fyersReconnectPending = true;
         long delayMs = Math.min(30000L, 2000L * (1L << Math.min(attempt - 1, 4)));
         fyersReconnectHandler.removeCallbacksAndMessages(null);
         fyersReconnectHandler.postDelayed(() -> {
