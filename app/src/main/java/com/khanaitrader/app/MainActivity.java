@@ -57,6 +57,7 @@ public class MainActivity extends Activity {
     private volatile boolean fyersStreamStarting = false;
     private final android.os.Handler fyersReconnectHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private volatile int fyersReconnectAttempts = 0;
+    private volatile boolean fyersReconnectPending = false;
     private static final int FYERS_MAX_RECONNECT_ATTEMPTS = 10;
 
     private static final List<String> FYERS_STREAM_SYMBOLS = Arrays.asList(
@@ -718,12 +719,14 @@ public class MainActivity extends Activity {
                 socket.webSocketDelegate = new FyersSocketDelegate() {
                     @Override public void OnOpen(String message) {
                         fyersReconnectAttempts = 0;
+                        fyersReconnectPending = false;
                         fyersReconnectHandler.removeCallbacksAndMessages(null);
                         try {
                             socketSubscribe(socket);
                             notifyPage("connecting", "FYERS Data Socket connected; waiting for ticks");
                         } catch (Exception e) {
-                            notifyPage("error", "FYERS subscription failed");
+                            notifyPage("error", "FYERS subscription failed; reconnecting");
+                            scheduleFyersReconnect(socket);
                         }
                     }
                     @Override public void OnScrips(JSONObject data) {
@@ -758,26 +761,30 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 fyersDataSocket = null;
                 fyersStreamStarting = false;
-                notifyPage("error", "FYERS Data Socket could not start");
+                notifyPage("error", "FYERS Data Socket could not start; reconnecting");
+                scheduleFyersReconnect(null);
             }
         });
     }
 
     private void scheduleFyersReconnect(FyersSocket failedSocket) {
-        if (isFinishing() || isDestroyed()) return;
+        if (isFinishing() || isDestroyed() || fyersReconnectPending) return;
         if (failedSocket != null) {
             try { failedSocket.CloseHSM(); } catch (Exception ignored) {}
             if (fyersDataSocket == failedSocket) fyersDataSocket = null;
         }
         if (fyersReconnectAttempts >= FYERS_MAX_RECONNECT_ATTEMPTS) {
+            fyersReconnectPending = false;
             notifyPage("error", "FYERS reconnect limit reached. Re-import today's access token and retry.");
             return;
         }
         int attempt = ++fyersReconnectAttempts;
+        fyersReconnectPending = true;
         long delayMs = Math.min(30000L, 2000L * (1L << Math.min(attempt - 1, 4)));
         fyersReconnectHandler.removeCallbacksAndMessages(null);
         fyersReconnectHandler.postDelayed(() -> {
             String token = getSharedPreferences("fyers_private", MODE_PRIVATE).getString("access_token", "");
+            fyersReconnectPending = false;
             if (token == null || token.isEmpty() || isFinishing() || isDestroyed()) return;
             if (fyersDataSocket != null) {
                 try { fyersDataSocket.CloseHSM(); } catch (Exception ignored) {}
