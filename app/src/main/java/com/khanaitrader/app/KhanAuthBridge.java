@@ -33,6 +33,15 @@ public final class KhanAuthBridge {
     private final WebView webView;
     private final FirebaseAuth auth;
     private String verificationId;
+    // Serialize full-state snapshots so overlapping saves cannot interleave Firestore chunks.
+    private Task<Void> cloudWriteQueue = Tasks.forResult(null);
+
+    private synchronized Task<Void> enqueueCloudSnapshot(String uid, String payload) {
+        Task<Void> next = cloudWriteQueue.continueWithTask(ignored -> writeCloudSnapshot(uid, payload));
+        // Keep the queue usable after a failed write; the returned task still reports that failure.
+        cloudWriteQueue = next.continueWith(ignored -> null);
+        return next;
+    }
 
     public KhanAuthBridge(Activity activity, WebView webView) {
         this.activity = activity;
@@ -251,7 +260,7 @@ public final class KhanAuthBridge {
         FirebaseUser user = auth.getCurrentUser();
         if (user == null) return;
         try {
-            writeCloudSnapshot(user.getUid(), payload == null ? "{}" : payload)
+            enqueueCloudSnapshot(user.getUid(), payload == null ? "{}" : payload)
                 .addOnFailureListener(e -> callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
                     JSONObject.quote(e.getMessage() == null ? "Cloud backup failed." : e.getMessage()) + ")"));
         } catch (Exception e) {
@@ -268,7 +277,7 @@ public final class KhanAuthBridge {
             return;
         }
         try {
-            writeCloudSnapshot(user.getUid(), payload == null ? "{}" : payload)
+            enqueueCloudSnapshot(user.getUid(), payload == null ? "{}" : payload)
                 .addOnSuccessListener(unused -> {
                     auth.signOut();
                     callback("window.khanAuthSignedOut&&window.khanAuthSignedOut()");
