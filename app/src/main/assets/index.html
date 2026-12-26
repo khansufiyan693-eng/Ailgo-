@@ -3225,11 +3225,12 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
    if(!list.length){info.textContent="These stocks are already subscribed/requested.";return}
    if(current+list.length>max){info.textContent="Limit: "+max+". Already subscribed/requested: "+current+". Select fewer stocks or confirm your FYERS plan.";return}
    if(!window.KHAN_FYERS||!window.KHAN_FYERS.hasToken()){info.textContent="Import today's FYERS access token first.";return}
+   var accepted=window.KHAN_FYERS.subscribeSymbols(list.join(","),max);
+   if(!accepted){info.textContent="FYERS rejected this subscription. No symbols were added to the live list.";return}
    list.forEach(function(sym){if((window.KHAN_LIVE_SYMBOLS||[]).indexOf(sym)<0)window.KHAN_LIVE_SYMBOLS.push(sym)});
    window.KHAN_LIVE_FEED_STATUS.expected=window.KHAN_LIVE_SYMBOLS.length;
-   window.KHAN_FYERS.subscribeSymbols(list.join(","),max);
    selected.clear();render();
-   info.textContent="Subscription request sent for "+list.length+" stocks. Waiting for verified live ticks…";
+   info.textContent="Subscription accepted for "+list.length+" stocks. Waiting for verified live ticks…";
   });
   search.addEventListener("input",render);
   window.KHAN_REGISTER_ACCOUNT_PANEL("universe",panel);
