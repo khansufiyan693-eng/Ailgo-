@@ -373,7 +373,7 @@ public class MainActivity extends Activity {
             String appPrefix = APP_ID + ":";
             if (token.startsWith(appPrefix)) token = token.substring(appPrefix.length()).trim();
             if (token.length() < 20 || token.length() > 8192 ||
-                token.contains(" ") || token.contains("\\n") || token.contains("\\r") ||
+                token.matches(".*\\s+.*") ||
                 token.startsWith("{") || token.contains("=") || token.contains(":")) {
                 notifyPage("error", "Invalid token. Paste only the raw FYERS access_token.");
                 return;
