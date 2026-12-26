@@ -3235,7 +3235,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
 (function(){
  if(window.__KHAN_FYERS_OPTION_CHAIN_V1)return;
  window.__KHAN_FYERS_OPTION_CHAIN_V1=true;
- var pending={},seq=0,latest=[];
+ var pending={},seq=0,latest=[],activeUnderlying="NSE:NIFTY50-INDEX";
  var css="#khan-fyers-options{margin:10px 12px;padding:12px;border:1px solid #c7d2fe;border-radius:14px;background:#f8faff;color:#111827;font:600 12px system-ui;position:relative;z-index:49}#khan-fyers-options button,#khan-fyers-options select{border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:white;color:#111827;font-size:11px;font-weight:800;margin:4px}#khan-fyers-options button{background:#1e293b;color:white}#khan-fyers-options table{width:100%;border-collapse:collapse;font-size:10px;margin-top:8px}#khan-fyers-options th,#khan-fyers-options td{padding:6px 3px;border-bottom:1px solid #e2e8f0;text-align:right}#khan-fyers-options th:first-child,#khan-fyers-options td:first-child{text-align:left}#khan-fyers-options .kfo-note{font-size:10px;color:#64748b;margin-top:7px}";
  var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
  var panel=document.createElement("section");panel.id="khan-fyers-options";
@@ -3246,7 +3246,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
  function status(s){el("kfo-status").textContent=s}
  function load(){
   if(!window.KHAN_FYERS||!window.KHAN_FYERS.hasToken()){status("Import today's FYERS token first.");return}
-  var id="oc"+(++seq),symbol=window.KHAN_SELECTED_OPTION_UNDERLYING||"NSE:NIFTY50-INDEX";pending[id]=true;status("Fetching "+symbol+" option chain…");
+  var id="oc"+(++seq),symbol=window.KHAN_SELECTED_OPTION_UNDERLYING||"NSE:NIFTY50-INDEX";activeUnderlying=symbol;pending[id]=true;status("Fetching "+symbol+" option chain…");
   window.KHAN_FYERS.getOptionChain(symbol,"10",el("kfo-expiry").value||"",id);
  }
  function fmt(x){var n=Number(x);return Number.isFinite(n)&&n>0?n.toFixed(2):"—"}
@@ -3254,7 +3254,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
   var rows=Array.isArray(d.optionsChain)?d.optionsChain:[];
   if(!rows.length)throw Error("No option contracts returned");
   latest=rows;
- window.KHAN_FYERS_OPTION_CHAIN_DATA={symbol:symbol,receivedAt:Date.now(),expiry:el("kfo-expiry").value||"",rows:rows};
+ window.KHAN_FYERS_OPTION_CHAIN_DATA={symbol:activeUnderlying,receivedAt:Date.now(),expiry:el("kfo-expiry").value||"",rows:rows};
   if(Array.isArray(d.expiryData)&&d.expiryData.length){
    var sel=el("kfo-expiry"),old=sel.value;sel.innerHTML='<option value="">Nearest available expiry</option>';
    d.expiryData.forEach(function(x){var v=String(x.expiry||x.expiryDate||x.timestamp||"");if(!v)return;var o=document.createElement("option");o.value=v;o.textContent=String(x.date||x.expiryDate||x.expiry||v);sel.appendChild(o)});
@@ -3298,6 +3298,6 @@ window.onKhanFyersOptionChain=function(id,raw){if(!pending[id])return;delete pen
 })();
 </script>
 
-<script src="khan-auth.js"></script>
+<!-- Firebase login is handled by the single React KhanFirebaseGate above. Do not load the legacy duplicate overlay. -->
 </body>
 </html>
