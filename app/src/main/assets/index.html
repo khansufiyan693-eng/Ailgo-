@@ -3281,7 +3281,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
  panel.innerHTML='<b>NIFTY LIVE OPTION CHAIN</b><div id="kfo-status" class="kfo-note">FYERS token required</div><div><select id="kfo-expiry"><option value="">Nearest available expiry</option></select><button id="kfo-load">LOAD OPTION CHAIN</button></div><div id="kfo-data" style="overflow-x:auto">No option-chain data loaded</div><div class="kfo-note">CE/PE selection stores the FYERS contract snapshot. Algo BUY stays blocked until lot size, live freshness and genuine signal checks are verified. Paper only.</div>';
  window.KHAN_REGISTER_ACCOUNT_PANEL("options",panel);
  var el=function(id){return document.getElementById(id)};
- function status(s){el("kfo-status").textContent=s}
+ function status(s){var n=el("kfo-status");if(n)n.textContent=s}
  function load(){
   if(!window.KHAN_FYERS||!window.KHAN_FYERS.hasToken()){status("Import today's FYERS token first.");return}
   var id="oc"+(++seq),symbol=window.KHAN_SELECTED_OPTION_UNDERLYING||"NSE:NIFTY50-INDEX";activeUnderlying=symbol;pending[id]=true;status("Fetching "+symbol+" option chain…");
@@ -3332,7 +3332,6 @@ window.onKhanFyersLotSize=function(id,lot,symbol){
 };
 window.onKhanFyersOptionChain=function(id,raw){if(!pending[id])return;delete pending[id];try{var d=typeof raw==="string"?JSON.parse(raw):raw;if(!d||d.s!=="ok"||!d.data)throw Error(d&&d.message?d.message:"Request failed");render(d.data)}catch(e){status("FYERS ERROR: "+(e.message||"Unavailable"))}};
  el("kfo-load").onclick=load;
- if(window.KHAN_FYERS&&window.KHAN_FYERS.hasToken())load();
 })();
 </script>
 
