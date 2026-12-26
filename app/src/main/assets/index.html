@@ -2743,11 +2743,11 @@ z.useEffect(()=>{
   if(!quote||!Number.isFinite(Number(quote.lp))||Number(quote.lp)<=0)return;
   const stamp=Number(quote.lastTradeTime)>0?Number(quote.lastTradeTime):Math.floor(Date.now()/1000);
   const bucket=candleStep===86400?Math.floor((stamp+19800)/86400)*86400-19800:Math.floor(stamp/candleStep)*candleStep;
-  const lp=Number(quote.lp);
+  const lp=Number(quote.lp),delta=Math.max(0,Number(quote.volumeDelta)||0);
   setRealBars(previous=>{
    const rows=previous.slice(),last=rows[rows.length-1];
-   if(last&&Number(last.time)===bucket){rows[rows.length-1]={...last,high:Math.max(last.high,lp),low:Math.min(last.low,lp),close:lp};}
-   else{rows.push({time:bucket,open:lp,high:lp,low:lp,close:lp,volume:0});}
+   if(last&&Number(last.time)===bucket){rows[rows.length-1]={...last,high:Math.max(last.high,lp),low:Math.min(last.low,lp),close:lp,volume:(Number(last.volume)||0)+delta};}
+   else{rows.push({time:bucket,open:lp,high:lp,low:lp,close:lp,volume:delta});}
    return rows.slice(-500);
   });
   setChartState("FYERS LIVE CANDLE • "+new Date(stamp*1000).toLocaleTimeString());
@@ -3030,12 +3030,13 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
       sym=sym||v.v.symbol||v.v.sym||v.v.n;
     }
     if(sym&&known.indexOf(String(sym))!==-1){
+      var rawVolume=Number(v.vol_traded_today??v.volume??v.v??0),volumeBook=window.__KHAN_WS_LAST_DAY_VOLUME||(window.__KHAN_WS_LAST_DAY_VOLUME={}),previousVolume=volumeBook[String(sym)],volumeDelta=Number.isFinite(previousVolume)?Math.max(0,rawVolume-previousVolume):0;if(Number.isFinite(rawVolume)&&rawVolume>=0)volumeBook[String(sym)]=rawVolume;
       var lp=Number(price);
       if(Number.isFinite(lp)&&lp>0){
        updates[String(sym)]={
         symbol:String(sym),lp:lp,
         ch:Number(v.ch??v.change??0),
-        chp:Number(v.chp??v.change_percent??0),open:Number(v.open_price??v.o??0),high:Number(v.high_price??v.h??0),low:Number(v.low_price??v.l??0),prevClose:Number(v.prev_close_price??v.prevClose??0),bid:Number(v.bid_price??v.bid??0),ask:Number(v.ask_price??v.ask??0),volume:Number(v.vol_traded_today??v.volume??v.v??0),lastTradeTime:Number(v.last_traded_time??v.exch_feed_time??0),
+        chp:Number(v.chp??v.change_percent??0),open:Number(v.open_price??v.o??0),high:Number(v.high_price??v.h??0),low:Number(v.low_price??v.l??0),prevClose:Number(v.prev_close_price??v.prevClose??0),bid:Number(v.bid_price??v.bid??0),ask:Number(v.ask_price??v.ask??0),volume:rawVolume,volumeDelta:volumeDelta,lastTradeTime:Number(v.last_traded_time??v.exch_feed_time??0),
         receivedAt:now,source:"FYERS_WEBSOCKET"
        };
       }
