@@ -3174,8 +3174,8 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
    change.setAttribute("title",String(q.source||"FYERS")+" • "+new Date(q.receivedAt).toLocaleTimeString());
    card.setAttribute("data-khan-live","true");
   });
-  var p=document.getElementById("khan-market-trend-live");
-  if(!p){p=document.createElement("div");p.id="khan-market-trend-live";p.style.cssText="margin:8px 12px;padding:10px 12px;border:1px solid #dbeafe;border-radius:12px;background:#f8fbff;color:#111827;font:700 11px system-ui";window.KHAN_REGISTER_ACCOUNT_PANEL("trend",p);}
+  var p=document.getElementById("khan-market-trend-live")||window.__KHAN_MARKET_TREND_PANEL;
+  if(!p){p=document.createElement("div");p.id="khan-market-trend-live";p.style.cssText="margin:8px 12px;padding:10px 12px;border:1px solid #dbeafe;border-radius:12px;background:#f8fbff;color:#111827;font:700 11px system-ui";window.__KHAN_MARKET_TREND_PANEL=p;window.KHAN_REGISTER_ACCOUNT_PANEL("trend",p);}
   var indices=["NSE:NIFTY50-INDEX","NSE:NIFTYBANK-INDEX","NSE:FINNIFTY-INDEX","NSE:MIDCPNIFTY-INDEX"];
   var valid=indices.map(function(k){return prices&&prices[k]}).filter(function(q){return q&&Number(q.lp)>0&&Date.now()-Number(q.receivedAt)<=20000});
   var up=valid.filter(function(q){return Number(q.chp)>0}).length,down=valid.filter(function(q){return Number(q.chp)<0}).length;
@@ -3198,7 +3198,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
  var universe=[],selected=new Set(),panel=null,results=null,search=null,plan=null,info=null;
  function node(tag,attrs,txt){var n=document.createElement(tag);Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,attrs[k])});if(txt!==undefined)n.textContent=txt;return n}
  function ensure(){
-  if(panel&&panel.isConnected)return;
+  if(panel)return;
   panel=node("section",{id:"khan-full-nse-universe"});
   panel.style.cssText="margin:10px 12px;padding:12px;border:1px solid #cbd5e1;border-radius:14px;background:#fff;color:#111827;font:12px system-ui;position:relative;z-index:50";
   var head=node("div",{}, "COMPLETE NSE STOCK DIRECTORY");
@@ -3266,7 +3266,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
   else if(info)info.textContent="FYERS native bridge unavailable in this app build.";
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
- new MutationObserver(function(){if(!panel||!panel.isConnected)ensure()}).observe(document.documentElement,{childList:true,subtree:true});
+
  if(window.KHAN_ON_LIVE_PRICES)window.KHAN_ON_LIVE_PRICES(function(){if(panel&&panel.isConnected&&results&&results.childElementCount)render()});
 })();
 </script>
