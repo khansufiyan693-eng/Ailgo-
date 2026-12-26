@@ -351,6 +351,48 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void openFyersDashboard() {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://myapi.fyers.in/dashboard/"));
+                    startActivity(intent);
+                } catch (Exception e) {
+                    notifyPage("error", "Could not open FYERS API Dashboard");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void saveAccessToken(String rawToken) {
+            if (rawToken == null) {
+                notifyPage("error", "Paste today's FYERS access token first");
+                return;
+            }
+            String token = rawToken.trim();
+            String appPrefix = APP_ID + ":";
+            if (token.startsWith(appPrefix)) token = token.substring(appPrefix.length()).trim();
+            if (token.length() < 20 || token.length() > 8192 ||
+                token.contains(" ") || token.contains("\\n") || token.contains("\\r") ||
+                token.startsWith("{") || token.contains("=") || token.contains(":")) {
+                notifyPage("error", "Invalid token. Paste only the raw FYERS access_token.");
+                return;
+            }
+            final String validToken = token;
+            getSharedPreferences("fyers_private", MODE_PRIVATE)
+                .edit().putString("access_token", validToken).apply();
+            fyersReconnectHandler.removeCallbacksAndMessages(null);
+            fyersReconnectAttempts = 0;
+            fyersReconnectPending = false;
+            stopFyersDataSocket();
+            notifyPage("success", "FYERS access token saved. Connecting…");
+            webView.post(() -> webView.evaluateJavascript(
+                "window.onKhanFyersToken&&window.onKhanFyersToken('success','Token saved. Connecting FYERS…');" +
+                "var t=document.getElementById('kfmanual');if(t)t.value='';", null));
+            startFyersDataSocket();
+        }
+
+        @JavascriptInterface
         public void getQuotes(String symbols, String requestId) {
             if (symbols == null || requestId == null ||
                 !requestId.matches("[A-Za-z0-9_-]{1,50}") ||
