@@ -945,7 +945,7 @@ public class MainActivity extends Activity {
         if (token == null) token = "";
         token = token.trim();
         if (token.length() < 20 || token.length() > 8192 ||
-            token.matches(".*\\\\s+.*") || token.contains(":") ||
+            token.matches(".*\\s+.*") || token.contains(":") ||
             token.contains("=") || token.startsWith("{")) {
             notifyPage("error", "FYERS returned no valid access token. Re-run today's FYERS login.");
             return;
