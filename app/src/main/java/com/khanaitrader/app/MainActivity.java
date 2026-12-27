@@ -105,6 +105,9 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
+        // Match WebView text zoom to Android's selected system font scale.
+        float systemFontScale = getResources().getConfiguration().fontScale;
+        settings.setTextZoom(Math.max(50, Math.min(200, Math.round(100f * systemFontScale))));
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         // Prevent Android WebView from force-darkening this explicitly styled trading UI.
         // Theme colors are controlled by the app stylesheet, not the device's automatic inversion.
