@@ -369,6 +369,19 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void openFyersLogin() {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://wispy-pond-6922khan-fyers-auth.khansufiyan693.workers.dev/login"));
+                    startActivity(intent);
+                } catch (Exception e) {
+                    notifyPage("error", "Could not open secure FYERS login");
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void openFyersDashboard() {
             runOnUiThread(() -> {
                 try {
