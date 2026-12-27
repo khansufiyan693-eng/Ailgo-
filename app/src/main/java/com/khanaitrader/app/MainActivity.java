@@ -667,6 +667,98 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void getMarketStatus(String requestId) {
+            if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
+            String token = getSharedPreferences("fyers_private", MODE_PRIVATE).getString("access_token", "");
+            if (token == null || token.isEmpty()) {
+                sendFyersApiResult("onKhanFyersMarketStatus", requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS token not imported\\"}");
+                return;
+            }
+            fyersRestExecutor.execute(() -> {
+                HttpURLConnection connection = null;
+                String result;
+                try {
+                    URL url = new URL("https://api-t1.fyers.in/data/marketStatus");
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setConnectTimeout(12000);
+                    connection.setReadTimeout(12000);
+                    connection.setRequestProperty("Authorization", APP_ID + ":" + token);
+                    connection.setRequestProperty("Accept", "application/json");
+                    int status = connection.getResponseCode();
+                    InputStream stream = status >= 200 && status < 300 ? connection.getInputStream() : connection.getErrorStream();
+                    StringBuilder body = new StringBuilder();
+                    if (stream != null) {
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"));
+                        String line;
+                        while ((line = reader.readLine()) != null) body.append(line);
+                        reader.close();
+                    }
+                    result = body.length() > 0 ? body.toString() : "{\\"s\\":\\"error\\",\\"message\\":\\"Empty market-status response (HTTP " + status + ")\\"}";
+                } catch (Exception e) {
+                    result = "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS market-status request failed\\"}";
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+                sendFyersApiResult("onKhanFyersMarketStatus", requestId, result);
+            });
+        }
+
+        @JavascriptInterface
+        public void getFuturesChain(String symbol, String requestId) {
+            if (symbol == null || !symbol.matches("[A-Z]{3,5}:[A-Z0-9&._-]{1,40}") ||
+                requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
+                sendFyersApiResult("onKhanFyersFuturesChain", requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"Invalid futures-chain request\\"}");
+                return;
+            }
+            String token = getSharedPreferences("fyers_private", MODE_PRIVATE).getString("access_token", "");
+            if (token == null || token.isEmpty()) {
+                sendFyersApiResult("onKhanFyersFuturesChain", requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS token not imported\\"}");
+                return;
+            }
+            fyersRestExecutor.execute(() -> {
+                HttpURLConnection connection = null;
+                String result;
+                try {
+                    String query = "symbol=" + URLEncoder.encode(symbol, "UTF-8");
+                    URL url = new URL("https://api-t1.fyers.in/data/futures-chain?" + query);
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setConnectTimeout(12000);
+                    connection.setReadTimeout(15000);
+                    connection.setRequestProperty("Authorization", APP_ID + ":" + token);
+                    connection.setRequestProperty("Accept", "application/json");
+                    int status = connection.getResponseCode();
+                    InputStream stream = status >= 200 && status < 300 ? connection.getInputStream() : connection.getErrorStream();
+                    StringBuilder body = new StringBuilder();
+                    if (stream != null) {
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"));
+                        String line;
+                        while ((line = reader.readLine()) != null) body.append(line);
+                        reader.close();
+                    }
+                    result = body.length() > 0 ? body.toString() : "{\\"s\\":\\"error\\",\\"message\\":\\"Empty futures-chain response (HTTP " + status + ")\\"}";
+                } catch (Exception e) {
+                    result = "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS futures-chain request failed\\"}";
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+                sendFyersApiResult("onKhanFyersFuturesChain", requestId, result);
+            });
+        }
+
+        private void sendFyersApiResult(String callback, String requestId, String result) {
+            if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}") ||
+                !("onKhanFyersMarketStatus".equals(callback) || "onKhanFyersFuturesChain".equals(callback))) return;
+            String safe = JSONObject.quote(result == null ? "{}" : result);
+            String safeId = JSONObject.quote(requestId);
+            runOnUiThread(() -> {
+                if (webView != null) webView.evaluateJavascript(
+                    "window." + callback + "&&window." + callback + "(" + safeId + "," + safe + ");", null);
+            });
+        }
+
+        @JavascriptInterface
         public void getScreenersConfig(String requestId) {
             requestFyersScreener("config", "", "", "", "", requestId);
         }
