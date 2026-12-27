@@ -139,6 +139,14 @@ public class MainActivity extends Activity {
                         }
                     );
                 }, 2500);
+                // Resume the saved FYERS stream only after WebView has had time to render.
+                // Socket work runs on its own executor and cannot block the login screen.
+                view.postDelayed(() -> {
+                    if (webView != view || isFinishing() || isDestroyed()) return;
+                    String savedToken = getSharedPreferences("fyers_private", MODE_PRIVATE)
+                        .getString("access_token", "");
+                    if (savedToken != null && !savedToken.isEmpty()) startFyersDataSocket();
+                }, 3000);
             }
 
             @Override
