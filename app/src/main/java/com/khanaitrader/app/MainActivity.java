@@ -435,7 +435,7 @@ public class MainActivity extends Activity {
         public void getQuotes(String symbols, String requestId) {
             if (symbols == null || requestId == null ||
                 !requestId.matches("[A-Za-z0-9_-]{1,50}") ||
-                !symbols.matches("[A-Za-z0-9:_,-]{1,1500}")) {
+                !symbols.matches("[A-Za-z0-9:&._,-]{1,1500}")) {
                 sendResult(requestId, "{\"s\":\"error\",\"message\":\"Invalid request\"}");
                 return;
             }
@@ -488,7 +488,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public void getHistory(String symbol, String resolution, String rangeFrom, String rangeTo, String requestId) {
-            if (symbol == null || !symbol.matches("[A-Z]{3,5}:[A-Z0-9&_-]{1,40}") ||
+            if (symbol == null || !symbol.matches("[A-Z]{3,5}:[A-Z0-9&._-]{1,40}") ||
                 resolution == null || !resolution.matches("5S|10S|15S|30S|45S|1|2|3|5|10|15|20|30|45|60|120|180|240|1D|1W|1M") ||
                 rangeFrom == null || !rangeFrom.matches("[0-9]{9,12}") ||
                 rangeTo == null || !rangeTo.matches("[0-9]{9,12}") ||
