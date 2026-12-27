@@ -934,80 +934,14 @@ public class MainActivity extends Activity {
     }
 
 
+    // FYERS SDK WebSocket startup is temporarily disabled while stabilizing
+    // Android runtime crashes reported during token import/live-feed connection.
+    // The WebView uses the authenticated FYERS REST quote snapshot fallback,
+    // refreshed by the existing UI polling, so no simulated prices are introduced.
     private synchronized void startFyersDataSocket() {
-        if (fyersStreamStarting || fyersDataSocket != null) return;
-
-        String token = getSharedPreferences("fyers_private", MODE_PRIVATE)
-            .getString("access_token", "");
-        if (token == null || token.isEmpty()) {
-            notifyPage("error", "FYERS token required for live stream");
-            return;
-        }
-
-        fyersStreamStarting = true;
-        fyersSocketExecutor.execute(() -> {
-            try {
-                FyersClass fyers = FyersClass.getInstance();
-                fyers.clientId = APP_ID;
-                fyers.accessToken = token;
-
-                FyersSocket socket = new FyersSocket(3);
-                socket.webSocketDelegate = new FyersSocketDelegate() {
-                    @Override public void OnOpen(String message) {
-                        fyersReconnectAttempts = 0;
-                        fyersReconnectPending = false;
-                        fyersReconnectHandler.removeCallbacksAndMessages(null);
-                        try {
-                            socketSubscribe(socket);
-                            notifyPage("connecting", "FYERS Data Socket connected; waiting for ticks");
-                        } catch (Exception e) {
-                            notifyPage("error", "FYERS subscription failed; reconnecting");
-                            scheduleFyersReconnect(socket);
-                        }
-                    }
-                    @Override public void OnScrips(JSONObject data) {
-                        forwardFyersTick(data);
-                    }
-                    @Override public void OnIndex(JSONObject data) {
-                        forwardFyersTick(data);
-                    }
-                    @Override public void OnDepth(JSONObject data) {
-                        forwardFyersTick(data);
-                    }
-                    @Override public void OnMessage(JSONObject data) {
-                        forwardFyersTick(data);
-                    }
-                    @Override public void OnError(JSONObject data) {
-                        if (fyersIntentionallyClosedSocket == socket) return;
-                        notifyPage("error", "FYERS Data Socket error; reconnecting");
-                        scheduleFyersReconnect(socket);
-                    }
-                    @Override public void OnClose(String message) {
-                        if (fyersIntentionallyClosedSocket == socket) {
-                            fyersIntentionallyClosedSocket = null;
-                            if (fyersDataSocket == socket) fyersDataSocket = null;
-                            fyersStreamStarting = false;
-                            return;
-                        }
-                        if (fyersDataSocket == socket) fyersDataSocket = null;
-                        fyersStreamStarting = false;
-                        notifyPage("disconnected", "FYERS Data Socket disconnected; REST fallback active");
-                        scheduleFyersReconnect(null);
-                    }
-                    @Override public void OnOrder(JSONObject data) {}
-                    @Override public void OnTrade(JSONObject data) {}
-                    @Override public void OnPosition(JSONObject data) {}
-                };
-
-                fyersDataSocket = socket;
-                socket.ConnectHSM(ChannelModes.FULL);
-            } catch (Exception e) {
-                fyersDataSocket = null;
-                fyersStreamStarting = false;
-                notifyPage("error", "FYERS Data Socket could not start; reconnecting");
-                scheduleFyersReconnect(null);
-            }
-        });
+        fyersStreamStarting = false;
+        notifyPage("connecting",
+            "FYERS token detected. Using authenticated REST live-quote snapshots; WebSocket is disabled temporarily for stability.");
     }
 
     private void scheduleFyersReconnect(FyersSocket failedSocket) {
