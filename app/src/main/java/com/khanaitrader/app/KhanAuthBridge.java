@@ -96,9 +96,23 @@ public final class KhanAuthBridge {
     }
 
     private void signIn(PhoneAuthCredential credential) {
+        // Firebase Tasks should complete promptly. Bound the UI wait so a stalled
+        // network/auth request can never leave VERIFY OTP disabled indefinitely.
+        AtomicBoolean completed = new AtomicBoolean(false);
+        Handler mainHandler = new Handler(Looper.getMainLooper());
+        Runnable timeout = () -> {
+            if (!completed.compareAndSet(false, true)) return;
+            callback("window.khanAuthError(" + JSONObject.quote(
+                "Firebase phone sign-in timed out. Check internet, then request a fresh OTP and try again."
+            ) + ")");
+        };
+        mainHandler.postDelayed(timeout, 30000);
         auth.signInWithCredential(credential).addOnCompleteListener(activity, task -> {
+            if (!completed.compareAndSet(false, true)) return;
+            mainHandler.removeCallbacks(timeout);
             if (task.isSuccessful() && auth.getCurrentUser() != null) {
                 FirebaseUser user = auth.getCurrentUser();
+                verificationId = null;
                 callback("window.khanAuthSignedIn&&window.khanAuthSignedIn(" +
                     JSONObject.quote(user.getUid()) + "," +
                     JSONObject.quote(user.getPhoneNumber() == null ? "" : user.getPhoneNumber()) + ")");
