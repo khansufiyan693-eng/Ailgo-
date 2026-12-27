@@ -1,11 +1,25 @@
-# KHAN AI TRADER — Android Paper Demo
+# KHAN AI TRADER — Android Paper Trading App
 
-This Android WebView wrapper packages the supplied KHAN AI TRADER Paper Demo HTML as an installable Android app. It preserves browser LocalStorage in the app's private WebView storage.
+Android WebView application for paper trading only. The app does not submit real orders to a broker.
 
 ## Build
+GitHub Actions workflow: `.github/workflows/android.yml`.
+Open Actions → **Build KHAN AI TRADER APK** → latest successful run → Artifacts → `KHAN-AI-TRADER-APK`.
 
-Push this project to a GitHub repository. GitHub Actions runs `.github/workflows/android.yml`. Open Actions → Build KHAN AI TRADER APK → latest run → Artifacts → `KHAN-AI-TRADER-APK` and download `app-debug.apk`.
+## Market-data integration
+- FYERS Data Socket is the intended primary live quote source.
+- FYERS Quotes REST API is a fallback snapshot source when the stream is unavailable or stale.
+- NSE and BSE cash symbol masters are loaded from FYERS public symbol-master files.
+- The active MCX CRUDEOILM futures contract is resolved from the MCX symbol master.
+- Paper-trade entry/exit checks require a recent FYERS WebSocket quote; REST snapshots are display/fallback data and are not accepted as fresh execution quotes.
 
-## Important scope
+## Account data
+- Phone authentication uses Firebase Authentication.
+- Paper account snapshots are stored under each authenticated Firebase UID in Firestore.
+- Firestore rules are in `firestore.rules`; deploy them to the `khan-ai-trader` Firebase project when rules change.
+- Do not commit private FYERS access tokens or service-account credentials.
 
-This is the supplied paper/demo interface only. Its quotes are simulated/random, not live exchange data. It does not connect to Angel One or place real orders. The ₹250 net-profit gate is a simulated screening rule, not a profit guarantee. App data can be lost if Android app storage is cleared or the app is uninstalled.
+## Verification limits
+A successful GitHub Actions build verifies Java/Gradle compilation and embedded JavaScript syntax. It does not prove that OTP, touch/scroll, FYERS authorization, socket ticks, every instrument, or cloud persistence work on a physical phone. Live quote verification must be done during an open market session with the user's own current FYERS token.
+
+The three algo strategies are not certified as live signal engines in this build. Algo entries remain blocked when a verified signal engine or fresh contract quote is unavailable. Never treat simulated preview text as a trading signal.
