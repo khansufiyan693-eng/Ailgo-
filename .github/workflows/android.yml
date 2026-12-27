@@ -16,16 +16,12 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
-          const parts = html.split('<script').slice(1);
-          let count = 0;
-          for (const part of parts) {
-            const tagEnd = part.indexOf('>');
-            if (tagEnd < 0) continue;
-            const attributes = part.slice(0, tagEnd);
-            if (attributes.includes('application/json')) continue;
-            const source = part.slice(tagEnd + 1).split('</script>')[0];
+          const scriptTag = /<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi;
+          let match, count = 0;
+          while ((match = scriptTag.exec(html))) {
+            if (/\\btype\\s*=\\s*["']application\\/json["']/i.test(match[1])) continue;
             count++;
-            try { new Function(source); }
+            try { new Function(match[2]); }
             catch (error) { throw new Error('Embedded script ' + count + ' failed syntax validation: ' + error.message); }
           }
           if (!count) throw new Error('No executable scripts found in index.html');
