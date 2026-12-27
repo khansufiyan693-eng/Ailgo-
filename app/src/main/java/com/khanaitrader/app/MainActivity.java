@@ -174,6 +174,7 @@ public class MainActivity extends Activity {
 
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
+        handleFyersAuthIntent(getIntent());
         // Do not auto-start the FYERS SDK during app startup.
         // A previously saved token must never prevent the login screen from rendering.
         // FYERS connects only after the user explicitly saves/imports the token.
@@ -909,6 +910,61 @@ public class MainActivity extends Activity {
                 }
             });
         } catch (Exception ignored) {}
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleFyersAuthIntent(intent);
+    }
+
+    // Receives the one-time OAuth handoff from the configured FYERS auth Worker.
+    // The Worker must redirect to khanaitrader://fyers-auth?access_token=...
+    private void handleFyersAuthIntent(Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+        Uri callback = intent.getData();
+        if (!"khanaitrader".equals(callback.getScheme()) ||
+            !"fyers-auth".equals(callback.getHost())) return;
+
+        String error = callback.getQueryParameter("error");
+        if (error != null && !error.isEmpty()) {
+            notifyPage("error", "FYERS login failed: " + error);
+            return;
+        }
+
+        String token = callback.getQueryParameter("access_token");
+        if (token == null || token.isEmpty()) token = callback.getQueryParameter("accessToken");
+        if (token == null || token.isEmpty()) token = callback.getQueryParameter("token");
+        if ((token == null || token.isEmpty()) && callback.getFragment() != null) {
+            Uri fragment = Uri.parse("https://callback.invalid/?" + callback.getFragment());
+            token = fragment.getQueryParameter("access_token");
+            if (token == null || token.isEmpty()) token = fragment.getQueryParameter("token");
+        }
+
+        if (token == null) token = "";
+        token = token.trim();
+        if (token.length() < 20 || token.length() > 8192 ||
+            token.matches(".*\\\\s+.*") || token.contains(":") ||
+            token.contains("=") || token.startsWith("{")) {
+            notifyPage("error", "FYERS returned no valid access token. Re-run today's FYERS login.");
+            return;
+        }
+
+        getSharedPreferences("fyers_private", MODE_PRIVATE)
+            .edit().putString("access_token", token).apply();
+        fyersReconnectHandler.removeCallbacksAndMessages(null);
+        fyersReconnectAttempts = 0;
+        fyersReconnectPending = false;
+        stopFyersDataSocket();
+        notifyPage("success", "FYERS login completed. Starting live market feed…");
+        if (webView != null) webView.post(() -> {
+            if (webView != null) webView.evaluateJavascript(
+                "window.onKhanFyersToken&&window.onKhanFyersToken('success','FYERS login completed. Connecting live data…');",
+                null
+            );
+        });
+        startFyersDataSocket();
     }
 
     @Override
