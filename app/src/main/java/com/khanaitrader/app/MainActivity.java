@@ -106,6 +106,11 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        // Prevent Android WebView from force-darkening this explicitly styled trading UI.
+        // Theme colors are controlled by the app stylesheet, not the device's automatic inversion.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            settings.setAlgorithmicDarkeningAllowed(false);
+        }
         settings.setAllowFileAccessFromFileURLs(true);
         settings.setAllowUniversalAccessFromFileURLs(true);
 
