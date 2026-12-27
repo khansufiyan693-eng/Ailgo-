@@ -671,7 +671,7 @@ public class MainActivity extends Activity {
             if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
             String token = getSharedPreferences("fyers_private", MODE_PRIVATE).getString("access_token", "");
             if (token == null || token.isEmpty()) {
-                sendFyersApiResult("onKhanFyersMarketStatus", requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS token not imported\\"}");
+                sendFyersApiResult("onKhanFyersMarketStatus", requestId, "{\"s\":\"error\",\"message\":\"FYERS token not imported\"}");
                 return;
             }
             fyersRestExecutor.execute(() -> {
@@ -694,9 +694,9 @@ public class MainActivity extends Activity {
                         while ((line = reader.readLine()) != null) body.append(line);
                         reader.close();
                     }
-                    result = body.length() > 0 ? body.toString() : "{\\"s\\":\\"error\\",\\"message\\":\\"Empty market-status response (HTTP " + status + ")\\"}";
+                    result = body.length() > 0 ? body.toString() : "{\"s\":\"error\",\"message\":\"Empty market-status response (HTTP " + status + ")\"}";
                 } catch (Exception e) {
-                    result = "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS market-status request failed\\"}";
+                    result = "{\"s\":\"error\",\"message\":\"FYERS market-status request failed\"}";
                 } finally {
                     if (connection != null) connection.disconnect();
                 }
@@ -708,12 +708,12 @@ public class MainActivity extends Activity {
         public void getFuturesChain(String symbol, String requestId) {
             if (symbol == null || !symbol.matches("[A-Z]{3,5}:[A-Z0-9&._-]{1,40}") ||
                 requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
-                sendFyersApiResult("onKhanFyersFuturesChain", requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"Invalid futures-chain request\\"}");
+                sendFyersApiResult("onKhanFyersFuturesChain", requestId, "{\"s\":\"error\",\"message\":\"Invalid futures-chain request\"}");
                 return;
             }
             String token = getSharedPreferences("fyers_private", MODE_PRIVATE).getString("access_token", "");
             if (token == null || token.isEmpty()) {
-                sendFyersApiResult("onKhanFyersFuturesChain", requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS token not imported\\"}");
+                sendFyersApiResult("onKhanFyersFuturesChain", requestId, "{\"s\":\"error\",\"message\":\"FYERS token not imported\"}");
                 return;
             }
             fyersRestExecutor.execute(() -> {
@@ -737,9 +737,9 @@ public class MainActivity extends Activity {
                         while ((line = reader.readLine()) != null) body.append(line);
                         reader.close();
                     }
-                    result = body.length() > 0 ? body.toString() : "{\\"s\\":\\"error\\",\\"message\\":\\"Empty futures-chain response (HTTP " + status + ")\\"}";
+                    result = body.length() > 0 ? body.toString() : "{\"s\":\"error\",\"message\":\"Empty futures-chain response (HTTP " + status + ")\"}";
                 } catch (Exception e) {
-                    result = "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS futures-chain request failed\\"}";
+                    result = "{\"s\":\"error\",\"message\":\"FYERS futures-chain request failed\"}";
                 } finally {
                     if (connection != null) connection.disconnect();
                 }
