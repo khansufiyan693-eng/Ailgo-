@@ -3295,7 +3295,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
   window.KHAN_FYERS.getOptionChain(symbol,el("kfo-count").value,el("kfo-expiry").value||"",id);
  }
  function render(d){
-  var rows=Array.isArray(d.optionsChain)?d.optionsChain:[],contracts=rows.filter(function(x){return Number(x.strike_price)>=0&&String(x.option_type||"").toUpperCase()!==""); 
+  var rows=Array.isArray(d.optionsChain)?d.optionsChain:[],contracts=rows.filter(function(x){return Number(x.strike_price)>=0&&String(x.option_type||"").toUpperCase()!==""}); 
   if(!contracts.length)throw Error("FYERS returned no option contracts");
   latest=contracts;lastReceivedAt=Date.now();
   var selectedExpiry=el("kfo-expiry").value;
