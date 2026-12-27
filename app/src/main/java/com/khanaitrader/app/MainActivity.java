@@ -757,7 +757,7 @@ public class MainActivity extends Activity {
                 int lot = 0;
                 try {
                     java.net.HttpURLConnection c = (java.net.HttpURLConnection)
-                        new java.net.URL("https://public.fyers.in/sym_details/NSE_FO_sym_master.json").openConnection();
+                        new java.net.URL(symbol != null && symbol.startsWith("BSE:") ? "https://public.fyers.in/sym_details/BSE_FO_sym_master.json" : "https://public.fyers.in/sym_details/NSE_FO_sym_master.json").openConnection();
                     c.setRequestMethod("GET");
                     c.setConnectTimeout(15000);
                     c.setReadTimeout(20000);
