@@ -3273,68 +3273,74 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
  if(window.KHAN_ON_LIVE_PRICES)window.KHAN_ON_LIVE_PRICES(function(){if(panel&&panel.isConnected&&results&&results.childElementCount)render()});
 })();
 </script>
-<script id="KHAN_FYERS_OPTION_CHAIN_V1">
+<script id="KHAN_FYERS_OPTION_CHAIN_V2">
 (function(){
- if(window.__KHAN_FYERS_OPTION_CHAIN_V1)return;
- window.__KHAN_FYERS_OPTION_CHAIN_V1=true;
- var pending={},seq=0,latest=[],activeUnderlying="NSE:NIFTY50-INDEX";
- var css="#khan-fyers-options{margin:10px 12px;padding:12px;border:1px solid #c7d2fe;border-radius:14px;background:#f8faff;color:#111827;font:600 12px system-ui;position:relative;z-index:49}#khan-fyers-options button,#khan-fyers-options select{border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:white;color:#111827;font-size:11px;font-weight:800;margin:4px}#khan-fyers-options button{background:#1e293b;color:white}#khan-fyers-options table{width:100%;border-collapse:collapse;font-size:10px;margin-top:8px}#khan-fyers-options th,#khan-fyers-options td{padding:6px 3px;border-bottom:1px solid #e2e8f0;text-align:right}#khan-fyers-options th:first-child,#khan-fyers-options td:first-child{text-align:left}#khan-fyers-options .kfo-note{font-size:10px;color:#64748b;margin-top:7px}";
+ if(window.__KHAN_FYERS_OPTION_CHAIN_V2)return;
+ window.__KHAN_FYERS_OPTION_CHAIN_V2=true;
+ var pending={},seq=0,latest=[],activeUnderlying="NSE:NIFTY50-INDEX",lastReceivedAt=0;
+ var css="#khan-fyers-options{margin:10px 12px;padding:12px;border:1px solid #c7d2fe;border-radius:14px;background:#f8faff;color:#111827;font:600 12px system-ui;position:relative;z-index:49}#khan-fyers-options button,#khan-fyers-options select{border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:white;color:#111827;font-size:11px;font-weight:800;margin:3px}#khan-fyers-options button{background:#1e293b;color:white}#khan-fyers-options table{width:100%;border-collapse:collapse;font-size:10px;margin-top:8px;white-space:nowrap}#khan-fyers-options th,#khan-fyers-options td{padding:7px 5px;border-bottom:1px solid #e2e8f0;text-align:right}#khan-fyers-options th:first-child,#khan-fyers-options td:first-child{text-align:left;position:sticky;left:0;background:#f8faff}#khan-fyers-options .kfo-note{font-size:10px;color:#64748b;margin-top:7px}#khan-fyers-options .kfo-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}#khan-fyers-options .kfo-metric{background:white;border:1px solid #e2e8f0;border-radius:8px;padding:7px}#khan-fyers-options .kfo-metric b{display:block;font-size:12px;margin-top:3px}";
  var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
  var panel=document.createElement("section");panel.id="khan-fyers-options";
- panel.innerHTML='<b>NIFTY LIVE OPTION CHAIN</b><div id="kfo-status" class="kfo-note">FYERS token required</div><div><select id="kfo-expiry"><option value="">Nearest available expiry</option></select><button id="kfo-load">LOAD OPTION CHAIN</button></div><div id="kfo-data" style="overflow-x:auto">No option-chain data loaded</div><div class="kfo-note">CE/PE selection stores the FYERS contract snapshot. Algo BUY stays blocked until lot size, live freshness and genuine signal checks are verified. Paper only.</div>';
+ panel.innerHTML='<b>NIFTY LIVE OPTION CHAIN • FYERS</b><div id="kfo-status" class="kfo-note">Import today\'s FYERS token to load live option data.</div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:6px"><select id="kfo-underlying" aria-label="Underlying"><option value="NSE:NIFTY50-INDEX">NIFTY</option><option value="NSE:NIFTYBANK-INDEX">BANKNIFTY</option><option value="BSE:SENSEX-INDEX">SENSEX</option></select><select id="kfo-count" aria-label="Strike count"><option value="10">±10 strikes</option><option value="20">±20 strikes</option><option value="30">±30 strikes</option><option value="50">±50 strikes</option></select><select id="kfo-expiry" aria-label="Expiry"><option value="">Nearest expiry</option></select><button id="kfo-load">REFRESH CHAIN</button></div><div id="kfo-summary" class="kfo-metrics"></div><div id="kfo-data" style="overflow-x:auto">No option-chain data loaded.</div><div class="kfo-note">Tap SELECT under CE or PE to verify the contract and lot size from FYERS Symbol Master. Only verified, fresh quotes can be passed to the paper Buy/Sell flow. No real orders.</div>';
  window.KHAN_REGISTER_ACCOUNT_PANEL("options",panel);
- var el=function(id){return document.getElementById(id)};
+ var el=function(id){return panel.querySelector("#"+id)};
  function status(s){var n=el("kfo-status");if(n)n.textContent=s}
+ function num(v){var n=Number(v);return Number.isFinite(n)?n:null}
+ function fmt(v,d){var n=num(v);return n===null?"—":n.toLocaleString("en-IN",{maximumFractionDigits:d===undefined?2:d})}
  function load(){
-  if(!window.KHAN_FYERS||!window.KHAN_FYERS.hasToken()){status("Import today's FYERS token first.");return}
-  var id="oc"+(++seq),symbol=window.KHAN_SELECTED_OPTION_UNDERLYING||"NSE:NIFTY50-INDEX";activeUnderlying=symbol;pending[id]=true;status("Fetching "+symbol+" option chain…");
-  window.KHAN_FYERS.getOptionChain(symbol,"10",el("kfo-expiry").value||"",id);
+  if(!window.KHAN_FYERS||!window.KHAN_FYERS.hasToken()){status("Import today's FYERS access token first.");return}
+  var id="oc"+(++seq),symbol=el("kfo-underlying").value;
+  activeUnderlying=symbol;pending[id]=true;status("Fetching genuine FYERS option-chain data…");
+  el("kfo-data").textContent="Loading…";
+  window.KHAN_FYERS.getOptionChain(symbol,el("kfo-count").value,el("kfo-expiry").value||"",id);
  }
- function fmt(x){var n=Number(x);return Number.isFinite(n)&&n>0?n.toFixed(2):"—"}
  function render(d){
-  var rows=Array.isArray(d.optionsChain)?d.optionsChain:[];
-  if(!rows.length)throw Error("No option contracts returned");
-  latest=rows;
- window.KHAN_FYERS_OPTION_CHAIN_DATA={symbol:activeUnderlying,receivedAt:Date.now(),expiry:el("kfo-expiry").value||"",rows:rows};
+  var rows=Array.isArray(d.optionsChain)?d.optionsChain:[],contracts=rows.filter(function(x){return Number(x.strike_price)>=0&&String(x.option_type||"").toUpperCase()!==""); 
+  if(!contracts.length)throw Error("FYERS returned no option contracts");
+  latest=contracts;lastReceivedAt=Date.now();
+  var selectedExpiry=el("kfo-expiry").value;
   if(Array.isArray(d.expiryData)&&d.expiryData.length){
-   var sel=el("kfo-expiry"),old=sel.value;sel.innerHTML='<option value="">Nearest available expiry</option>';
-   d.expiryData.forEach(function(x){var v=String(x.expiry||x.expiryDate||x.timestamp||"");if(!v)return;var o=document.createElement("option");o.value=v;o.textContent=String(x.date||x.expiryDate||x.expiry||v);sel.appendChild(o)});
+   var sel=el("kfo-expiry"),old=selectedExpiry;sel.innerHTML='<option value="">Nearest expiry</option>';
+   d.expiryData.forEach(function(x){var v=String(x.expiry||"");if(!v)return;var o=document.createElement("option");o.value=v;o.textContent=String(x.date||v);sel.appendChild(o)});
    if(old)sel.value=old;
   }
-  var by={};rows.forEach(function(x){var k=String(x.strike_price);by[k]=by[k]||{};by[k][String(x.option_type||"").toUpperCase()]=x});
+  var callOi=num(d.callOi),putOi=num(d.putOi),pcr=callOi&&callOi>0&&putOi!==null?putOi/callOi:null,vix=d.indiavixData&&d.indiavixData.ltp;
+  el("kfo-summary").innerHTML='<div class="kfo-metric"><span class="kfo-note">CALL OI</span><b>'+fmt(callOi,0)+'</b></div><div class="kfo-metric"><span class="kfo-note">PUT OI</span><b>'+fmt(putOi,0)+'</b></div><div class="kfo-metric"><span class="kfo-note">PCR / INDIA VIX</span><b>'+(pcr===null?"—":fmt(pcr,2))+' / '+fmt(vix,2)+'</b></div>';
+  var by={};contracts.forEach(function(x){var k=String(x.strike_price);by[k]=by[k]||{};by[k][String(x.option_type||"").toUpperCase()]=x});
   var strikes=Object.keys(by).sort(function(a,b){return Number(a)-Number(b)});
-  var html='<table><thead><tr><th>Strike</th><th>CE LTP</th><th>CE</th><th>PE</th><th>PE LTP</th></tr></thead><tbody>';
-  strikes.forEach(function(k){var c=by[k].CE||{},p=by[k].PE||{};html+='<tr><td>'+k+'</td><td>'+fmt(c.ltp)+'</td><td>'+(c.symbol?'<button data-contract="'+encodeURIComponent(c.symbol)+'">SELECT</button>':'—')+'</td><td>'+(p.symbol?'<button data-contract="'+encodeURIComponent(p.symbol)+'">SELECT</button>':'—')+'</td><td>'+fmt(p.ltp)+'</td></tr>'});
+  var html='<table><thead><tr><th>Strike</th><th>CE Bid</th><th>CE LTP</th><th>CE OI</th><th>CE ΔOI</th><th>CE Vol</th><th>CE IV</th><th>CE</th><th>PE</th><th>PE IV</th><th>PE Vol</th><th>PE ΔOI</th><th>PE OI</th><th>PE LTP</th><th>PE Bid</th></tr></thead><tbody>';
+  strikes.forEach(function(k){var c=by[k].CE||{},p=by[k].PE||{};
+   html+='<tr><td><b>'+k+'</b></td><td>'+fmt(c.bid)+'</td><td>'+fmt(c.ltp)+'</td><td>'+fmt(c.oi,0)+'</td><td>'+fmt(c.oich,0)+'</td><td>'+fmt(c.volume,0)+'</td><td>'+fmt(c.greeks&&c.greeks.iv)+'</td><td>'+(c.symbol?'<button data-contract="'+encodeURIComponent(c.symbol)+'">SELECT</button>':'—')+'</td><td>'+(p.symbol?'<button data-contract="'+encodeURIComponent(p.symbol)+'">SELECT</button>':'—')+'</td><td>'+fmt(p.greeks&&p.greeks.iv)+'</td><td>'+fmt(p.volume,0)+'</td><td>'+fmt(p.oich,0)+'</td><td>'+fmt(p.oi,0)+'</td><td>'+fmt(p.ltp)+'</td><td>'+fmt(p.bid)+'</td></tr>';
+  });
   el("kfo-data").innerHTML=html+'</tbody></table>';
   el("kfo-data").querySelectorAll("[data-contract]").forEach(function(b){b.onclick=function(){
    var sym=decodeURIComponent(b.getAttribute("data-contract")),x=latest.find(function(v){return v.symbol===sym});
-   if(!x||!(Number(x.ltp)>0)){status("Selection blocked: LTP unavailable");return}
-   window.KHAN_PENDING_FYERS_OPTION=x;window.KHAN_FYERS.getOptionLotSize(x.symbol,"lot"+Date.now());status("Checking official FYERS contract lot size…");
-   status("Selected "+sym+" • ₹"+Number(x.ltp).toFixed(2)+" • PAPER ONLY");
+   if(!x||!(Number(x.ltp)>0)||Date.now()-lastReceivedAt>5000){status("Selection blocked: FYERS option quote is missing or older than 5 seconds. Refresh the chain.");return}
+   window.KHAN_PENDING_FYERS_OPTION=x;
+   status("Checking official FYERS contract lot size…");
+   window.KHAN_FYERS.getOptionLotSize(x.symbol,"lot"+Date.now());
   }});
-  status("FYERS OPTION CHAIN RECEIVED • "+rows.length+" contracts");
+  window.KHAN_FYERS_OPTION_CHAIN_DATA={symbol:activeUnderlying,receivedAt:lastReceivedAt,expiry:el("kfo-expiry").value||"",callOi:callOi,putOi:putOi,indiaVix:num(vix),rows:contracts};
+  status("FYERS LIVE OPTION CHAIN • "+contracts.length+" contracts • received "+new Date(lastReceivedAt).toLocaleTimeString());
  }
-
-window.onKhanFyersLotSize=function(id,lot,symbol){
- var x=window.KHAN_PENDING_FYERS_OPTION;
- if(!x||x.symbol!==symbol)return;
- lot=Number(lot);
- if(!(lot>0)){window.KHAN_FYERS_SELECTED_OPTION=null;status("FYERS Symbol Master lot size unavailable. Order blocked.");return;}
- window.KHAN_FYERS_SELECTED_OPTION={
-  verified:true,source:"FYERS",mode:"PAPER_ONLY",symbol:x.symbol,
-  strike:Number(x.strike_price),
-  type:(String(x.option_type||"").toUpperCase()==="CE"?"CALL":
-        String(x.option_type||"").toUpperCase()==="PE"?"PUT":
-        String(x.option_type||"").toUpperCase()),
-  price:Number(x.ltp),lotSize:lot,timestamp:Date.now(),
-  oi:Number(x.oi)||0,volume:Number(x.volume)||0,
-  expiry:el("kfo-expiry").value||""
+ window.onKhanFyersLotSize=function(id,lot,symbol){
+  var x=window.KHAN_PENDING_FYERS_OPTION;
+  if(!x||x.symbol!==symbol)return;
+  lot=Number(lot);
+  if(!(lot>0)){window.KHAN_FYERS_SELECTED_OPTION=null;status("FYERS Symbol Master lot size unavailable. Paper order blocked.");return}
+  if(Date.now()-lastReceivedAt>5000){window.KHAN_FYERS_SELECTED_OPTION=null;status("Selected quote expired. Refresh the option chain before paper Buy/Sell.");return}
+  var g=x.greeks||{};
+  window.KHAN_FYERS_SELECTED_OPTION={verified:true,source:"FYERS",mode:"PAPER_ONLY",symbol:x.symbol,strike:Number(x.strike_price),type:String(x.option_type||"").toUpperCase()==="CE"?"CALL":"PUT",price:Number(x.ltp),bid:num(x.bid),ask:num(x.ask),change:num(x.ltpch),changePct:num(x.ltpchp),lotSize:lot,timestamp:lastReceivedAt,oi:num(x.oi),oiChange:num(x.oich),volume:num(x.volume),iv:num(g.iv),delta:num(g.delta),gamma:num(g.gamma),theta:num(g.theta),vega:num(g.vega),expiry:el("kfo-expiry").value||""};
+  window.KHAN_PENDING_FYERS_OPTION=null;
+  status("Verified FYERS "+window.KHAN_FYERS_SELECTED_OPTION.type+" contract • Lot "+lot+" • Paper only. Open Buy/Sell to use it.");
  };
- window.KHAN_PENDING_FYERS_OPTION=null;
- status("Verified FYERS contract • Lot size "+lot+" • PAPER ONLY");
-};
-window.onKhanFyersOptionChain=function(id,raw){if(!pending[id])return;delete pending[id];try{var d=typeof raw==="string"?JSON.parse(raw):raw;if(!d||d.s!=="ok"||!d.data)throw Error(d&&d.message?d.message:"Request failed");render(d.data)}catch(e){status("FYERS ERROR: "+(e.message||"Unavailable"))}};
+ window.onKhanFyersOptionChain=function(id,raw){
+  if(!pending[id])return;delete pending[id];
+  try{var d=typeof raw==="string"?JSON.parse(raw):raw;if(!d||d.s!=="ok"||!d.data)throw Error(d&&d.message?d.message:"Request failed");render(d.data)}
+  catch(e){el("kfo-data").textContent="No verified option-chain data available.";el("kfo-summary").textContent="";status("FYERS ERROR: "+(e.message||"Unavailable"))}
+ };
  el("kfo-load").onclick=load;
+ el("kfo-underlying").onchange=function(){el("kfo-expiry").innerHTML='<option value="">Nearest expiry</option>';};
 })();
 </script>
 
