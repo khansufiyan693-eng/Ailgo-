@@ -279,38 +279,100 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void loadSymbolMaster() {
             executor.execute(() -> {
+                JSONArray result = new JSONArray();
+                Set<String> seen = new HashSet<>();
+                String[] masters = {
+                    "https://public.fyers.in/sym_details/NSE_CM_sym_master.json",
+                    "https://public.fyers.in/sym_details/BSE_CM_sym_master.json"
+                };
+                try {
+                    for (String masterUrl : masters) {
+                        HttpURLConnection connection = null;
+                        try {
+                            connection = (HttpURLConnection) new URL(masterUrl).openConnection();
+                            connection.setRequestMethod("GET");
+                            connection.setConnectTimeout(20000);
+                            connection.setReadTimeout(30000);
+                            connection.setRequestProperty("User-Agent", "KHAN-AI-TRADER/1.0");
+                            int status = connection.getResponseCode();
+                            if (status < 200 || status >= 300) throw new Exception("Symbol master HTTP " + status);
+                            StringBuilder body = new StringBuilder();
+                            try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(), "UTF-8"))) {
+                                String line;
+                                while ((line = reader.readLine()) != null) body.append(line);
+                            }
+                            JSONObject master = new JSONObject(body.toString());
+                            Iterator<String> keys = master.keys();
+                            while (keys.hasNext()) {
+                                String symbol = keys.next();
+                                boolean nseEquity = symbol.startsWith("NSE:") && symbol.endsWith("-EQ");
+                                boolean bseCash = symbol.startsWith("BSE:");
+                                if ((!nseEquity && !bseCash) || !seen.add(symbol)) continue;
+                                JSONObject details = master.optJSONObject(symbol);
+                                if (details != null && details.has("tradeStatus") && details.optInt("tradeStatus", 1) != 1) continue;
+                                result.put(symbol);
+                            }
+                        } finally {
+                            if (connection != null) connection.disconnect();
+                        }
+                    }
+                    final String safe = JSONObject.quote(result.toString());
+                    runOnUiThread(() -> {
+                        if (webView != null) webView.evaluateJavascript("window.onKhanSymbolMaster&&window.onKhanSymbolMaster(" + safe + ");", null);
+                    });
+                } catch (Exception e) {
+                    notifyPage("error", "FYERS NSE/BSE symbol master could not be loaded");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void loadCrudeOilContract() {
+            executor.execute(() -> {
                 HttpURLConnection connection = null;
                 try {
-                    URL url = new URL("https://public.fyers.in/sym_details/NSE_CM_sym_master.json");
+                    URL url = new URL("https://public.fyers.in/sym_details/MCX_COM_sym_master.json");
                     connection = (HttpURLConnection) url.openConnection();
                     connection.setRequestMethod("GET");
                     connection.setConnectTimeout(20000);
                     connection.setReadTimeout(30000);
                     connection.setRequestProperty("User-Agent", "KHAN-AI-TRADER/1.0");
                     int status = connection.getResponseCode();
-                    if (status < 200 || status >= 300) throw new Exception("Symbol master HTTP " + status);
+                    if (status < 200 || status >= 300) throw new Exception("MCX symbol master HTTP " + status);
                     StringBuilder body = new StringBuilder();
                     try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(), "UTF-8"))) {
                         String line;
                         while ((line = reader.readLine()) != null) body.append(line);
                     }
                     JSONObject master = new JSONObject(body.toString());
-                    JSONArray result = new JSONArray();
                     Iterator<String> keys = master.keys();
+                    String selected = "";
+                    long nearestExpiry = Long.MAX_VALUE;
+                    long now = System.currentTimeMillis() / 1000L;
                     while (keys.hasNext()) {
                         String symbol = keys.next();
-                        if (!symbol.startsWith("NSE:") || !symbol.endsWith("-EQ")) continue;
+                        if (!symbol.startsWith("MCX:CRUDEOILM") || !symbol.endsWith("FUT")) continue;
                         JSONObject details = master.optJSONObject(symbol);
-                        if (details != null && details.has("tradeStatus") && details.optInt("tradeStatus", 1) != 1) continue;
-                        result.put(symbol);
+                        if (details == null || details.optInt("tradeStatus", 1) != 1) continue;
+                        long expiry = details.optLong("expiryDate", 0L);
+                        if (expiry > 1000000000000L) expiry /= 1000L;
+                        if (expiry > now && expiry < nearestExpiry) {
+                            nearestExpiry = expiry;
+                            selected = symbol;
+                        }
                     }
-                    final String payload = result.toString();
-                    final String safe = JSONObject.quote(payload);
+                    if (selected.isEmpty()) throw new Exception("No active MCX CRUDEOILM futures contract found");
+                    final String contract = selected;
                     runOnUiThread(() -> {
-                        if (webView != null) webView.evaluateJavascript("window.onKhanSymbolMaster&&window.onKhanSymbolMaster(" + safe + ");", null);
+                        if (webView != null) webView.evaluateJavascript(
+                            "window.onKhanCrudeOilSymbol&&window.onKhanCrudeOilSymbol(" + JSONObject.quote(contract) + ");", null);
                     });
                 } catch (Exception e) {
-                    notifyPage("error", "FYERS NSE symbol master could not be loaded");
+                    final String message = e.getMessage() == null ? "MCX crude-oil contract lookup failed" : e.getMessage();
+                    runOnUiThread(() -> {
+                        if (webView != null) webView.evaluateJavascript(
+                            "window.onKhanCrudeOilSymbolError&&window.onKhanCrudeOilSymbolError(" + JSONObject.quote(message) + ");", null);
+                    });
                 } finally {
                     if (connection != null) connection.disconnect();
                 }
@@ -327,7 +389,7 @@ public class MainActivity extends Activity {
             List<String> additions = new ArrayList<>();
             synchronized (subscribedSymbols) {
                 for (String symbol : csv.split(",")) {
-                    if (!symbol.matches("NSE:[A-Z0-9&._-]+-EQ")) continue;
+                    if (!symbol.matches("(NSE:[A-Z0-9&._-]+-EQ|BSE:[A-Z0-9&._-]+|MCX:[A-Z0-9&._-]+(FUT|CE|PE))")) continue;
                     if (!subscribedSymbols.contains(symbol)) additions.add(symbol);
                 }
                 if (subscribedSymbols.size() + additions.size() > planLimit) {
@@ -347,7 +409,7 @@ public class MainActivity extends Activity {
                         FyersSocket active = fyersDataSocket;
                         if (active == null) throw new Exception("Data socket is not connected");
                         active.SubscribeData(additions);
-                        notifyPage("connecting", additions.size() + " additional NSE stocks subscription sent");
+                        notifyPage("connecting", additions.size() + " additional FYERS symbols subscription sent");
                     } catch (Exception e) {
                         synchronized (subscribedSymbols) { subscribedSymbols.removeAll(additions); }
                         notifyPage("error", "Could not subscribe selected stocks");
