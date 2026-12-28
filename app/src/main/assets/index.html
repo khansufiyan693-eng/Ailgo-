@@ -2943,11 +2943,11 @@ sk=(e,c,v,_)=>{
    open.forEach(p=>{
     let q=khanQuoteForSymbol(p.symbol);if(!q)return;
     let age=Date.now()-Number(q.receivedAt);if(age<0||age>5000)return;
-    let feeProduct=p.entryDate===dayKey?"Intraday":"Delivery",net=(Number(q.lp)-Number(p.buyPrice))*Number(p.qty)-s4(Number(p.buyPrice)*Number(p.qty),feeProduct,"BUY").total-s4(Number(q.lp)*Number(p.qty),feeProduct,"SELL").total;
+    let gross=(Number(q.lp)-Number(p.buyPrice))*Number(p.qty),feeProduct=p.entryDate===dayKey?"Intraday":"Delivery",net=gross-s4(Number(p.buyPrice)*Number(p.qty),feeProduct,"BUY").total-s4(Number(q.lp)*Number(p.qty),feeProduct,"SELL").total;
     let days=khanTradingDaysBetween(p.entryDate||dayKey,dayKey);
     if(Number(p.cycleDay)!==days+1)Sr(prev=>prev.map(x=>x.id===p.id?{...x,cycleDay:days+1,holdDaysElapsed:days}:x));
     if(p.carryHold&&days<2)return;if(!deliveryDailyMode&&days===1)return;
-    if(net>=200&&mins>=9*60+15&&mins<15*60+30){
+    if(gross>250&&net>=200&&mins>=9*60+15&&mins<15*60+30){
      let reason=deliveryDailyMode?"DAILY_PROFIT_CYCLE":days===0?"DAY1_PROFIT_CYCLE":"CARRY_HOLD_COMPLETE";
      Of(p.id,false,reason);
     }
