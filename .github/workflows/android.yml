@@ -72,3 +72,4 @@ jobs:
           if-no-files-found: error
 
 # Rebuild after reverting the blank-screen regression.
+# Validate the current Angel One-style mobile Home and FYERS chart controls.
