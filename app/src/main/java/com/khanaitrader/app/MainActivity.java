@@ -42,7 +42,7 @@ import java.net.URLEncoder;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class MainActivity extends Activity {
+public class MainActivity extends Activity implements FyersSocketDelegate {
     private WebView webView;
     private volatile String lastWebError = "";
     private static final int PICK_TOKEN_FILE = 721;
@@ -942,14 +942,112 @@ public class MainActivity extends Activity {
     }
 
 
-    // FYERS SDK WebSocket startup is temporarily disabled while stabilizing
-    // Android runtime crashes reported during token import/live-feed connection.
-    // The WebView uses the authenticated FYERS REST quote snapshot fallback,
-    // refreshed by the existing UI polling, so no simulated prices are introduced.
+    // Start the official FYERS Java SDK Data Socket on a dedicated worker.
+    // All subscriptions are sent from OnOpen, as required by FYERS.
     private synchronized void startFyersDataSocket() {
-        fyersStreamStarting = false;
-        notifyPage("connecting",
-            "FYERS token detected. Using authenticated REST live-quote snapshots; WebSocket is disabled temporarily for stability.");
+        if (isFinishing() || isDestroyed() || fyersStreamStarting || fyersDataSocket != null) return;
+        String token = getSharedPreferences("fyers_private", MODE_PRIVATE)
+            .getString("access_token", "");
+        if (token == null || token.trim().isEmpty()) {
+            notifyPage("error", "FYERS access token missing. Sign in and import today's token.");
+            return;
+        }
+        fyersStreamStarting = true;
+        notifyPage("connecting", "Connecting to FYERS live Data Socket…");
+        fyersSocketExecutor.execute(() -> {
+            FyersSocket socket = null;
+            try {
+                FyersClass fyersClass = FyersClass.getInstance();
+                fyersClass.clientId = APP_ID;
+                fyersClass.accessToken = token.trim();
+                socket = new FyersSocket(3);
+                socket.webSocketDelegate = MainActivity.this;
+                synchronized (MainActivity.this) {
+                    if (isFinishing() || isDestroyed()) {
+                        fyersStreamStarting = false;
+                        return;
+                    }
+                    fyersDataSocket = socket;
+                }
+                socket.ConnectHSM(ChannelModes.LITE);
+            } catch (Throwable error) {
+                synchronized (MainActivity.this) {
+                    if (fyersDataSocket == socket) fyersDataSocket = null;
+                    fyersStreamStarting = false;
+                }
+                notifyPage("error", "FYERS Data Socket could not start. Check today's token and retry.");
+                android.util.Log.e("KHAN_FYERS", "Data socket startup failed", error);
+            }
+        });
+    }
+
+    @Override
+    public void OnOpen(String status) {
+        fyersReconnectAttempts = 0;
+        fyersReconnectPending = false;
+        FyersSocket socket = fyersDataSocket;
+        if (socket == null) {
+            notifyPage("error", "FYERS socket opened without an active connection.");
+            return;
+        }
+        try {
+            socketSubscribe(socket);
+            notifyPage("success", "FYERS live Data Socket connected; subscribing to selected symbols.");
+        } catch (Throwable error) {
+            android.util.Log.e("KHAN_FYERS", "FYERS subscribe failed", error);
+            scheduleFyersReconnect(socket);
+        }
+    }
+
+    @Override
+    public void OnScrips(JSONObject scrips) {
+        forwardFyersTick(scrips);
+    }
+
+    @Override
+    public void OnIndex(JSONObject index) {
+        forwardFyersTick(index);
+    }
+
+    @Override
+    public void OnDepth(JSONObject depths) {
+        forwardFyersTick(depths);
+    }
+
+    @Override
+    public void OnMessage(JSONObject message) {
+        if (message != null) forwardFyersTick(message);
+    }
+
+    @Override
+    public void OnError(JSONObject error) {
+        android.util.Log.e("KHAN_FYERS", "FYERS Data Socket error: " + String.valueOf(error));
+        scheduleFyersReconnect(fyersDataSocket);
+    }
+
+    @Override
+    public void OnClose(String status) {
+        if (fyersIntentionallyClosedSocket != null) {
+            fyersIntentionallyClosedSocket = null;
+            return;
+        }
+        android.util.Log.w("KHAN_FYERS", "FYERS Data Socket closed: " + status);
+        scheduleFyersReconnect(fyersDataSocket);
+    }
+
+    @Override
+    public void OnOrder(JSONObject orders) {
+        // This app is paper-only; no broker order stream is consumed.
+    }
+
+    @Override
+    public void OnTrade(JSONObject trades) {
+        // This app is paper-only; no broker trade stream is consumed.
+    }
+
+    @Override
+    public void OnPosition(JSONObject positions) {
+        // This app is paper-only; no broker position stream is consumed.
     }
 
     private void scheduleFyersReconnect(FyersSocket failedSocket) {
