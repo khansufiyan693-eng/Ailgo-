@@ -32,3 +32,56 @@ document.addEventListener("DOMContentLoaded",function(){
  });
  document.body.appendChild(bar);document.body.style.paddingBottom="76px";
 });
+
+/*KHAN_PAGES_V1*/
+(function(){
+function dk(){return matchMedia("(prefers-color-scheme: dark)").matches}
+function page(t,b){
+ var o=document.getElementById("khan-page");
+ if(o)o.remove();
+ var d=document.createElement("div");
+ d.id="khan-page";
+ d.style.cssText="position:fixed;left:0;right:0;top:0;bottom:64px;z-index:99990;overflow:auto;padding:18px;font-family:sans-serif;background:"+(dk()?"#111827":"#f8fafc")+";color:"+(dk()?"#fff":"#111");
+ d.innerHTML="<h1>"+t+"</h1><div style='background:"+(dk()?"#1f2937":"#fff")+";border-radius:14px;padding:16px;margin-top:14px'>"+b+"</div>";
+ document.body.appendChild(d);
+}
+function data(words){
+ var h="";
+ try{
+  for(var i=0;i<localStorage.length;i++){
+   var k=localStorage.key(i);
+   for(var j=0;j<words.length;j++){
+    if(k.toLowerCase().indexOf(words[j])>-1){
+     h+="<p><b>"+k+"</b><br>"+String(localStorage.getItem(k)).slice(0,800)+"</p>";
+     break;
+    }
+   }
+  }
+ }catch(e){}
+ return h;
+}
+function open(n){
+ if(n==="Home"){
+  var o=document.getElementById("khan-page");
+  if(o)o.remove();
+  var e=document.querySelectorAll("button,a,div");
+  for(var i=0;i<e.length;i++){
+   var t=(e[i].innerText||"").trim();
+   if(t.indexOf("Back to Home")>-1&&t.length<20){e[i].click();return}
+  }
+  window.scrollTo(0,0);return;
+ }
+ if(n==="Watchlist")page("Watchlist",data(["watch"])||"<p>Watchlist abhi khali hai.</p><p><b>NIFTY, BANKNIFTY, RELIANCE, TCS, INFY</b></p><p>Live price ke liye Fyers connect zaroori hai.</p>");
+ if(n==="Orders")page("Orders",data(["order","trade"])||"<p>Abhi koi order nahi hai.</p>");
+ if(n==="Portfolio")page("Portfolio",data(["position","holding","portfolio","pnl"])||"<p>Abhi koi open position ya holding nahi hai.</p>");
+ if(n==="Account")page("Account",(data(["balance","wallet","fund"])||"<p>Available Balance yahan dikhega.</p>")+"<p>Fyers connect aur Logout sirf Account mein rahenge.</p>");
+}
+document.addEventListener("click",function(e){
+ var b=e.target.closest?e.target.closest("#khan-bottom-nav button"):null;
+ if(!b)return;
+ var n=(b.innerText||"").trim();
+ if(n==="Algo")return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ open(n);
+},true);
+})();
