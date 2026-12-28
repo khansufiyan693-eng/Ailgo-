@@ -1,1 +1,22 @@
-window.KhanAlgoStrategy=(function(){function decide(capital){var f=window.KhanAlgoFeed.selectedOption();if(!f.ok)return{ok:false,reason:f.reason};if(!(Number(capital)>0))return{ok:false,reason:"Capital zero hai"};var s=f.data;return{ok:true,price:Number(s.price),qty:Number(s.lotSize),lots:1,lot:Number(s.lotSize),symbol:s.underlying||s.symbol,strike:s.strike||"",type:s.type||s.optionType||"CALL",buyFee:0,quote:s,indicators:s.indicators||{}};}return{decide:decide};})();
+(function () {
+  "use strict";
+  function decide(capital, options) {
+    var feed = window.KhanAlgoFeed;
+    if (!feed || typeof feed.selectedOption !== "function") return { ok: false, reason: "FYERS feed module is unavailable." };
+    var selected = feed.selectedOption();
+    if (!selected.ok) return selected;
+    var s = selected.data, cfg = options || {};
+    var funds = Number(capital), lots = Math.max(1, Math.floor(Number(cfg.lots) || 1));
+    var lot = Number(s.lotSize), price = Number(s.price);
+    var qty = lots * lot;
+    var targetPct = Number(cfg.targetPct) > 0 ? Number(cfg.targetPct) : 12;
+    var stopPct = Number(cfg.stopPct) > 0 ? Number(cfg.stopPct) : 5;
+    var target = +(price * (1 + targetPct / 100)).toFixed(2);
+    var stop = +(price * (1 - stopPct / 100)).toFixed(2);
+    if (!(funds > 0) || !(lot > 0) || !(price > 0) || !Number.isFinite(qty)) return { ok: false, reason: "Algo capital, lot size or quote is invalid." };
+    return { ok: true, symbol: s.index, contractSymbol: s.symbol, strike: Number(s.strike), type: s.type,
+      price: price, lots: lots, lot: lot, qty: qty, target: target, stop: stop,
+      quote: { verified: true, source: "FYERS", timestamp: Number(s.timestamp) } };
+  }
+  window.KhanAlgoStrategy = { decide: decide };
+})();
