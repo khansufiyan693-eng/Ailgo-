@@ -942,43 +942,13 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
     }
 
 
-    // Start the official FYERS Java SDK Data Socket on a dedicated worker.
-    // All subscriptions are sent from OnOpen, as required by FYERS.
+    // SAFETY HOTFIX: keep the SDK WebSocket disabled until its Android runtime
+    // crash is reproduced and fixed against device logcat. FYERS REST quote requests
+    // remain enabled and are refreshed by the existing 5-second UI poll.
     private synchronized void startFyersDataSocket() {
-        if (isFinishing() || isDestroyed() || fyersStreamStarting || fyersDataSocket != null) return;
-        String token = getSharedPreferences("fyers_private", MODE_PRIVATE)
-            .getString("access_token", "");
-        if (token == null || token.trim().isEmpty()) {
-            notifyPage("error", "FYERS access token missing. Sign in and import today's token.");
-            return;
-        }
-        fyersStreamStarting = true;
-        notifyPage("connecting", "Connecting to FYERS live Data Socket…");
-        fyersSocketExecutor.execute(() -> {
-            FyersSocket socket = null;
-            try {
-                FyersClass fyersClass = FyersClass.getInstance();
-                fyersClass.clientId = APP_ID;
-                fyersClass.accessToken = token.trim();
-                socket = new FyersSocket(3);
-                socket.webSocketDelegate = MainActivity.this;
-                synchronized (MainActivity.this) {
-                    if (isFinishing() || isDestroyed()) {
-                        fyersStreamStarting = false;
-                        return;
-                    }
-                    fyersDataSocket = socket;
-                }
-                socket.ConnectHSM(ChannelModes.LITE);
-            } catch (Throwable error) {
-                synchronized (MainActivity.this) {
-                    if (fyersDataSocket == socket) fyersDataSocket = null;
-                    fyersStreamStarting = false;
-                }
-                notifyPage("error", "FYERS Data Socket could not start. Check today's token and retry.");
-                android.util.Log.e("KHAN_FYERS", "Data socket startup failed", error);
-            }
-        });
+        fyersStreamStarting = false;
+        notifyPage("connecting", "FYERS REST market-data mode active; streaming socket temporarily disabled for stability.");
+        android.util.Log.w("KHAN_FYERS", "Data WebSocket intentionally disabled by stability hotfix; REST quotes remain active.");
     }
 
     @Override
