@@ -2739,6 +2739,32 @@ html[data-khan-theme="dark"] #root .text-blue-700,
 html[data-khan-theme="dark"] #root .text-blue-800{color:#93c5fd!important}
 html[data-khan-theme="dark"] #root .text-violet-700,
 html[data-khan-theme="dark"] #root .text-purple-700{color:#c4b5fd!important}
+/* The React root injects legacy unconditional dark-card rules at render time.
+   Override those rules with the selected theme (including nested white surfaces). */
+html[data-khan-theme="light"] #root .khan-home-dark .bg-white,
+html[data-khan-theme="light"] #root .khan-home-dark article{
+  background:#fff!important;color:#172033!important;border-color:#d8e0eb!important
+}
+html[data-khan-theme="light"] #root .khan-home-dark .text-zinc-700,
+html[data-khan-theme="light"] #root .khan-home-dark .text-zinc-600{
+  color:#536174!important
+}
+html[data-khan-theme="light"] #root .khan-home-dark .border-zinc-100,
+html[data-khan-theme="light"] #root .khan-home-dark [class*="border-[#e8e8e8]"]{
+  border-color:#d8e0eb!important
+}
+html[data-khan-theme="dark"] #root .khan-home-dark .bg-white,
+html[data-khan-theme="dark"] #root .khan-home-dark article{
+  background:#1c2a3c!important;color:#edf3fb!important;border-color:#3a4b61!important
+}
+html[data-khan-theme="dark"] #root .khan-home-dark .text-zinc-700,
+html[data-khan-theme="dark"] #root .khan-home-dark .text-zinc-600{
+  color:#bdc9d8!important
+}
+html[data-khan-theme="dark"] #root .khan-home-dark .border-zinc-100,
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="border-[#e8e8e8]"]{
+  border-color:#3a4b61!important
+}
 html[data-khan-theme="dark"] #root .khan-chart-page,
 html[data-khan-theme="dark"] #root .khan-chart-screen,
 html[data-khan-theme="dark"] #root .khan-chart-extra,
