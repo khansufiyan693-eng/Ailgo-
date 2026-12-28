@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded",function(){
    var t=(e.innerText||"").trim().replace(/\s+/g," ").toUpperCase();
    return keys.some(function(k){return t===k||t.indexOf(k)===0;});
   });
-  if(el)el.click();else alert(name+" screen abhi app mein nahi mili");
+  if(el){var old=el.style.display;el.style.display="";el.click();setTimeout(function(){el.style.display=old;},300);}else alert(name+" screen abhi app mein nahi mili");
  }
  var bar=document.createElement("div");bar.id="khan-bottom-nav";
  bar.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;background:Canvas;color:CanvasText;border-top:1px solid #888;padding:8px 0";
