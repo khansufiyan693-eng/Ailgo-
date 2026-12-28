@@ -2643,19 +2643,74 @@ html[data-khan-theme="light"] #root section:not(.khan-home-dark) .text-zinc-600{
 html[data-khan-theme="dark"] #root section{color:#e8eef7}
 html[data-khan-theme="dark"] #root section .text-zinc-500{color:#aab8ca!important}
 html[data-khan-theme="dark"] #root section .text-zinc-600{color:#bdc9d8!important}
-</style><style id="khan-home-contrast-unify">
-/* Keep Home visually consistent with the light product header in both app themes. */
-#root .khan-home-dark{background:#f1f5f9!important;color:#172033!important}
-#root .khan-home-dark [class*="bg-[#252735]"],#root .khan-home-dark [class*="bg-[#303445]"],#root .khan-home-dark [class*="bg-[#1f202b]"]{background:#fff!important;border-color:#d8e0eb!important;color:#172033!important;box-shadow:0 1px 3px rgba(23,32,51,.06)}
-#root .khan-home-dark [class*="bg-[#343746]"]{background:#e8eef5!important;border-color:#cbd5e1!important;color:#172033!important}
-#root .khan-home-dark [class*="text-white"]:not(button){color:#172033!important}
-#root .khan-home-dark [class*="text-zinc-200"],#root .khan-home-dark [class*="text-zinc-300"],#root .khan-home-dark [class*="text-zinc-400"]{color:#536174!important}
-#root .khan-home-dark [class*="text-zinc-900"]{color:#172033!important}
-#root .khan-home-dark article.bg-white,#root .khan-home-dark article[class*="bg-white"]{background:#fff!important;color:#172033!important;border-color:#d8e0eb!important}
-#root .khan-home-dark article [class*="text-zinc-900"]{color:#172033!important}
-#root .khan-home-dark article [class*="text-zinc-500"]{color:#536174!important}
-#root .khan-home-dark .bg-zinc-900{background:#26364a!important;color:#fff!important}
-#root .khan-home-dark .bg-zinc-900 [class*="text-zinc-300"]{color:#dce6f2!important}
+</style><style id="khan-theme-surface-unify">
+/* Keep every Home surface aligned with the active app theme. The previous
+   unconditional light override made Home disagree with the rest of the app. */
+html[data-khan-theme="light"] #root .khan-home-dark{
+  background:#f1f5f9!important;color:#172033!important
+}
+html[data-khan-theme="light"] #root .khan-home-dark [class*="bg-[#252735]"],
+html[data-khan-theme="light"] #root .khan-home-dark [class*="bg-[#303445]"],
+html[data-khan-theme="light"] #root .khan-home-dark [class*="bg-[#1f202b]"]{
+  background:#fff!important;border-color:#d8e0eb!important;color:#172033!important;
+  box-shadow:0 1px 3px rgba(23,32,51,.06)
+}
+html[data-khan-theme="light"] #root .khan-home-dark [class*="bg-[#343746]"]{
+  background:#e8eef5!important;border-color:#cbd5e1!important;color:#172033!important
+}
+html[data-khan-theme="light"] #root .khan-home-dark [class*="text-white"]:not(button),
+html[data-khan-theme="light"] #root .khan-home-dark [class*="text-zinc-900"]{
+  color:#172033!important
+}
+html[data-khan-theme="light"] #root .khan-home-dark [class*="text-zinc-200"],
+html[data-khan-theme="light"] #root .khan-home-dark [class*="text-zinc-300"],
+html[data-khan-theme="light"] #root .khan-home-dark [class*="text-zinc-400"]{
+  color:#536174!important
+}
+html[data-khan-theme="light"] #root .khan-home-dark article.bg-white,
+html[data-khan-theme="light"] #root .khan-home-dark article[class*="bg-white"]{
+  background:#fff!important;color:#172033!important;border-color:#d8e0eb!important
+}
+html[data-khan-theme="light"] #root .khan-home-dark article [class*="text-zinc-500"]{
+  color:#536174!important
+}
+html[data-khan-theme="light"] #root .khan-home-dark .bg-zinc-900{
+  background:#26364a!important;color:#fff!important
+}
+html[data-khan-theme="dark"] #root .khan-home-dark{
+  background:#101a29!important;color:#edf3fb!important
+}
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="bg-[#252735]"],
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="bg-[#303445]"],
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="bg-[#1f202b]"]{
+  background:#1c2a3c!important;border-color:#3a4b61!important;color:#edf3fb!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.18)
+}
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="bg-[#343746]"]{
+  background:#26364a!important;border-color:#43536a!important;color:#edf3fb!important
+}
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="text-white"]:not(button),
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="text-zinc-900"]{
+  color:#edf3fb!important
+}
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="text-zinc-200"],
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="text-zinc-300"],
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="text-zinc-400"],
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="text-zinc-500"]{
+  color:#bdc9d8!important
+}
+html[data-khan-theme="dark"] #root .khan-home-dark article.bg-white,
+html[data-khan-theme="dark"] #root .khan-home-dark article[class*="bg-white"]{
+  background:#1c2a3c!important;color:#edf3fb!important;border-color:#3a4b61!important
+}
+html[data-khan-theme="dark"] #root .khan-home-dark .bg-zinc-900{
+  background:#26364a!important;color:#fff!important
+}
+html[data-khan-theme="dark"] #root .khan-home-dark input,
+html[data-khan-theme="dark"] #root .khan-home-dark select,
+html[data-khan-theme="dark"] #root .khan-home-dark textarea{
+  background:#111c2b!important;color:#f1f5fb!important;border-color:#43536a!important
+}
 </style></head>
 <body>
 
