@@ -2644,54 +2644,62 @@ html[data-khan-theme="dark"] #root section{color:#e8eef7}
 html[data-khan-theme="dark"] #root section .text-zinc-500{color:#aab8ca!important}
 html[data-khan-theme="dark"] #root section .text-zinc-600{color:#bdc9d8!important}
 </style><style id="khan-theme-surface-unify">
-/* Keep every Home surface aligned with the active app theme. The previous
-   unconditional light override made Home disagree with the rest of the app. */
+/* One coherent palette across every app screen and nested card. */
+html[data-khan-theme="light"],html[data-khan-theme="light"] body,
+html[data-khan-theme="light"] #root{
+  background:#f4f7fb!important;color:#172033!important
+}
+html[data-khan-theme="light"] #root main{background:transparent!important;color:#172033!important}
 html[data-khan-theme="light"] #root .khan-home-dark{
   background:#f1f5f9!important;color:#172033!important
 }
 html[data-khan-theme="light"] #root .khan-home-dark [class*="bg-[#252735]"],
 html[data-khan-theme="light"] #root .khan-home-dark [class*="bg-[#303445]"],
-html[data-khan-theme="light"] #root .khan-home-dark [class*="bg-[#1f202b]"]{
+html[data-khan-theme="light"] #root .khan-home-dark [class*="bg-[#1f202b]"],
+html[data-khan-theme="light"] #root .khan-home-dark [class*="bg-[#343746]"],
+html[data-khan-theme="light"] #root .khan-home-dark [class*="bg-[#141414]"],
+html[data-khan-theme="light"] #root .khan-home-dark [class*="bg-[#1d1d1d]"],
+html[data-khan-theme="light"] #root .khan-home-dark [class*="bg-[#1e2a44]"],
+html[data-khan-theme="light"] #root .khan-home-dark [class*="bg-[#171717]"]{
   background:#fff!important;border-color:#d8e0eb!important;color:#172033!important;
   box-shadow:0 1px 3px rgba(23,32,51,.06)
 }
-html[data-khan-theme="light"] #root .khan-home-dark [class*="bg-[#343746]"]{
-  background:#e8eef5!important;border-color:#cbd5e1!important;color:#172033!important
-}
 html[data-khan-theme="light"] #root .khan-home-dark [class*="text-white"]:not(button),
-html[data-khan-theme="light"] #root .khan-home-dark [class*="text-zinc-900"]{
+html[data-khan-theme="light"] #root .khan-home-dark [class*="text-zinc-900"],
+html[data-khan-theme="light"] #root .khan-home-dark [class*="text-zinc-800"]{
   color:#172033!important
 }
 html[data-khan-theme="light"] #root .khan-home-dark [class*="text-zinc-200"],
 html[data-khan-theme="light"] #root .khan-home-dark [class*="text-zinc-300"],
-html[data-khan-theme="light"] #root .khan-home-dark [class*="text-zinc-400"]{
+html[data-khan-theme="light"] #root .khan-home-dark [class*="text-zinc-400"],
+html[data-khan-theme="light"] #root .khan-home-dark [class*="text-zinc-500"]{
   color:#536174!important
 }
-html[data-khan-theme="light"] #root .khan-home-dark article.bg-white,
-html[data-khan-theme="light"] #root .khan-home-dark article[class*="bg-white"]{
+html[data-khan-theme="light"] #root .khan-home-dark article,
+html[data-khan-theme="light"] #root .khan-home-dark .khan-theme-card{
   background:#fff!important;color:#172033!important;border-color:#d8e0eb!important
-}
-html[data-khan-theme="light"] #root .khan-home-dark article [class*="text-zinc-500"]{
-  color:#536174!important
 }
 html[data-khan-theme="light"] #root .khan-home-dark .bg-zinc-900{
   background:#26364a!important;color:#fff!important
 }
+html[data-khan-theme="dark"],html[data-khan-theme="dark"] body,
+html[data-khan-theme="dark"] #root{
+  background:#0f1724!important;color:#e8eef7!important
+}
+html[data-khan-theme="dark"] #root main{background:transparent!important;color:#e8eef7!important}
 html[data-khan-theme="dark"] #root .khan-home-dark{
   background:#101a29!important;color:#edf3fb!important
 }
 html[data-khan-theme="dark"] #root .khan-home-dark [class*="bg-[#252735]"],
 html[data-khan-theme="dark"] #root .khan-home-dark [class*="bg-[#303445]"],
-html[data-khan-theme="dark"] #root .khan-home-dark [class*="bg-[#1f202b]"]{
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="bg-[#1f202b]"],
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="bg-[#343746]"],
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="bg-[#141414]"],
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="bg-[#1d1d1d]"],
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="bg-[#1e2a44]"],
+html[data-khan-theme="dark"] #root .khan-home-dark [class*="bg-[#171717]"]{
   background:#1c2a3c!important;border-color:#3a4b61!important;color:#edf3fb!important;
   box-shadow:0 1px 3px rgba(0,0,0,.18)
-}
-html[data-khan-theme="dark"] #root .khan-home-dark [class*="bg-[#343746]"]{
-  background:#26364a!important;border-color:#43536a!important;color:#edf3fb!important
-}
-html[data-khan-theme="dark"] #root .khan-home-dark [class*="text-white"]:not(button),
-html[data-khan-theme="dark"] #root .khan-home-dark [class*="text-zinc-900"]{
-  color:#edf3fb!important
 }
 html[data-khan-theme="dark"] #root .khan-home-dark [class*="text-zinc-200"],
 html[data-khan-theme="dark"] #root .khan-home-dark [class*="text-zinc-300"],
@@ -2699,17 +2707,51 @@ html[data-khan-theme="dark"] #root .khan-home-dark [class*="text-zinc-400"],
 html[data-khan-theme="dark"] #root .khan-home-dark [class*="text-zinc-500"]{
   color:#bdc9d8!important
 }
-html[data-khan-theme="dark"] #root .khan-home-dark article.bg-white,
-html[data-khan-theme="dark"] #root .khan-home-dark article[class*="bg-white"]{
-  background:#1c2a3c!important;color:#edf3fb!important;border-color:#3a4b61!important
+/* Pastel utility surfaces were staying bright in dark mode. Keep their semantic hue,
+   but use low-glare dark tints so cards never split into white islands. */
+html[data-khan-theme="dark"] #root .bg-emerald-50,
+html[data-khan-theme="dark"] #root .bg-emerald-100,
+html[data-khan-theme="dark"] #root .bg-emerald-50\/50,
+html[data-khan-theme="dark"] #root .bg-emerald-50\/60{background:#123328!important}
+html[data-khan-theme="dark"] #root .bg-red-50{background:#3a2028!important}
+html[data-khan-theme="dark"] #root .bg-amber-50,
+html[data-khan-theme="dark"] #root .bg-amber-100,
+html[data-khan-theme="dark"] #root .bg-amber-200{background:#3a3020!important}
+html[data-khan-theme="dark"] #root .bg-blue-50,
+html[data-khan-theme="dark"] #root .bg-blue-50\/50,
+html[data-khan-theme="dark"] #root .bg-blue-50\/60{background:#1b2d46!important}
+html[data-khan-theme="dark"] #root .bg-violet-50,
+html[data-khan-theme="dark"] #root .bg-violet-100,
+html[data-khan-theme="dark"] #root .bg-purple-100{background:#302744!important}
+html[data-khan-theme="dark"] #root .bg-orange-100{background:#3a2a1d!important}
+html[data-khan-theme="dark"] #root .bg-teal-50{background:#153b3b!important}
+html[data-khan-theme="dark"] #root .bg-\[\#eef2ff\],
+html[data-khan-theme="dark"] #root .bg-\[\#f2f2f2\]{background:#26364a!important}
+html[data-khan-theme="dark"] #root .text-emerald-700,
+html[data-khan-theme="dark"] #root .text-emerald-800,
+html[data-khan-theme="dark"] #root .text-emerald-900{color:#86efac!important}
+html[data-khan-theme="dark"] #root .text-red-600,
+html[data-khan-theme="dark"] #root .text-red-700{color:#fca5a5!important}
+html[data-khan-theme="dark"] #root .text-amber-700,
+html[data-khan-theme="dark"] #root .text-amber-800,
+html[data-khan-theme="dark"] #root .text-amber-900{color:#fcd34d!important}
+html[data-khan-theme="dark"] #root .text-blue-700,
+html[data-khan-theme="dark"] #root .text-blue-800{color:#93c5fd!important}
+html[data-khan-theme="dark"] #root .text-violet-700,
+html[data-khan-theme="dark"] #root .text-purple-700{color:#c4b5fd!important}
+html[data-khan-theme="dark"] #root .khan-chart-page,
+html[data-khan-theme="dark"] #root .khan-chart-screen,
+html[data-khan-theme="dark"] #root .khan-chart-extra,
+html[data-khan-theme="dark"] #root .khan-chart-bottom{
+  background:#111c2b!important;color:#e8eef7!important
 }
-html[data-khan-theme="dark"] #root .khan-home-dark .bg-zinc-900{
-  background:#26364a!important;color:#fff!important
-}
-html[data-khan-theme="dark"] #root .khan-home-dark input,
-html[data-khan-theme="dark"] #root .khan-home-dark select,
-html[data-khan-theme="dark"] #root .khan-home-dark textarea{
-  background:#111c2b!important;color:#f1f5fb!important;border-color:#43536a!important
+html[data-khan-theme="dark"] #root .khan-chart-header,
+html[data-khan-theme="dark"] #root .khan-chart-tools,
+html[data-khan-theme="dark"] #root .khan-chart-bottom{border-color:#344357!important}
+html[data-khan-theme="dark"] #root .khan-chart-canvas-wrap{
+  background:repeating-linear-gradient(to bottom,#111c2b 0,#111c2b 88px,#26364a 89px),
+  repeating-linear-gradient(to right,transparent 0,transparent 78px,#26364a 79px);
+  border-color:#344357!important
 }
 </style></head>
 <body>
