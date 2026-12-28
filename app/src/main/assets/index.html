@@ -3301,14 +3301,14 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
     var home = document.querySelector(".khan-home-dark");
     if(!home) return;
     var controls = Array.from(home.querySelectorAll('button,[role="button"],[role="tab"],a')).filter(function(el){
-      var label=(el.innerText||el.textContent||"").replace(/\\s+/g," ").trim().toLowerCase();
+      var label=(el.innerText||el.textContent||"").replace(/\s+/g," ").trim().toLowerCase();
       return labels.has(label);
     });
     if(controls.length < 4) return;
     var wrapper = controls[0].parentElement;
     while(wrapper && wrapper !== home){
       var found = new Set(Array.from(wrapper.querySelectorAll('button,[role="button"],[role="tab"],a')).map(function(el){
-        return (el.innerText||el.textContent||"").replace(/\\s+/g," ").trim().toLowerCase();
+        return (el.innerText||el.textContent||"").replace(/\s+/g," ").trim().toLowerCase();
       }).filter(function(label){return labels.has(label)}));
       if(found.size >= 4 && found.size <= 5) break;
       wrapper = wrapper.parentElement;
