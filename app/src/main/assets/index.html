@@ -3291,5 +3291,44 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
 <!-- Separate floating Live Option Chain UI removed. Option-chain APIs remain available for integration inside the existing Algo 1 flow. -->
 
 <!-- Firebase login is handled by the single React KhanFirebaseGate above. Do not load the legacy duplicate overlay. -->
+<script>
+/* KHAN_HOME_REMOVE_EXTRA_CATEGORY_ROW
+   Hide only the unwanted five-category shortcut row on Home.
+   Keep the six primary bottom navigation tabs untouched. */
+(function(){
+  var labels = new Set(["stocks","f&o","mutual funds","loans","commodity"]);
+  function clean(){
+    var home = document.querySelector(".khan-home-dark");
+    if(!home) return;
+    var controls = Array.from(home.querySelectorAll('button,[role="button"],[role="tab"],a')).filter(function(el){
+      var label=(el.innerText||el.textContent||"").replace(/\\s+/g," ").trim().toLowerCase();
+      return labels.has(label);
+    });
+    if(controls.length < 4) return;
+    var wrapper = controls[0].parentElement;
+    while(wrapper && wrapper !== home){
+      var found = new Set(Array.from(wrapper.querySelectorAll('button,[role="button"],[role="tab"],a')).map(function(el){
+        return (el.innerText||el.textContent||"").replace(/\\s+/g," ").trim().toLowerCase();
+      }).filter(function(label){return labels.has(label)}));
+      if(found.size >= 4 && found.size <= 5) break;
+      wrapper = wrapper.parentElement;
+    }
+    if(wrapper && wrapper !== home){
+      wrapper.style.setProperty("display","none","important");
+      wrapper.setAttribute("aria-hidden","true");
+      wrapper.setAttribute("data-khan-extra-home-options","removed");
+    } else {
+      controls.forEach(function(el){
+        el.style.setProperty("display","none","important");
+        el.setAttribute("aria-hidden","true");
+      });
+    }
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",clean);
+  else clean();
+  new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
