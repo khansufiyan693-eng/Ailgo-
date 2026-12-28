@@ -3227,7 +3227,7 @@ function KhanFirebaseGate(){
  },[]);
  const send=()=>{const digits=phone.replace(/\D/g,"");if(!/^\d{10}$/.test(digits)){setMessage("Enter all 10 digits of your Indian mobile number.");return;}setMessage("Sending OTP…");window.KHAN_AUTH.sendOtp("+91"+digits);};
  const verify=()=>{if(!/^[0-9]{6}$/.test(otp.trim())){setMessage("Enter the six-digit OTP.");return;}setPhase("loading");setMessage("Verifying OTP and loading your account…");window.KHAN_AUTH.verifyOtp(otp.trim());};
- if(phase==="ready")return t("div",{children:[t(KhanAppErrorBoundary,{children:t(id,{key:version})}),t("button",{onClick:()=>window.KHAN_AUTH.signOut(localStorage.getItem("khan_ai_trader_main_state_v1")||window.KHAN_CURRENT_CLOUD_STATE||"{}"),className:"fixed right-3 top-2 z-[210] rounded-full border border-zinc-300 bg-white px-3 py-2 text-[11px] font-black text-zinc-800 shadow",children:"LOG OUT"})]});
+ if(phase==="ready")return t("div",{children:t(KhanAppErrorBoundary,{children:t(id,{key:version})})});
  return i("div",{className:"min-h-screen bg-zinc-50 px-4 py-10 text-zinc-900",children:[i("div",{className:"mx-auto mt-10 max-w-md rounded-3xl border bg-white p-6 shadow-sm",children:[t("div",{className:"text-center text-2xl font-black",children:"KHAN AI TRADER"}),t("p",{className:"mt-2 text-center text-sm text-zinc-500",children:"Secure phone login • independent paper-trading account"}),t("p",{className:"mt-6 text-xs font-bold text-zinc-700",children:phase==="otp"?"Enter OTP":"Mobile number with country code"}),phase==="otp"?t("input",{value:otp,onChange:e=>setOtp(e.target.value),type:"text",inputMode:"numeric",maxLength:6,placeholder:"6-digit OTP",className:"mt-2 w-full rounded-xl border p-3 text-lg tracking-[0.3em]"}):t("div",{className:"mt-2 flex items-center rounded-xl border bg-white px-3",children:[t("span",{className:"border-r pr-3 font-bold text-zinc-700",children:"+91"}),t("input",{value:phone,onChange:e=>setPhone(e.target.value.replace(/\D/g,"").slice(0,10)),type:"tel",inputMode:"numeric",maxLength:10,placeholder:"10-digit mobile number",className:"w-full border-0 p-3 text-base outline-none"})]}),t("button",{onClick:phase==="otp"?verify:send,disabled:phase==="loading"||phase==="checking"||!window.KHAN_AUTH,className:"mt-4 w-full rounded-xl bg-zinc-900 p-3 font-black text-white disabled:opacity-50",children:phase==="otp"?"VERIFY OTP":phase==="loading"?"PLEASE WAIT…":"SEND OTP"}),phase==="otp"?t("button",{onClick:()=>{setPhase("login");setOtp("");setMessage("Enter your mobile number again if needed.");},className:"mt-2 w-full rounded-xl border p-3 text-sm font-bold",children:"Change mobile number"}):null,phase==="error"&&window.KHAN_AUTH&&window.KHAN_AUTH.getUid()?t("button",{onClick:()=>{beginCloudLoad("Retrying private cloud account load…");},className:"mt-2 w-full rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-bold text-amber-900",children:"RETRY CLOUD ACCOUNT LOAD"}):null,t("p",{className:"mt-4 text-center text-xs text-zinc-600",children:message}),t("p",{className:"mt-3 text-center text-[10px] text-zinc-400",children:"Each verified phone number has its own saved orders, positions, cancelled trades and paper balance. No real orders are placed."})]})]});
 }
 
@@ -3262,6 +3262,41 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
 </script>
 
 <script id="KHAN_ACCOUNT_PANEL_ROUTER">(function(){if(window.KHAN_REGISTER_ACCOUNT_PANEL)return;var panels=[];window.KHAN_REGISTER_ACCOUNT_PANEL=function(id,node){var old=panels.findIndex(function(x){return x.id===id});if(old>=0)panels[old].node=node;else panels.push({id:id,node:node});attach()};function attach(){var root=document.getElementById("khan-account-section");if(!root)return;var anchor=root.querySelector("#khan-account-fyers-anchor");if(!anchor)return;var next=anchor.nextSibling;panels.forEach(function(x){if(x.node&&x.node.parentNode!==root){root.insertBefore(x.node,next);next=x.node.nextSibling}})}new MutationObserver(attach).observe(document.documentElement,{childList:true,subtree:true});})();</script>
+<script id="KHAN_ACCOUNT_LOGOUT_CONTROL">
+(function(){
+ if(window.__KHAN_ACCOUNT_LOGOUT_CONTROL)return;
+ window.__KHAN_ACCOUNT_LOGOUT_CONTROL=true;
+ function install(){
+  if(typeof window.KHAN_REGISTER_ACCOUNT_PANEL!=="function")return false;
+  if(document.getElementById("khan-account-logout-panel"))return true;
+  var wrap=document.createElement("div");
+  wrap.id="khan-account-logout-panel";
+  wrap.className="mt-5 rounded-2xl border border-red-200 bg-white p-4";
+  var title=document.createElement("div");
+  title.className="text-sm font-black text-zinc-900";
+  title.textContent="Account session";
+  var note=document.createElement("p");
+  note.className="mt-1 text-xs text-zinc-500";
+  note.textContent="Sign out of this phone account. Your saved cloud paper-trading history will remain محفوظ.";
+  var btn=document.createElement("button");
+  btn.type="button";
+  btn.className="mt-3 w-full rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-black text-red-700";
+  btn.textContent="LOG OUT";
+  btn.addEventListener("click",function(){
+   if(!window.KHAN_AUTH||typeof window.KHAN_AUTH.signOut!=="function"){alert("Account sign-out is unavailable. Please try again.");return;}
+   if(!window.confirm("Are you sure you want to log out of this account?"))return;
+   window.KHAN_AUTH.signOut(localStorage.getItem("khan_ai_trader_main_state_v1")||window.KHAN_CURRENT_CLOUD_STATE||"{}");
+  });
+  wrap.appendChild(title);wrap.appendChild(note);wrap.appendChild(btn);
+  window.KHAN_REGISTER_ACCOUNT_PANEL("account-logout",wrap);
+  return true;
+ }
+ if(!install()){
+  var observer=new MutationObserver(function(){if(install())observer.disconnect();});
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+ }
+})();
+</script>
 <script id="KHAN_FYERS_LIVE_FEED_V1">
 (function(){
  if(window.__KHAN_FYERS_LIVE_FEED_V1)return;
