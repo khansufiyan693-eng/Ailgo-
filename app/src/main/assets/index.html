@@ -2966,7 +2966,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
   if(window.KHAN_FYERS&&window.KHAN_FYERS.hasToken())refresh();
  };
  window.onKhanCrudeOilSymbolError=function(message){status("MCX CRUDE OIL unavailable: "+(message||"No active contract"))};
- window.KHAN_ADD_LIVE_SYMBOL=function(value){try{let sym=String(value||"").trim().toUpperCase();if(!sym)return false;if(!sym.includes(":"))sym="NSE:"+sym.replace(/-EQ$/,"")+"-EQ";if(!/^(NSE:[A-Z0-9&._-]+-EQ|BSE:[A-Z0-9&._-]+)$/.test(sym))return false;if(symbols.indexOf(sym)<0){if(symbols.length>=100)return false;symbols.push(sym)}let known=window.KHAN_LIVE_SYMBOLS||(window.KHAN_LIVE_SYMBOLS=[]);if(known.indexOf(sym)<0)known.push(sym);window.KHAN_LIVE_FEED_STATUS.expected=known.length;if(window.KHAN_FYERS&&window.KHAN_FYERS.hasToken())refresh();return true}catch(e){return false}};
+ window.KHAN_ADD_LIVE_SYMBOL=function(value){try{let sym=String(value||"").trim().toUpperCase();if(!sym)return false;if(!sym.includes(":"))sym="NSE:"+sym.replace(/-EQ$/,"")+"-EQ";if(!/^(NSE:[A-Z0-9&._-]+-EQ|BSE:[A-Z0-9&._-]+)$/.test(sym))return false;let added=symbols.indexOf(sym)<0;if(added){if(symbols.length>=100)return false;symbols.push(sym)}let known=window.KHAN_LIVE_SYMBOLS||(window.KHAN_LIVE_SYMBOLS=[]);if(known.indexOf(sym)<0)known.push(sym);window.KHAN_LIVE_FEED_STATUS.expected=known.length;if(added&&window.KHAN_FYERS&&window.KHAN_FYERS.hasToken())refresh();return true}catch(e){return false}};
  window.KHAN_REFRESH_LIVE_FEED=refresh;
 
  window.__KHAN_WS_LAST_TICK=window.__KHAN_WS_LAST_TICK||0;
