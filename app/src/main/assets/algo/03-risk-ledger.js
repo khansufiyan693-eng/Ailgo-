@@ -1,1 +1,20 @@
-window.KhanAlgoRisk=(function(){function check(balance,trade){var cost=trade.price*trade.qty+(trade.buyFee||0);if(cost>balance)return{ok:false,reason:"Balance kam hai, chahiye "+Math.ceil(cost),cost:cost};return{ok:true,cost:cost,target:+(trade.price*1.12).toFixed(2),stop:+(trade.price*0.95).toFixed(2)};}return{check:check};})();
+(function () {
+  "use strict";
+  function check(balance, trade) {
+    var funds = Number(balance), price = Number(trade && trade.price), qty = Number(trade && trade.qty);
+    var target = Number(trade && trade.target), stop = Number(trade && trade.stop);
+    var quote = trade && trade.quote, stamp = Number(quote && quote.timestamp);
+    if (!quote || quote.verified !== true || quote.source !== "FYERS" ||
+        !Number.isFinite(stamp) || Date.now() - stamp < 0 || Date.now() - stamp > 5000) {
+      return { ok: false, reason: "BUY blocked: a fresh verified FYERS quote is required." };
+    }
+    if (![funds, price, qty, target, stop].every(Number.isFinite) ||
+        funds <= 0 || price <= 0 || qty <= 0 || target <= price || stop <= 0 || stop >= price) {
+      return { ok: false, reason: "BUY blocked: invalid capital, quantity, entry, target or stop." };
+    }
+    var cost = price * qty + Math.max(0, Number(trade.buyFee) || 0);
+    if (cost > funds) return { ok: false, cost: cost, reason: "Insufficient allocated Algo balance." };
+    return { ok: true, cost: cost, risk: (price - stop) * qty, reward: (target - price) * qty };
+  }
+  window.KhanAlgoRisk = { check: check };
+})();
