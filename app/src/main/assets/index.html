@@ -3078,7 +3078,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
   buildPanel();
   if(window.KHAN_FYERS&&window.KHAN_FYERS.loadCrudeOilContract)window.KHAN_FYERS.loadCrudeOilContract();
   if(window.KHAN_FYERS&&window.KHAN_FYERS.hasToken())refresh();else status("Import today's FYERS token file");
-  setInterval(function(){if(document.visibilityState==="visible"&&window.KHAN_FYERS&&window.KHAN_FYERS.hasToken()&&(!window.__KHAN_WS_LAST_TICK||Date.now()-window.__KHAN_WS_LAST_TICK>20000))refresh()},15000);
+  setInterval(function(){if(document.visibilityState==="visible"&&window.KHAN_FYERS&&window.KHAN_FYERS.hasToken()&&(!window.__KHAN_WS_LAST_TICK||Date.now()-window.__KHAN_WS_LAST_TICK>20000))refresh()},5000);
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
