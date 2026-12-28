@@ -3175,7 +3175,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
   function hideBackButtons(){
     document.querySelectorAll(".khan-chart-back,button[aria-label=Back]").forEach(function(b){b.style.display="none";});
     document.querySelectorAll("button").forEach(function(b){
-      if(/^(?:←\\s*)?Back(?:\\s+.*)?$/i.test((b.innerText||b.textContent||"").replace(/\\s+/g," ").trim())) b.style.display="none";
+      if(/^(?:←\s*)?Back(?:\s+.*)?$/i.test((b.innerText||b.textContent||"").replace(/\s+/g," ").trim())) b.style.display="none";
     });
   }
   window.KHAN_SYSTEM_BACK=function(){
