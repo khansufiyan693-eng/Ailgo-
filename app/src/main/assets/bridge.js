@@ -1,15 +1,15 @@
 window.KhanBridge={algoReady:function(){return !!(window.KhanAlgoFeed&&window.KhanAlgoStrategy&&window.KhanAlgoRisk);}};
 document.addEventListener("DOMContentLoaded",function(){
  var st=document.createElement("style");
- st.textContent=":root{color-scheme:light dark}*{opacity:1!important}@media(prefers-color-scheme:light){html,body{background:#f8fafc!important;color:#0f172a!important}body div,body section,body article{background-color:#ffffff!important;color:#0f172a!important}}@media(prefers-color-scheme:dark){html,body{background:#0b1220!important;color:#f8fafc!important}body div,body section,body article{background-color:#111827!important;color:#f8fafc!important}}";
+ st.textContent=":root{color-scheme:light dark}*{opacity:1!important}@media(prefers-color-scheme:light){html,body{background:#f8fafc!important;color:#0f172a!important}}@media(prefers-color-scheme:dark){html,body{background:#0b1220!important;color:#f8fafc!important}}";
  document.head.appendChild(st);
  function clean(){
   document.querySelectorAll("button,a,div,span").forEach(function(el){
    var t=(el.innerText||"").trim().replace(/\s+/g," ").toUpperCase();
    var r=el.getBoundingClientRect();
    if(t==="LOG OUT"||t==="LOGOUT")el.style.display="none";
-   if(t.indexOf("INSTALL KHAN AI TRADER")===0&&el.children.length<8)el.style.display="none";
-   if(t.indexOf("OPEN ALGO 1, 2 & 3")>-1&&el.children.length<6)el.style.display="none";
+   if(t.indexOf("INSTALL KHAN AI TRADER")===0&&t.length<220&&r.height>0&&r.height<260)el.style.display="none";
+   if(t.indexOf("OPEN ALGO 1, 2 & 3")>-1&&t.length<80&&r.height>0&&r.height<220)el.style.display="none";
   });
  }
  setInterval(clean,700);clean();
