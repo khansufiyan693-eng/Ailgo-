@@ -27,6 +27,12 @@ jobs:
           if (!count) throw new Error('No executable scripts found in index.html');
           console.log('Validated ' + count + ' executable WebView scripts.');
           NODE
+      - name: Validate external Algo JavaScript modules
+        run: |
+          for file in app/src/main/assets/algo/*.js; do
+            test -s "$file"
+            node --check "$file"
+          done
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
