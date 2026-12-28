@@ -1,0 +1,1 @@
+window.KhanAlgoRisk=(function(){function check(balance,trade){var cost=trade.price*trade.qty+(trade.buyFee||0);if(cost>balance)return{ok:false,reason:"Balance kam hai, chahiye "+Math.ceil(cost),cost:cost};return{ok:true,cost:cost,target:+(trade.price*1.12).toFixed(2),stop:+(trade.price*0.95).toFixed(2)};}return{check:check};})();
