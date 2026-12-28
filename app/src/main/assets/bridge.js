@@ -13,3 +13,19 @@ window.KhanBridge={algoReady:function(){return !!(window.KhanAlgoFeed&&window.Kh
   }
   setInterval(clean,800); clean();
 })();
+(function(){
+  function go(name){
+    var els=[].slice.call(document.querySelectorAll("button,a,div,span"));
+    var el=els.find(function(e){return (e.innerText||"").trim().toLowerCase()===name.toLowerCase();});
+    if(el){el.click();}else{alert(name+" screen abhi app mein nahi mili");}
+  }
+  var bar=document.createElement("div");
+  bar.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;background:Canvas;color:CanvasText;border-top:1px solid #888;padding:8px 0 calc(8px + env(safe-area-inset-bottom))";
+  ["Home","Watchlist","Algo","Orders","Account"].forEach(function(name){
+    var b=document.createElement("button"); b.textContent=name;
+    b.style.cssText="flex:1;background:none;border:0;color:inherit;font-size:13px;padding:8px 2px"+(name==="Algo"?";font-weight:700":"");
+    b.onclick=function(){go(name);}; bar.appendChild(b);
+  });
+  document.body.appendChild(bar);
+  document.body.style.paddingBottom="76px";
+})();
