@@ -3916,5 +3916,143 @@ body.khan-auth-gated #root{position:relative!important;inset:auto!important;min-
  white-space:nowrap!important;
 }
 </style>
+
+<style id="khan-candlestick-fullscreen-v2">
+/* Dedicated full-viewport chart workspace — no dashboard/nav squeezing. */
+html:has(.khan-chart-page),body:has(.khan-chart-page){
+  width:100%!important;height:100%!important;min-height:100%!important;
+  margin:0!important;overflow:hidden!important;background:#0b1220!important;
+}
+body:has(.khan-chart-page) #root{
+  position:fixed!important;inset:0!important;width:100vw!important;
+  height:100dvh!important;min-height:0!important;overflow:hidden!important;
+  padding:0!important;margin:0!important;background:#0b1220!important;
+}
+body:has(.khan-chart-page) #root nav[aria-label="Trading navigation"]{display:none!important}
+body:has(.khan-chart-page) #root main{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+  max-height:100dvh!important;overflow:hidden!important;padding:0!important;margin:0!important;
+}
+.khan-chart-page{
+  position:fixed!important;inset:0!important;z-index:2147482500!important;
+  display:block!important;width:100vw!important;height:100dvh!important;
+  max-width:none!important;min-height:0!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  background:#0b1220!important;color:#e5edf8!important;
+}
+.khan-chart-page>.khan-chart-screen{
+  box-sizing:border-box!important;position:absolute!important;inset:0!important;
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+  margin:0!important;padding:env(safe-area-inset-top) 0 calc(116px + env(safe-area-inset-bottom))!important;
+  overflow:hidden!important;background:#0b1220!important;color:#e5edf8!important;
+}
+.khan-chart-screen>.khan-chart-header{
+  flex:0 0 54px!important;height:54px!important;min-height:54px!important;
+  box-sizing:border-box!important;padding:5px 12px!important;
+  color:#f8fafc!important;background:#111c2d!important;border-bottom:1px solid #26364c!important;
+}
+.khan-chart-screen .khan-chart-symbol-active{
+  background:#18263a!important;border:1px solid #344b68!important;border-radius:9px!important;
+}
+.khan-chart-screen .khan-chart-symbol-active b,.khan-chart-screen .khan-chart-market b{color:#f8fafc!important}
+.khan-chart-screen .khan-chart-symbol-active small,.khan-chart-screen .khan-chart-market small{color:#9fb0c6!important}
+.khan-chart-screen>.khan-chart-tools{
+  box-sizing:border-box!important;flex:0 0 48px!important;height:48px!important;min-height:48px!important;
+  display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;
+  gap:6px!important;padding:5px 8px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  white-space:nowrap!important;scrollbar-width:none!important;touch-action:pan-x!important;
+  background:#111c2d!important;border-bottom:1px solid #26364c!important;
+}
+.khan-chart-screen>.khan-chart-tools::-webkit-scrollbar{display:none!important}
+.khan-chart-screen>.khan-chart-tools button,.khan-chart-screen>.khan-chart-tools select{
+  flex:0 0 auto!important;width:auto!important;min-width:48px!important;max-width:155px!important;
+  min-height:36px!important;height:36px!important;padding:5px 9px!important;
+  border:1px solid #3a4c65!important;border-radius:8px!important;
+  background:#1b2a40!important;color:#e7eef8!important;font-size:11px!important;
+}
+.khan-chart-screen>.khan-chart-info{
+  box-sizing:border-box!important;flex:0 0 48px!important;min-height:48px!important;
+  padding:5px 12px!important;background:#0f1a2a!important;color:#e5edf8!important;
+}
+.khan-chart-screen>.khan-chart-info b{color:#f8fafc!important}
+.khan-chart-screen>.khan-chart-info .khan-chart-price{font-size:14px!important;color:#36c7ae!important}
+.khan-chart-screen>.khan-chart-info .khan-chart-badge{
+  max-width:190px!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  white-space:nowrap!important;background:#25364c!important;color:#c4d3e5!important;
+}
+.khan-chart-screen>div:has(.text-\\[11px\\].font-black),
+.khan-chart-screen>div:has(+ .khan-chart-canvas-wrap){display:none!important}
+.khan-chart-screen>.khan-chart-canvas-wrap{
+  position:relative!important;box-sizing:border-box!important;
+  flex:1 1 0!important;width:auto!important;min-width:0!important;
+  height:auto!important;min-height:180px!important;max-height:none!important;
+  margin:0 0 0 48px!important;padding:0!important;
+  border:0!important;border-top:1px solid #26364c!important;border-bottom:1px solid #26364c!important;
+  background-color:#0b1220!important;
+  background-image:linear-gradient(#18263a 1px,transparent 1px),linear-gradient(90deg,#18263a 1px,transparent 1px)!important;
+  background-size:100% 20%,20% 100%!important;
+  touch-action:none!important;overscroll-behavior:contain!important;
+}
+.khan-chart-screen .khan-chart-left-tools{
+  left:-48px!important;top:0!important;bottom:0!important;width:44px!important;
+  gap:3px!important;padding:4px 2px!important;overflow-y:auto!important;
+  background:#111c2d!important;border-right:1px solid #26364c!important;
+}
+.khan-chart-screen .khan-chart-left-tools button{
+  flex:0 0 36px!important;width:36px!important;height:36px!important;
+  color:#b8c8dc!important;border-radius:8px!important;font-size:18px!important;
+}
+.khan-chart-screen .khan-chart-left-tools button.active{
+  background:#2563eb!important;border-color:#60a5fa!important;color:#fff!important;
+}
+.khan-chart-screen .khan-chart-ylabels{
+  width:48px!important;color:#9fb0c6!important;font:11px Arial,sans-serif!important;
+  padding:4px 2px!important;background:#0f1a2a!important;
+}
+.khan-chart-screen .khan-chart-svg{width:calc(100% - 48px)!important;height:100%!important;overflow:visible!important}
+.khan-chart-screen .khan-chart-xlabels{color:#9fb0c6!important;font:10px Arial,sans-serif!important;bottom:2px!important}
+.khan-chart-screen .khan-chart-scale-row{
+  box-sizing:border-box!important;flex:0 0 34px!important;height:34px!important;min-height:34px!important;
+  padding:3px 8px!important;background:#111c2d!important;color:#b8c8dc!important;
+  border-color:#26364c!important;font-size:10px!important;overflow-x:auto!important;
+}
+.khan-chart-screen .khan-chart-scale-row button{color:#dce7f5!important;padding:4px 6px!important}
+.khan-chart-screen .khan-chart-scale-row button.active{background:#2563eb!important;color:#fff!important}
+.khan-chart-screen .khan-chart-timeframes{
+  box-sizing:border-box!important;flex:0 0 36px!important;height:36px!important;min-height:36px!important;
+  gap:18px!important;padding:8px 12px!important;overflow-x:auto!important;
+  background:#111c2d!important;color:#b8c8dc!important;white-space:nowrap!important;
+}
+.khan-chart-screen .khan-chart-timeframes button{color:#b8c8dc!important}
+.khan-chart-screen .khan-chart-timeframes button.active{color:#60a5fa!important}
+.khan-chart-screen .khan-chart-disclaimer{display:none!important}
+.khan-chart-screen .khan-chart-bottom{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+  z-index:2147483000!important;box-sizing:border-box!important;width:100vw!important;
+  padding:7px 12px max(8px,env(safe-area-inset-bottom))!important;
+  background:#111c2d!important;border-top:1px solid #34465e!important;
+  box-shadow:0 -6px 22px #0006!important;border-radius:12px 12px 0 0!important;
+}
+.khan-chart-screen .khan-chart-tabs{gap:8px!important;margin-bottom:7px!important}
+.khan-chart-screen .khan-chart-tabs button{
+  padding:6px 12px!important;border-color:#3a4c65!important;color:#cbd8e8!important;
+  background:#1b2a40!important;font-size:11px!important;
+}
+.khan-chart-screen .khan-chart-tabs button.selected{background:#263f62!important;border-color:#60a5fa!important;color:#fff!important}
+.khan-chart-screen .khan-chart-actions{gap:8px!important}
+.khan-chart-screen .khan-chart-actions button{height:42px!important;min-height:42px!important;border-radius:9px!important;font-size:15px!important}
+.khan-chart-page>.khan-chart-extra:not(.khan-chart-exit-confirm){display:none!important}
+@media(max-height:650px){
+ .khan-chart-page>.khan-chart-screen{padding-bottom:calc(103px + env(safe-area-inset-bottom))!important}
+ .khan-chart-screen>.khan-chart-header{flex-basis:48px!important;height:48px!important;min-height:48px!important}
+ .khan-chart-screen>.khan-chart-tools{flex-basis:42px!important;height:42px!important;min-height:42px!important}
+ .khan-chart-screen>.khan-chart-info{flex-basis:42px!important;min-height:42px!important}
+ .khan-chart-screen .khan-chart-bottom{padding-top:5px!important}
+ .khan-chart-screen .khan-chart-tabs{margin-bottom:4px!important}
+ .khan-chart-screen .khan-chart-actions button{height:38px!important;min-height:38px!important}
+}
+</style>
+
 </body>
 </html>
