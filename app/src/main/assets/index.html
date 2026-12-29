@@ -3106,8 +3106,8 @@ window.onKhanFyersOptionChain=function(id,body){
   }else{
    window.KHAN_FYERS_OPTION_CHAIN_DATA=snap;setChainVersion(v=>v+1);
    if(meta.manual){
-    const pending=window.KHAN_PENDING_ALGO_OPTION;
-    const selected=pending&&rows.find(x=>String(x.symbol||"")===pending.symbol&&Number(x.strike_price)===Number(pending.strike)&&String(x.option_type||"").toUpperCase()===(pending.type==="CALL"?"CE":"PE"));
+    const pending=window.KHAN_PENDING_ALGO_OPTION;if(!pending){V("Manual option selection expired before chain verification. Select the contract again.");return;}
+    const selected=rows.find(x=>String(x.symbol||"")===pending.symbol&&Number(x.strike_price)===Number(pending.strike)&&String(x.option_type||"").toUpperCase()===(pending.type==="CALL"?"CE":"PE"));
     if(!selected){const depthId="khan_manual_farstrike_depth_"+Date.now();window.__KHAN_OPTION_DEPTH_REQUESTS=window.__KHAN_OPTION_DEPTH_REQUESTS||{};window.__KHAN_OPTION_DEPTH_REQUESTS[depthId]={...meta,contractSymbol:pending.symbol,strike:Number(pending.strike),type:pending.type==="CALL"?"CE":"PE",expiry:String(pending.expiry||"")};if(window.KHAN_FYERS&&typeof window.KHAN_FYERS.getOptionDepth==="function"){window.KHAN_FYERS.getOptionDepth(pending.symbol,depthId);V("Selected strike is outside the returned chain window; verifying the exact contract using FYERS Market Depth.");return;}window.KHAN_PENDING_ALGO_OPTION=null;V("Selected contract is not in the returned FYERS chain and Market Depth is unavailable. No BUY.");return;}
     const lotRequestId="algo-manual-lot-"+Date.now();pending.requestId=lotRequestId;pending.expiry=snap.expiry||pending.expiry;pending.price=Number(selected.ltp);window.KHAN_PENDING_ALGO_OPTION=pending;
     if(!window.KHAN_FYERS||typeof window.KHAN_FYERS.getOptionLotSize!=="function"){window.KHAN_PENDING_ALGO_OPTION=null;V("FYERS lot-size verification unavailable. No BUY.");return;}
