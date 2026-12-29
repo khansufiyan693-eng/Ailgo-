@@ -3917,165 +3917,165 @@ body.khan-auth-gated #root{position:relative!important;inset:auto!important;min-
 }
 </style>
 
-<style id="khan-candlestick-fullscreen-v2">
-/* Full-screen chart with a deliberate top / chart / bottom hierarchy. */
+<style id="khan-candlestick-reference-v3">
+/* Reference layout: white TradingView-style chart, fixed bottom trade drawer. */
 html:has(.khan-chart-page),body:has(.khan-chart-page){
- width:100%!important;height:100%!important;margin:0!important;overflow:hidden!important;background:#0b1220!important;
+ width:100%!important;height:100%!important;margin:0!important;overflow:hidden!important;background:#fff!important;
 }
 .khan-chart-page{
- position:fixed!important;inset:0!important;z-index:2147482500!important;
- display:block!important;width:100vw!important;height:100dvh!important;max-width:none!important;
- min-height:0!important;max-height:100dvh!important;margin:0!important;padding:0!important;
- overflow:hidden!important;background:#0b1220!important;color:#e5edf8!important;
+ position:fixed!important;inset:0!important;z-index:2147482500!important;display:block!important;
+ width:100vw!important;height:100dvh!important;max-width:none!important;min-height:0!important;
+ max-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;
+ background:#fff!important;color:#16181d!important;
 }
 .khan-chart-page>.khan-chart-screen{
- position:absolute!important;inset:0!important;box-sizing:border-box!important;
- display:flex!important;flex-direction:column!important;gap:0!important;
- width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;
- margin:0!important;padding:env(safe-area-inset-top) 0 calc(126px + env(safe-area-inset-bottom))!important;
- overflow:hidden!important;background:#0b1220!important;color:#e5edf8!important;
+ position:absolute!important;inset:0!important;box-sizing:border-box!important;display:flex!important;
+ flex-direction:column!important;gap:0!important;width:100%!important;height:100dvh!important;
+ min-height:0!important;max-height:100dvh!important;margin:0!important;
+ padding:env(safe-area-inset-top) 0 calc(124px + env(safe-area-inset-bottom))!important;
+ overflow:hidden!important;background:#fff!important;color:#16181d!important;
 }
-/* 1. Stock name is the first row. */
+/* Header: symbol card and market ticker, as in the supplied reference. */
 .khan-chart-screen>.khan-chart-header{
- order:1!important;flex:0 0 54px!important;height:54px!important;min-height:54px!important;
+ order:1!important;flex:0 0 64px!important;height:64px!important;min-height:64px!important;
  display:flex!important;align-items:center!important;box-sizing:border-box!important;
- padding:5px 12px!important;background:#111c2d!important;border-bottom:1px solid #26364c!important;
+ padding:4px 10px!important;background:#171923!important;border:0!important;color:#f7f8fb!important;
 }
-.khan-chart-screen .khan-chart-symbols{min-width:0!important;flex:1!important}
+.khan-chart-screen .khan-chart-back{
+ flex:0 0 48px!important;width:48px!important;height:48px!important;color:#f7f8fb!important;
+ background:transparent!important;font-size:30px!important;
+}
+.khan-chart-screen .khan-chart-symbols{display:flex!important;align-items:stretch!important;gap:8px!important;min-width:0!important;flex:1!important}
 .khan-chart-screen .khan-chart-symbol-active{
- display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;
- min-width:0!important;padding:4px 8px!important;background:transparent!important;border:0!important;
+ display:flex!important;flex:1 1 55%!important;flex-direction:column!important;justify-content:center!important;
+ align-items:flex-start!important;gap:2px!important;min-width:0!important;padding:5px 12px!important;
+ background:#252b43!important;border:1px solid #6579d9!important;border-radius:0!important;
 }
-.khan-chart-screen .khan-chart-symbol-active b{font-size:16px!important;color:#f8fafc!important}
-.khan-chart-screen .khan-chart-symbol-active span{margin:0!important}
-.khan-chart-screen .khan-chart-symbol-active small{display:none!important}
-.khan-chart-screen .khan-chart-market{min-width:auto!important}
-.khan-chart-screen .khan-chart-market b{color:#dce8f7!important;font-size:12px!important}
-.khan-chart-screen .khan-chart-market small{display:none!important}
-/* 2. Indicator and chart choices sit immediately under the stock name. */
+.khan-chart-screen .khan-chart-symbol-active b{font-size:15px!important;color:#fff!important;line-height:18px!important}
+.khan-chart-screen .khan-chart-symbol-active span{display:block!important;margin:0!important;color:#e1e5ef!important;font-size:11px!important}
+.khan-chart-screen .khan-chart-symbol-active small{display:block!important;color:#aeb8ce!important;font-size:9px!important}
+.khan-chart-screen .khan-chart-market{
+ display:flex!important;flex:1 1 45%!important;flex-direction:column!important;justify-content:center!important;
+ align-items:flex-start!important;min-width:0!important;padding:5px 8px!important;background:transparent!important;
+}
+.khan-chart-screen .khan-chart-market b{color:#f7f8fb!important;font-size:14px!important}
+.khan-chart-screen .khan-chart-market small{display:block!important;color:#aeb8ce!important;font-size:10px!important}
+/* Single horizontal chart toolbar. */
 .khan-chart-screen>.khan-chart-tools{
- order:2!important;flex:0 0 48px!important;height:48px!important;min-height:48px!important;
+ order:2!important;flex:0 0 52px!important;height:52px!important;min-height:52px!important;
  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;
- gap:6px!important;padding:5px 8px!important;overflow-x:auto!important;overflow-y:hidden!important;
+ gap:5px!important;padding:5px 8px!important;overflow-x:auto!important;overflow-y:hidden!important;
  white-space:nowrap!important;scrollbar-width:none!important;touch-action:pan-x!important;
- background:#111c2d!important;border-bottom:1px solid #26364c!important;
+ background:#fff!important;border-bottom:1px solid #d9dce2!important;
 }
 .khan-chart-screen>.khan-chart-tools::-webkit-scrollbar{display:none!important}
 .khan-chart-screen>.khan-chart-tools button,.khan-chart-screen>.khan-chart-tools select{
- flex:0 0 auto!important;width:auto!important;min-width:48px!important;max-width:145px!important;
- height:36px!important;min-height:36px!important;padding:4px 8px!important;
- border:1px solid #3a4c65!important;border-radius:8px!important;
- background:#1b2a40!important;color:#e7eef8!important;font-size:11px!important;
+ flex:0 0 auto!important;width:auto!important;min-width:38px!important;max-width:125px!important;
+ height:38px!important;min-height:38px!important;padding:4px 8px!important;border:0!important;
+ border-right:1px solid #e2e4e9!important;border-radius:0!important;background:#fff!important;
+ color:#242832!important;font-size:13px!important;box-shadow:none!important;
 }
-/* Quote state is compact and stays above the candles. */
+/* Compact live quote row. */
 .khan-chart-screen>.khan-chart-info{
  order:3!important;flex:0 0 40px!important;height:40px!important;min-height:40px!important;
  display:flex!important;align-items:center!important;justify-content:space-between!important;
- box-sizing:border-box!important;padding:3px 10px!important;background:#0f1a2a!important;
- color:#dce8f7!important;border-bottom:1px solid #26364c!important;
+ box-sizing:border-box!important;padding:3px 12px!important;background:#fff!important;color:#252832!important;
+ border-bottom:1px solid #e7e8eb!important;
 }
-.khan-chart-screen>.khan-chart-info b{color:#f8fafc!important;font-size:11px!important}
-.khan-chart-screen>.khan-chart-info .khan-chart-price{font-size:13px!important;color:#36c7ae!important}
+.khan-chart-screen>.khan-chart-info b{color:#252832!important;font-size:12px!important}
+.khan-chart-screen>.khan-chart-info .khan-chart-price{font-size:13px!important;color:#168b75!important}
 .khan-chart-screen>.khan-chart-info .khan-chart-badge{
- max-width:48vw!important;overflow:hidden!important;text-overflow:ellipsis!important;
- white-space:nowrap!important;background:#25364c!important;color:#c4d3e5!important;font-size:9px!important;
+ max-width:48vw!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ background:#f1f2f4!important;color:#606875!important;font-size:9px!important;
 }
-/* Hide pattern cards / long diagnostics; keep actual chart controls. */
+/* Pattern diagnostics are not part of the reference chart viewport. */
 .khan-chart-screen>div:has(.text-sky-700),
 .khan-chart-screen>div:has(+ .khan-chart-canvas-wrap){display:none!important}
 .khan-chart-screen>.khan-chart-canvas-wrap{
- order:4!important;position:relative!important;box-sizing:border-box!important;
- flex:1 1 0!important;width:100%!important;min-width:0!important;
- height:auto!important;min-height:120px!important;max-height:none!important;
- margin:0!important;padding:0!important;overflow:hidden!important;
- border:0!important;border-top:1px solid #26364c!important;border-bottom:1px solid #26364c!important;
- background:#0b1220!important;
- background-image:linear-gradient(#18263a 1px,transparent 1px),linear-gradient(90deg,#18263a 1px,transparent 1px)!important;
- background-size:100% 20%,20% 100%!important;
+ order:4!important;position:relative!important;box-sizing:border-box!important;flex:1 1 0!important;
+ width:100%!important;min-width:0!important;height:auto!important;min-height:120px!important;
+ max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important;
+ border:0!important;border-top:1px solid #eceef1!important;border-bottom:1px solid #dfe2e7!important;
+ background:#fff!important;background-image:linear-gradient(#f0f1f3 1px,transparent 1px),
+ linear-gradient(90deg,#f0f1f3 1px,transparent 1px)!important;background-size:100% 20%,20% 100%!important;
  touch-action:none!important;overscroll-behavior:contain!important;
 }
-/* 3. Drawing / annotation tools form a real rail on the left edge of the plot. */
 .khan-chart-screen .khan-chart-left-tools{
- position:absolute!important;left:0!important;top:0!important;bottom:0!important;
- width:42px!important;z-index:5!important;display:flex!important;flex-direction:column!important;
- align-items:center!important;gap:3px!important;padding:4px 2px!important;
- overflow-y:auto!important;overflow-x:hidden!important;background:#111c2d!important;
- border-right:1px solid #26364c!important;
+ position:absolute!important;left:0!important;top:0!important;bottom:0!important;width:42px!important;
+ z-index:5!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+ gap:3px!important;padding:4px 2px!important;overflow-y:auto!important;overflow-x:hidden!important;
+ background:#fff!important;border-right:1px solid #e0e2e6!important;
 }
 .khan-chart-screen .khan-chart-left-tools button{
- flex:0 0 36px!important;width:36px!important;height:36px!important;
- color:#b8c8dc!important;border:1px solid transparent!important;border-radius:8px!important;
- font-size:18px!important;
+ flex:0 0 36px!important;width:36px!important;height:36px!important;color:#252a33!important;
+ border:1px solid transparent!important;border-radius:5px!important;background:#fff!important;font-size:19px!important;
 }
 .khan-chart-screen .khan-chart-left-tools button.active{
- background:#2563eb!important;border-color:#60a5fa!important;color:#fff!important;
+ background:#eaf0ff!important;border-color:#b8c8ff!important;color:#315bd7!important;
 }
 .khan-chart-screen .khan-chart-ylabels{
- position:absolute!important;right:0!important;top:0!important;bottom:0!important;
- width:54px!important;box-sizing:border-box!important;padding:5px 3px!important;
- display:flex!important;flex-direction:column!important;justify-content:space-between!important;
- color:#9fb0c6!important;background:#0f1a2a!important;font:10px Arial,sans-serif!important;
+ position:absolute!important;right:0!important;top:0!important;bottom:0!important;width:58px!important;
+ box-sizing:border-box!important;padding:5px 4px!important;display:flex!important;flex-direction:column!important;
+ justify-content:space-between!important;color:#30343b!important;background:#fff!important;
+ font:12px Arial,sans-serif!important;border-left:1px solid #f0f1f3!important;
 }
 .khan-chart-screen .khan-chart-svg{
- position:absolute!important;left:44px!important;top:0!important;
- width:calc(100% - 100px)!important;height:100%!important;overflow:visible!important;
+ position:absolute!important;left:44px!important;top:0!important;width:calc(100% - 102px)!important;
+ height:100%!important;overflow:visible!important;
 }
+.khan-chart-screen .khan-chart-svg line[stroke="#e7e9ed"],
+.khan-chart-screen .khan-chart-svg line[stroke="#eef0f3"]{stroke:#eff0f2!important}
 .khan-chart-screen .khan-chart-xlabels{
- left:46px!important;right:56px!important;bottom:2px!important;
- color:#9fb0c6!important;font:10px Arial,sans-serif!important;
+ left:46px!important;right:60px!important;bottom:2px!important;color:#353941!important;
+ font:11px Arial,sans-serif!important;
 }
-/* 4. Scale / date controls stay immediately below the plot. */
+/* Date range and scale row sits directly under the plot, matching the reference. */
 .khan-chart-screen>.khan-chart-scale-row{
- order:5!important;position:relative!important;flex:0 0 32px!important;height:32px!important;min-height:32px!important;
- box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;
- padding:2px 8px!important;overflow-x:auto!important;white-space:nowrap!important;
- background:#111c2d!important;color:#b8c8dc!important;border-color:#26364c!important;font-size:10px!important;
+ order:5!important;position:relative!important;flex:0 0 40px!important;height:40px!important;min-height:40px!important;
+ box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:10px!important;
+ padding:3px 12px!important;overflow-x:auto!important;white-space:nowrap!important;
+ background:#fff!important;color:#252832!important;border-top:1px solid #e2e4e8!important;
+ font-size:12px!important;
 }
-.khan-chart-screen>.khan-chart-scale-row button{color:#dce7f5!important;padding:4px 6px!important}
-.khan-chart-screen>.khan-chart-scale-row button.active{background:#2563eb!important;color:#fff!important}
-.khan-chart-screen>.khan-chart-timeframes{
- order:6!important;position:relative!important;flex:0 0 34px!important;height:34px!important;min-height:34px!important;
- display:flex!important;align-items:center!important;gap:18px!important;padding:4px 12px!important;
- overflow-x:auto!important;white-space:nowrap!important;background:#111c2d!important;
- color:#b8c8dc!important;border-top:1px solid #26364c!important;font-size:11px!important;
-}
-.khan-chart-screen .khan-chart-timeframes button{color:#b8c8dc!important}
-.khan-chart-screen .khan-chart-timeframes button.active{color:#60a5fa!important}
-/* 5. Bottom drawer: tabs first, BUY / SELL directly beneath. */
+.khan-chart-screen>.khan-chart-scale-row select{background:#fff!important;color:#252832!important;border:0!important}
+.khan-chart-screen>.khan-chart-scale-row button{color:#252832!important;padding:4px 6px!important;background:#fff!important}
+.khan-chart-screen>.khan-chart-scale-row button.active{background:#edf1ff!important;color:#315bd7!important}
+.khan-chart-screen>.khan-chart-timeframes{display:none!important}
+/* Fixed lower trade area. */
 .khan-chart-screen>.khan-chart-bottom{
- position:fixed!important;left:0!important;right:0!important;bottom:0!important;
- z-index:2147483000!important;order:7!important;box-sizing:border-box!important;width:100vw!important;
- margin:0!important;padding:7px 10px max(8px,env(safe-area-inset-bottom))!important;
- background:#111c2d!important;border-top:1px solid #34465e!important;
- border-radius:12px 12px 0 0!important;box-shadow:0 -6px 22px #0006!important;
+ position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:2147483000!important;
+ order:7!important;box-sizing:border-box!important;width:100vw!important;margin:0!important;
+ padding:12px 14px max(10px,env(safe-area-inset-bottom))!important;background:#171923!important;
+ border-top:1px solid #303341!important;border-radius:0!important;box-shadow:0 -4px 16px #0002!important;
 }
 .khan-chart-screen .khan-chart-tabs{
- display:flex!important;align-items:center!important;gap:8px!important;
- margin:0 0 7px!important;white-space:nowrap!important;
+ display:flex!important;align-items:center!important;gap:8px!important;margin:0 0 14px!important;
+ white-space:nowrap!important;
 }
 .khan-chart-screen .khan-chart-tabs button{
- flex:1 1 0!important;min-width:0!important;padding:7px 5px!important;
- border:1px solid #3a4c65!important;border-radius:8px!important;
- color:#cbd8e8!important;background:#1b2a40!important;font-size:11px!important;
+ flex:0 1 auto!important;min-width:0!important;padding:9px 16px!important;
+ border:1px solid #343744!important;border-radius:24px!important;color:#e4e6ec!important;
+ background:#20232e!important;font-size:13px!important;
 }
 .khan-chart-screen .khan-chart-tabs button.selected{
- background:#263f62!important;border-color:#60a5fa!important;color:#fff!important;
+ background:transparent!important;border-color:#7787df!important;color:#8799ff!important;
 }
-.khan-chart-screen .khan-chart-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+.khan-chart-screen .khan-chart-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
 .khan-chart-screen .khan-chart-actions button{
- height:42px!important;min-height:42px!important;border-radius:9px!important;font-size:15px!important;
+ height:76px!important;min-height:76px!important;border-radius:6px!important;font-size:19px!important;
 }
+.khan-chart-screen .khan-chart-actions button.buy{background:#39b2a9!important;color:#101b25!important}
+.khan-chart-screen .khan-chart-actions button.sell{background:#ff6269!important;color:#271519!important}
 .khan-chart-screen>.khan-chart-disclaimer{display:none!important}
 .khan-chart-page>.khan-chart-extra{display:none!important}
 @media(max-height:650px){
- .khan-chart-page>.khan-chart-screen{padding-bottom:calc(116px + env(safe-area-inset-bottom))!important}
- .khan-chart-screen>.khan-chart-header{flex-basis:48px!important;height:48px!important;min-height:48px!important}
- .khan-chart-screen>.khan-chart-tools{flex-basis:42px!important;height:42px!important;min-height:42px!important}
+ .khan-chart-page>.khan-chart-screen{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+ .khan-chart-screen>.khan-chart-header{flex-basis:54px!important;height:54px!important;min-height:54px!important}
+ .khan-chart-screen>.khan-chart-tools{flex-basis:44px!important;height:44px!important;min-height:44px!important}
  .khan-chart-screen>.khan-chart-info{flex-basis:36px!important;height:36px!important;min-height:36px!important}
- .khan-chart-screen>.khan-chart-scale-row{flex-basis:28px!important;height:28px!important;min-height:28px!important}
- .khan-chart-screen>.khan-chart-timeframes{flex-basis:30px!important;height:30px!important;min-height:30px!important}
- .khan-chart-screen .khan-chart-tabs{margin-bottom:4px!important}
- .khan-chart-screen .khan-chart-actions button{height:38px!important;min-height:38px!important}
+ .khan-chart-screen>.khan-chart-scale-row{flex-basis:32px!important;height:32px!important;min-height:32px!important}
+ .khan-chart-screen .khan-chart-tabs{margin-bottom:7px!important}
+ .khan-chart-screen .khan-chart-actions button{height:54px!important;min-height:54px!important}
 }
 </style>
 
