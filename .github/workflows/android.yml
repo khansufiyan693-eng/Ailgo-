@@ -27,8 +27,9 @@ jobs:
             const { spawnSync } = require('child_process');
             const check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
             if (check.status !== 0) {
-              process.stderr.write(check.stderr || check.stdout);
-              throw new Error('Embedded script ' + count + ' failed syntax validation.');
+              const diagnostic = (check.stderr || check.stdout || 'Node returned no parser diagnostic').trim();
+              process.stderr.write('SCRIPT_' + count + '_DIAGNOSTIC_START\\n' + diagnostic + '\\nSCRIPT_' + count + '_DIAGNOSTIC_END\\n');
+              throw new Error('Embedded script ' + count + ' failed syntax validation: ' + diagnostic);
             }
           }
           if (!count) throw new Error('No executable scripts found in index.html');
