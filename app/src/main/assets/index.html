@@ -2979,7 +2979,7 @@ function id(){const [algo1Mode,setAlgo1Mode]=z.useState("AUTO"),[algo1Search,set
   rows.forEach(row=>{
    const strike=Number(row.strike_price),price=Number(row.ltp),volume=Number(row.volume),oi=Number(row.oi),symbol=String(row.symbol||"");
    const bid=Number(row.bid),ask=Number(row.ask),spread=ask-bid,distance=Number.isFinite(step)?Math.abs(strike-atm)/step:Math.abs(strike-atm);
-   if(!symbol||!(price>0)||!(volume>0)||!(oi>0)||!(bid>0)||!(ask>bid)||spread<0||spread/price>0.02||distance>2)return;
+   if(!symbol||!(price>0)||!(volume>0)||!(oi>0)||!(Number(row.ltpch)>0)||!(bid>0)||!(ask>bid)||spread<0||spread/price>0.02||distance>2)return;
    const bullish=change>0,priceAction=bullish?spot>open:spot<open,marketRegime=bullish?changePct>0:changePct<0;
    const momentum=Number(row.ltpch)>0,score=20+20+20+(priceAction?25:0)+(marketRegime?10:0)+(momentum?5:0);
    if(score<80)return;
@@ -3047,7 +3047,7 @@ Df=()=>{
  if(!under||raw.symbol!==under)return null;
  const contract=raw.rows.find(x=>String(x.symbol||"")===sel.symbol&&Number(x.strike_price)===Number(sel.strike)&&String(x.option_type||"").toUpperCase()===type);
  const uq=khanQuoteForSymbol(under),live=khanQuoteForSymbol(sel.symbol);
- if(!contract||!uq||!(Number(contract.ltp)>0)||!(Number(contract.volume)>0)||!(Number(contract.oi)>0)||!(Number(contract.bid)>0)||!(Number(contract.ask)>Number(contract.bid))||(Number(contract.ask)-Number(contract.bid))/Number(contract.ltp)>0.02||!(Number(uq.open)>0)||!Number(uq.ch))return null;
+ if(!contract||!uq||!(Number(contract.ltp)>0)||!(Number(contract.volume)>0)||!(Number(contract.oi)>0)||!(Number(contract.ltpch)>0)||!(Number(contract.bid)>0)||!(Number(contract.ask)>Number(contract.bid))||(Number(contract.ask)-Number(contract.bid))/Number(contract.ltp)>0.02||!(Number(uq.open)>0)||!Number(uq.ch))return null;
  const price=live?(Number(live.ask)>0?Number(live.ask):Number(live.lp)):(Number(contract.ask)>0?Number(contract.ask):Number(contract.ltp)),stamp=live?Number(live.receivedAt):Number(raw.receivedAt);
  if(!(price>0)||!Number.isFinite(stamp)||Date.now()-stamp<0||Date.now()-stamp>5000)return null;
  const lots=Math.max(1,Math.floor(Number(Wf)||1)),qty=lots*Number(sel.lotSize),call=sel.type==="CALL",directionAligned=call?Number(uq.ch)>0:Number(uq.ch)<0;
