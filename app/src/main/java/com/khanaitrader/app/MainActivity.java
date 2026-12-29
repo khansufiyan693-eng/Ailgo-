@@ -430,6 +430,15 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
         }
 
         @JavascriptInterface
+        public boolean removeSymbols(String csv) {
+            if (csv == null || csv.length() > 100000 || !csv.matches("[A-Za-z0-9:_&.,-]{1,100000}")) return false;
+            synchronized (subscribedSymbols) {
+                for (String symbol : csv.split(",")) subscribedSymbols.remove(symbol);
+            }
+            return true;
+        }
+
+        @JavascriptInterface
         public boolean hasToken() {
             return getSharedPreferences("fyers_private", MODE_PRIVATE)
                 .contains("access_token");
