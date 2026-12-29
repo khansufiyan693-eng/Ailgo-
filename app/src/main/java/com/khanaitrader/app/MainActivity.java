@@ -397,7 +397,7 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
             List<String> additions = new ArrayList<>();
             synchronized (subscribedSymbols) {
                 for (String symbol : csv.split(",")) {
-                    if (!symbol.matches("(NSE:[A-Z0-9&._-]+(-EQ|-INDEX|FUT|CE|PE)|BSE:[A-Z0-9&._-]+|MCX:[A-Z0-9&._-]+(FUT|CE|PE))")) continue;
+                    if (!symbol.matches("(NSE|BSE|MCX):[A-Z0-9&._-]+")) continue;
                     if (!subscribedSymbols.contains(symbol)) additions.add(symbol);
                 }
                 if (subscribedSymbols.size() + additions.size() > planLimit) {
