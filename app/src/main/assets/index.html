@@ -3021,7 +3021,7 @@ requestAlgoOptionChains=()=>{
  items.forEach((item,index)=>{
   const requestId="khan_oc_"+String(index)+"_"+now;
   window.__KHAN_OPTION_CHAIN_REQUESTS[requestId]={...item,batch:true,batchId};
-  setTimeout(()=>{try{bridge.getOptionChain(item.symbol,"10","",requestId)}catch(error){const batch=window.__KHAN_ALGO_CHAIN_BATCH;if(batch&&batch.id===batchId){batch.done++;batch.errors.push(item.symbol+": request failed");if(batch.done>=batch.expected)selectBestAlgoOption(batch);}}},index*1200);
+  setTimeout(()=>{try{bridge.getOptionChain(item.symbol,"10","",requestId)}catch(error){const batch=window.__KHAN_ALGO_CHAIN_BATCH;if(batch&&batch.id===batchId&&!batch.completedAt){batch.done++;batch.errors.push(item.symbol+": request failed");if(batch.done>=batch.expected){batch.completedAt=Date.now();selectBestAlgoOption(batch);}}}},index*1200);
  });
  V("AI is rotating through "+underlyings.length+" active FYERS option underlyings; this scan checks up to 40 per cycle within API limits.");
  return true;
@@ -3129,7 +3129,7 @@ window.onKhanFyersOptionChain=function(id,body){
    try{bridge.getOptionDepth(candidate.symbol,depthId);V("Option Chain API unavailable for "+meta.symbol+"; verifying exact FYERS contract through Market Depth.");return;}catch(depthError){}
   }
   const batch=meta.batch&&window.__KHAN_ALGO_CHAIN_BATCH;
-  if(batch&&batch.id===meta.batchId&&!batch.completedAt){batch.done++;batch.errors.push(meta.index+": "+String(e.message||e));if(batch.done>=batch.expected){batch.completedAt=Date.now();selectBestAlgoOption(batch);}}
+  if(meta.batch){if(batch&&batch.id===meta.batchId&&!batch.completedAt){batch.done++;batch.errors.push(meta.index+": "+String(e.message||e));if(batch.done>=batch.expected){batch.completedAt=Date.now();selectBestAlgoOption(batch);}}}
   else{window.KHAN_PENDING_ALGO_OPTION=null;V("FYERS Option Chain / Market Depth unavailable: "+String(e.message||e).slice(0,160));}
  }
 };
@@ -3153,7 +3153,7 @@ window.onKhanFyersOptionDepth=function(id,body){
   }
  }catch(error){
   const batch=meta.batch&&window.__KHAN_ALGO_CHAIN_BATCH;
-  if(batch&&batch.id===meta.batchId&&!batch.completedAt){batch.done++;batch.errors.push(meta.index+": depth "+String(error.message||error));if(batch.done>=batch.expected){batch.completedAt=Date.now();selectBestAlgoOption(batch);}}
+  if(meta.batch){if(batch&&batch.id===meta.batchId&&!batch.completedAt){batch.done++;batch.errors.push(meta.index+": depth "+String(error.message||error));if(batch.done>=batch.expected){batch.completedAt=Date.now();selectBestAlgoOption(batch);}}}
   else{window.KHAN_PENDING_ALGO_OPTION=null;V("FYERS Market Depth check failed: "+String(error.message||error).slice(0,150));}
  }
 };
