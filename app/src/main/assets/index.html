@@ -2810,7 +2810,39 @@ html[data-khan-theme="dark"] #root .khan-chart-canvas-wrap{
 .khan-chart-page .khan-chart-actions button{height:48px!important;min-height:48px!important;font-size:16px!important}
 .khan-chart-page .khan-chart-extra{display:none!important}
 @media(min-width:700px){.khan-chart-page .khan-chart-screen{max-width:none!important}.khan-chart-page .khan-chart-canvas-wrap{height:58dvh!important;max-height:780px!important}}
-</style></head>
+</style>
+<style id="khan-mobile-algo-chart-final-pass">
+/* Mobile-first algo screens: preserve the existing strategy engine and state. */
+@media(max-width:699px){
+  #root section.pb-10{padding:0 0 calc(92px + env(safe-area-inset-bottom))!important}
+  #root section.pb-10>div.rounded-2xl{border-radius:18px!important;border:1px solid #293b55!important;background:linear-gradient(155deg,#15243a 0%,#0d1728 100%)!important;color:#edf4ff!important;box-shadow:0 8px 22px rgba(0,0,0,.22)!important;margin-top:12px!important}
+  #root section.pb-10 h1,#root section.pb-10 h2{color:#f5f8ff!important}
+  #root section.pb-10 p{line-height:1.45}
+  #root section.pb-10 input,#root section.pb-10 select{background:#17263b!important;color:#f4f7fc!important;border:1px solid #354965!important;border-radius:11px!important;min-height:44px}
+  #root section.pb-10 input::placeholder{color:#91a1b8!important}
+  #root section.pb-10 button{touch-action:manipulation}
+  #root section.pb-10 button[class*="bg-emerald-700"],#root section.pb-10 button[class*="bg-[#16a34a]"]{background:linear-gradient(90deg,#087dce,#0864d8)!important;color:#fff!important;border:0!important;border-radius:12px!important;min-height:46px}
+  #root section.pb-10 button[class*="bg-zinc-900"]{background:#1b2c43!important;color:#eaf2ff!important;border-color:#3b506c!important}
+  #root section.pb-10 .bg-emerald-50,#root section.pb-10 .bg-zinc-50{background:#17263b!important;color:#dce8f7!important}
+  #root section.pb-10 .text-zinc-500,#root section.pb-10 .text-zinc-600,#root section.pb-10 .text-zinc-700{color:#a9bad0!important}
+  #root section.pb-10 .border-zinc-200,#root section.pb-10 .border-emerald-200{border-color:#344a66!important}
+  #root section.pb-10 .rounded-2xl{border-radius:16px!important}
+  #root section.pb-10 .grid.grid-cols-2{gap:9px!important}
+}
+/* Full-screen chart with a visible return control and a larger usable plot. */
+.khan-chart-page{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;z-index:999999!important;overflow:hidden!important}
+.khan-chart-page .khan-chart-screen{height:100dvh!important;min-height:100dvh!important;overflow:hidden!important;padding-bottom:calc(122px + env(safe-area-inset-bottom))!important}
+.khan-chart-page .khan-chart-back{display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:42px!important;color:#f3f7ff!important;background:#23344b!important;border:1px solid #405571!important;border-radius:10px!important;font-size:32px!important;line-height:1!important}
+.khan-chart-page .khan-chart-header{flex:0 0 54px!important}
+.khan-chart-page .khan-chart-tools{flex:0 0 46px!important;min-height:46px!important}
+.khan-chart-page .khan-chart-canvas-wrap{height:calc(100dvh - 390px)!important;min-height:290px!important;max-height:620px!important;flex:1 1 auto!important;touch-action:pan-y!important;overscroll-behavior:contain!important}
+.khan-chart-page .khan-chart-bottom{position:fixed!important;bottom:0!important;left:0!important;right:0!important;z-index:1000000!important}
+.khan-chart-page .khan-chart-left-tools{left:-50px!important;z-index:12!important}
+.khan-chart-page .khan-chart-left-tools button{touch-action:manipulation!important}
+@media(max-height:700px){.khan-chart-page .khan-chart-canvas-wrap{height:calc(100dvh - 350px)!important;min-height:240px!important}}
+</style>
+
+</head>
 <body>
 
 <script id="KHAN_WEBVIEW_ERROR_CAPTURE">
