@@ -18,11 +18,18 @@ jobs:
           const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
           const scriptTag = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
           let match, count = 0;
+          fs.mkdirSync('/tmp/khan-inline-js', { recursive: true });
           while ((match = scriptTag.exec(html))) {
             if (/\btype\s*=\s*["']application\/json["']/i.test(match[1])) continue;
             count++;
-            try { new Function(match[2]); }
-            catch (error) { throw new Error('Embedded script ' + count + ' failed syntax validation: ' + error.message); }
+            const file = '/tmp/khan-inline-js/script-' + count + '.js';
+            fs.writeFileSync(file, match[2]);
+            const { spawnSync } = require('child_process');
+            const check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+            if (check.status !== 0) {
+              process.stderr.write(check.stderr || check.stdout);
+              throw new Error('Embedded script ' + count + ' failed syntax validation.');
+            }
           }
           if (!count) throw new Error('No executable scripts found in index.html');
           console.log('Validated ' + count + ' executable WebView scripts.');
