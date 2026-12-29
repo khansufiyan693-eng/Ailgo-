@@ -3167,14 +3167,14 @@ z.useEffect(()=>{
  let bridge=window.KHAN_FYERS;
  if(!bridge||!bridge.hasToken||!bridge.hasToken()){setRealBars([]);setChartState("Import today's FYERS token to load verified historical candles.");return;}
  let sym=String(symbol||"").trim().toUpperCase();
- if(!sym.includes(":")){let ix={"NIFTY":"NSE:NIFTY50-INDEX","NIFTY50":"NSE:NIFTY50-INDEX","BANKNIFTY":"NSE:NIFTYBANK-INDEX","SENSEX":"BSE:SENSEX-INDEX"};sym=ix[sym]||("NSE:"+sym+"-EQ");}
+ if(!sym.includes(":")){let ix={"NIFTY":"NSE:NIFTY50-INDEX","NIFTY50":"NSE:NIFTY50-INDEX","BANKNIFTY":"NSE:NIFTYBANK-INDEX","SENSEX":"BSE:SENSEX-INDEX"};sym=ix[sym]||(window.KHAN_FYERS_SYMBOL_LOOKUP||{})[sym]||("NSE:"+sym+"-EQ");}else{let parts=sym.split(":"),ticker=parts[1].replace(/-EQ$/,"");sym=(window.KHAN_FYERS_SYMBOL_LOOKUP||{})[ticker]||sym;}
  let rawTf=String(timeframe||"5m").trim().toLowerCase(),map={"1m":"1","3m":"3","5m":"5","10m":"10","15m":"15","30m":"30","1h":"60","2h":"120","4h":"240","1d":"1D","1w":"1W"},res=map[rawTf]||"5";
  let days=(res==="1D"||res==="1W"||res==="1M")?366:30,nowSec=Math.floor(Date.now()/1000),to=String(Math.floor(nowSec/60)*60-60),from=String(Number(to)-days*86400),id="chart_"+Date.now()+"_"+Math.floor(Math.random()*100000);
  setRealBars([]);setChartState("Loading verified FYERS candles…");
  const candleStep=/^\d+$/.test(res)?Number(res)*60:(res==="1D"?86400:604800);
  const liveTickHandler=function(event){const quote=event&&event.detail&&event.detail[sym];if(!quote||!Number.isFinite(Number(quote.lp))||Number(quote.lp)<=0)return;const stamp=Number(quote.lastTradeTime)>0?Number(quote.lastTradeTime):Math.floor(Date.now()/1000),bucket=candleStep===86400?Math.floor((stamp+19800)/86400)*86400-19800:Math.floor(stamp/candleStep)*candleStep,lp=Number(quote.lp),delta=Math.max(0,Number(quote.volumeDelta)||0);setRealBars(previous=>{const rows=previous.slice(),last=rows[rows.length-1];if(last&&Number(last.time)===bucket){rows[rows.length-1]={...last,high:Math.max(last.high,lp),low:Math.min(last.low,lp),close:lp,volume:(Number(last.volume)||0)+delta};}else{rows.push({time:bucket,open:lp,high:lp,low:lp,close:lp,volume:delta});}return rows.slice(-1500);});setChartState("FYERS LIVE • "+new Date(stamp*1000).toLocaleTimeString());};
  window.addEventListener("khan-fyers-live-tick",liveTickHandler);
- const historyHandler=function(rid,raw){if(rid!==id&&!String(rid||"").startsWith(id+"_poll_"))return;const isPoll=rid!==id;try{let d=typeof raw==="string"?JSON.parse(raw):raw;if(!d||d.s!=="ok"||!Array.isArray(d.candles))throw Error(d&&d.message?d.message:"No historical candles returned");let rows=d.candles.map(c=>({time:Number(c[0]),open:Number(c[1]),high:Number(c[2]),low:Number(c[3]),close:Number(c[4]),volume:Number(c[5])||0})).filter(c=>[c.time,c.open,c.high,c.low,c.close].every(Number.isFinite)&&c.close>0&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close)).sort((a,b)=>a.time-b.time);if(isPoll){if(rows.length)setRealBars(previous=>{let merged=new Map(previous.map(c=>[c.time,c]));rows.forEach(c=>merged.set(c.time,c));return Array.from(merged.values()).sort((a,b)=>a.time-b.time).slice(-1500)});if(rows.length)setChartState("FYERS HISTORY UPDATED • "+new Date().toLocaleTimeString());}else{setRealBars(rows);setChartState(rows.length?"FYERS HISTORICAL • "+rows.length+" verified candles":"No FYERS candles available for this symbol/timeframe.");}}catch(e){if(!isPoll){setRealBars([]);setChartState("FYERS chart unavailable: "+(e.message||"request failed"));}}};
+ const historyHandler=function(rid,raw){if(rid!==id&&!String(rid||"").startsWith(id+"_poll_"))return;const isPoll=rid!==id;try{let d=typeof raw==="string"?JSON.parse(raw):raw;if(!d||d.s!=="ok"||!Array.isArray(d.candles))throw Error((d&&d.message?d.message:"No historical candles returned")+(d&&d.code!==undefined?" • code "+d.code:"")+(d&&d.data?" • details "+(typeof d.data==="string"?d.data:JSON.stringify(d.data)):""));let rows=d.candles.map(c=>({time:Number(c[0]),open:Number(c[1]),high:Number(c[2]),low:Number(c[3]),close:Number(c[4]),volume:Number(c[5])||0})).filter(c=>[c.time,c.open,c.high,c.low,c.close].every(Number.isFinite)&&c.close>0&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close)).sort((a,b)=>a.time-b.time);if(isPoll){if(rows.length)setRealBars(previous=>{let merged=new Map(previous.map(c=>[c.time,c]));rows.forEach(c=>merged.set(c.time,c));return Array.from(merged.values()).sort((a,b)=>a.time-b.time).slice(-1500)});if(rows.length)setChartState("FYERS HISTORY UPDATED • "+new Date().toLocaleTimeString());}else{setRealBars(rows);setChartState(rows.length?"FYERS HISTORICAL • "+rows.length+" verified candles":"No FYERS candles available for this symbol/timeframe.");}}catch(e){if(!isPoll){setRealBars([]);setChartState("FYERS chart unavailable: "+(e.message||"request failed"));}}};
  window.onKhanFyersHistory=historyHandler;bridge.getHistory(sym,res,from,to,id);
  let pollCounter=0,historyTimer=setInterval(()=>{if(document.visibilityState!=="visible"||!window.KHAN_FYERS||!window.KHAN_FYERS.hasToken())return;let now=Math.floor(Date.now()/1000),lookback=res==="1D"?30:res==="1W"?60:res==="1M"?366:3,pollId=id+"_poll_"+(++pollCounter);bridge.getHistory(sym,res,String(now-lookback*86400),String(now),pollId)},60000);
  return ()=>{clearInterval(historyTimer);window.removeEventListener("khan-fyers-live-tick",liveTickHandler);if(window.onKhanFyersHistory===historyHandler)window.onKhanFyersHistory=null;};
@@ -3677,6 +3677,33 @@ body.khan-auth-gated #root{position:relative!important;inset:auto!important;min-
 #root nav[aria-label="Trading navigation"] .grid.grid-cols-6{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;width:100%!important}
 #root nav[aria-label="Trading navigation"] .grid.grid-cols-6>button{min-width:0!important;max-width:none!important;flex:none!important;padding-left:1px!important;padding-right:1px!important;white-space:nowrap!important}
 #root main{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}
+</style>
+<style id="khan-sixth-algo-nav-visibility-fix">
+/* The primary navigation must always expose all six required destinations. */
+#root nav[aria-label="Trading navigation"] .grid.grid-cols-6{
+ display:grid!important;
+ grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ width:100%!important;
+}
+#root nav[aria-label="Trading navigation"] .grid.grid-cols-6>button{
+ display:flex!important;
+ visibility:visible!important;
+ opacity:1!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ flex:none!important;
+ overflow:visible!important;
+ padding-left:1px!important;
+ padding-right:1px!important;
+}
+#root nav[aria-label="Trading navigation"] .grid.grid-cols-6>button:last-child{
+ display:flex!important;
+ visibility:visible!important;
+}
+#root nav[aria-label="Trading navigation"] .grid.grid-cols-6>button:last-child span{
+ white-space:nowrap!important;
+}
 </style>
 </body>
 </html>
