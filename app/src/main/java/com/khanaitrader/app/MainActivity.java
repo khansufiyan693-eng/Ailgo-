@@ -1093,12 +1093,12 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
             public void getOptionDepth(String symbol, String requestId) {
                 if (symbol == null || !symbol.matches("(NSE:[A-Z0-9&._-]+(-(INDEX|EQ)|CE|PE)|BSE:[A-Z0-9&._-]+(-INDEX|-[A-Z]|CE|PE)|MCX:[A-Z0-9&._-]+(FUT|CE|PE))") ||
                     requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
-                    sendOptionDepthResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"Invalid depth request\\"}");
+                    sendOptionDepthResult(requestId, "{\"s\":\"error\",\"message\":\"Invalid depth request\"}");
                     return;
                 }
                 String token = getSharedPreferences("fyers_private", MODE_PRIVATE).getString("access_token", "");
                 if (token.isEmpty()) {
-                    sendOptionDepthResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS token not imported\\"}");
+                    sendOptionDepthResult(requestId, "{\"s\":\"error\",\"message\":\"FYERS token not imported\"}");
                     return;
                 }
                 executor.execute(() -> {
@@ -1149,7 +1149,7 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                         result = normalized.toString();
                     } catch (Exception error) {
                         android.util.Log.w("KHAN_FYERS", "Option depth failed for " + symbol, error);
-                        result = "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS market depth unavailable for this option\\"}";
+                        result = "{\"s\":\"error\",\"message\":\"FYERS market depth unavailable for this option\"}";
                     } finally {
                         if (connection != null) connection.disconnect();
                     }
