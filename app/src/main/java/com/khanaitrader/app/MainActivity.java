@@ -977,13 +977,13 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
         public void getOptionUniverse(String requestId) {
             if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
             executor.execute(() -> {
-                String payload;
-                try {
-                    org.json.JSONArray rows = new org.json.JSONArray();
-                    String[] segments = {"NSE_FO", "BSE_FO", "NSE_COM", "MCX_COM"};
-                    java.util.Map<String, String> underlyingByToken = new java.util.HashMap<>();
-                    String[] underlyingSegments = {"NSE_CM", "BSE_CM", "NSE_COM", "MCX_COM"};
-                    for (String underlyingSegment : underlyingSegments) {
+                org.json.JSONArray rows = new org.json.JSONArray();
+                org.json.JSONArray warnings = new org.json.JSONArray();
+                String[] segments = {"NSE_FO", "BSE_FO", "NSE_COM", "MCX_COM"};
+                java.util.Map<String, String> underlyingByToken = new java.util.HashMap<>();
+                String[] underlyingSegments = {"NSE_CM", "BSE_CM", "NSE_COM", "MCX_COM"};
+                for (String underlyingSegment : underlyingSegments) {
+                    try {
                         org.json.JSONObject underlyingMaster = getOptionLotMaster(underlyingSegment);
                         java.util.Iterator<String> underlyingKeys = underlyingMaster.keys();
                         while (underlyingKeys.hasNext()) {
@@ -993,9 +993,14 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                             String fyToken = candidate.optString("fyToken", "");
                             if (!fyToken.isEmpty() && !underlyingByToken.containsKey(fyToken)) underlyingByToken.put(fyToken, ticker);
                         }
+                    } catch (Exception error) {
+                        android.util.Log.w("KHAN_FYERS", "Underlying master unavailable: " + underlyingSegment, error);
+                        warnings.put(underlyingSegment + " underlying map unavailable");
                     }
-                    long now = System.currentTimeMillis() / 1000L;
-                    for (String segment : segments) {
+                }
+                long now = System.currentTimeMillis() / 1000L;
+                for (String segment : segments) {
+                    try {
                         org.json.JSONObject master = getOptionLotMaster(segment);
                         java.util.Iterator<String> keys = master.keys();
                         while (keys.hasNext()) {
@@ -1023,18 +1028,21 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                             row.put("description", item.optString("symDetails", item.optString("symbolDesc", "")));
                             rows.put(row);
                         }
+                    } catch (Exception error) {
+                        android.util.Log.w("KHAN_FYERS", "Option master unavailable: " + segment, error);
+                        warnings.put(segment + " option master unavailable");
                     }
-                    org.json.JSONObject response = new org.json.JSONObject();
-                    response.put("s", "ok");
+                }
+                org.json.JSONObject response = new org.json.JSONObject();
+                try {
+                    response.put("s", rows.length() > 0 ? "ok" : "error");
                     response.put("rows", rows);
                     response.put("receivedAt", System.currentTimeMillis());
                     response.put("segments", new org.json.JSONArray(java.util.Arrays.asList(segments)));
-                    payload = response.toString();
-                } catch (Exception error) {
-                    android.util.Log.w("KHAN_FYERS", "FYERS option universe load failed", error);
-                    payload = "{\"s\":\"error\",\"message\":\"FYERS option universe could not be loaded\"}";
-                }
-                final String safePayload = payload;
+                    response.put("warnings", warnings);
+                    if (rows.length() == 0) response.put("message", "No active FYERS option contracts could be loaded");
+                } catch (Exception ignored) {}
+                final String safePayload = response.toString();
                 runOnUiThread(() -> {
                     if (webView != null && !isFinishing() && !isDestroyed()) webView.evaluateJavascript(
                         "window.onKhanFyersOptionUniverse&&window.onKhanFyersOptionUniverse(" +
@@ -1043,7 +1051,6 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
             });
         }
 
-        
         @JavascriptInterface
         public void getOptionChain(String symbol, String strikeCount, String expiry, String requestId) {
                 if (symbol == null || !symbol.matches("(NSE|BSE|MCX):[A-Z0-9&._-]+") ||
