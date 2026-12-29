@@ -3540,7 +3540,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
    var list=Array.isArray(values)?values:[values],known=window.KHAN_LIVE_SYMBOLS||(window.KHAN_LIVE_SYMBOLS=[]),added=[];
    for(var n=0;n<list.length;n++){
     var sym=String(list[n]||"").trim().toUpperCase();
-    if(!/^(NSE:[A-Z0-9&._-]+(-EQ|-INDEX|CE|PE)|BSE:[A-Z0-9&._-]+(-EQ|-INDEX|CE|PE)|MCX:[A-Z0-9&._-]+(FUT|CE|PE))$/.test(sym))continue;
+    if(!/^(NSE|BSE|MCX):[A-Z0-9&._-]+$/.test(sym))continue;
     if(symbols.indexOf(sym)<0){if(symbols.length>=100)return false;symbols.push(sym);added.push(sym)}
     if(known.indexOf(sym)<0)known.push(sym);
    }
