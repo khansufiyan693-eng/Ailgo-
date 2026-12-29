@@ -936,6 +936,8 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                 if (under.contains("NIFTY MID") || under.equals("MIDCPNIFTY")) return "NSE:MIDCPNIFTY-INDEX";
                 if (under.contains("NIFTY 50") || under.equals("NIFTY") || under.equals("NIFTY50")) return "NSE:NIFTY50-INDEX";
             }
+            if (segment.startsWith("BSE_") && under.contains("BANKEX")) return "BSE:BANKEX-INDEX";
+            if (segment.startsWith("BSE_") && under.contains("SENSEX 50")) return "BSE:SENSEX50-INDEX";
             if (segment.startsWith("BSE_") && under.contains("SENSEX")) return "BSE:SENSEX-INDEX";
             String resolved = underlyingByToken == null ? "" : underlyingByToken.get(token);
             if (resolved != null && !resolved.isEmpty()) return resolved;
