@@ -1044,7 +1044,7 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
         
         @JavascriptInterface
         public void getOptionChain(String symbol, String strikeCount, String expiry, String requestId) {
-                if (symbol == null || !symbol.matches("(NSE:[A-Z0-9&._-]+-(INDEX|EQ)|BSE:[A-Z0-9&._-]+(-INDEX|-[A-Z])|MCX:[A-Z0-9&._-]+)") ||
+                if (symbol == null || !symbol.matches("(NSE|BSE|MCX):[A-Z0-9&._-]+") ||
                     strikeCount == null || !strikeCount.matches("[1-2]?[0-9]|50") ||
                     requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}") ||
                     (expiry != null && !expiry.isEmpty() && !expiry.matches("[0-9]{9,12}"))) {
