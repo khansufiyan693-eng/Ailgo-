@@ -851,32 +851,70 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
             });
         }
 
+        private org.json.JSONObject nseFoLotMaster;
+        private org.json.JSONObject bseFoLotMaster;
+        private long nseFoLotMasterAt;
+        private long bseFoLotMasterAt;
+
+        private synchronized org.json.JSONObject getOptionLotMaster(boolean bse) throws Exception {
+            long now = System.currentTimeMillis();
+            org.json.JSONObject cached = bse ? bseFoLotMaster : nseFoLotMaster;
+            long cachedAt = bse ? bseFoLotMasterAt : nseFoLotMasterAt;
+            if (cached != null && now - cachedAt >= 0 && now - cachedAt < 6L * 60L * 60L * 1000L) return cached;
+
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection)
+                new java.net.URL(bse
+                    ? "https://public.fyers.in/sym_details/BSE_FO_sym_master.json"
+                    : "https://public.fyers.in/sym_details/NSE_FO_sym_master.json").openConnection();
+            try {
+                c.setRequestMethod("GET");
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(20000);
+                c.setRequestProperty("User-Agent", "KHAN-AI-TRADER/2.0");
+                c.setRequestProperty("Accept", "application/json");
+                int status = c.getResponseCode();
+                if (status < 200 || status >= 300) throw new java.io.IOException("FYERS symbol master HTTP " + status);
+                StringBuilder body = new StringBuilder();
+                try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(c.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) body.append(line);
+                }
+                org.json.JSONObject parsed = new org.json.JSONObject(body.toString());
+                if (bse) {
+                    bseFoLotMaster = parsed;
+                    bseFoLotMasterAt = now;
+                } else {
+                    nseFoLotMaster = parsed;
+                    nseFoLotMasterAt = now;
+                }
+                return parsed;
+            } finally {
+                c.disconnect();
+            }
+        }
+
         @android.webkit.JavascriptInterface
         public void getOptionLotSize(String symbol, String requestId) {
             new Thread(() -> {
                 int lot = 0;
-                try {
-                    java.net.HttpURLConnection c = (java.net.HttpURLConnection)
-                        new java.net.URL(symbol != null && symbol.startsWith("BSE:") ? "https://public.fyers.in/sym_details/BSE_FO_sym_master.json" : "https://public.fyers.in/sym_details/NSE_FO_sym_master.json").openConnection();
-                    c.setRequestMethod("GET");
-                    c.setConnectTimeout(15000);
-                    c.setReadTimeout(20000);
-                    StringBuilder body = new StringBuilder();
-                    try (java.io.BufferedReader r = new java.io.BufferedReader(
-                        new java.io.InputStreamReader(c.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
-                        String line;
-                        while ((line = r.readLine()) != null) body.append(line);
-                    }
-                    c.disconnect();
-                    org.json.JSONObject root = new org.json.JSONObject(body.toString());
-                    org.json.JSONObject item = root.optJSONObject(symbol);
-                    if (item != null) lot = item.optInt("minLotSize", 0);
-                } catch (Exception ignored) {}
+                if (symbol != null && requestId != null &&
+                    requestId.matches("[A-Za-z0-9_-]{1,50}") &&
+                    (symbol.startsWith("NSE:") || symbol.startsWith("BSE:"))) {
+                    try {
+                        org.json.JSONObject master = getOptionLotMaster(symbol.startsWith("BSE:"));
+                        org.json.JSONObject item = master.optJSONObject(symbol);
+                        if (item != null) lot = item.optInt("minLotSize", 0);
+                    } catch (Exception ignored) {}
+                }
                 final int result = lot;
-                webView.post(() -> webView.evaluateJavascript(
-                    "window.onKhanFyersLotSize&&window.onKhanFyersLotSize(" +
-                    org.json.JSONObject.quote(requestId) + "," + result + "," +
-                    org.json.JSONObject.quote(symbol) + ")", null));
+                final String safeSymbol = symbol == null ? "" : symbol;
+                if (webView != null) webView.post(() -> {
+                    if (webView != null && !isFinishing() && !isDestroyed()) webView.evaluateJavascript(
+                        "window.onKhanFyersLotSize&&window.onKhanFyersLotSize(" +
+                        org.json.JSONObject.quote(requestId == null ? "" : requestId) + "," + result + "," +
+                        org.json.JSONObject.quote(safeSymbol) + ")", null);
+                });
             }).start();
         }
 
