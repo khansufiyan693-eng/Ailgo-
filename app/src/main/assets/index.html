@@ -3331,7 +3331,7 @@ pn((A)=>[Y,...A]),mn((A)=>{let Fn=A.find((hn)=>hn.instrument===Y.instrument&&hn.
  
  t("button",{onClick:()=>{Yd(xl);Dd(Iu.find(e=>e.id===xl)?.name||"")},className:"rounded-lg border p-2",children:t(Sl,{size:14})}),
  t("button",{onClick:()=>setWatchEditMode(!watchEditMode),className:"rounded-lg border px-3 py-2 text-xs font-bold",children:watchEditMode?"Done":"Edit"})
- ]})]}),
+ ]}) ,
  Rk===xl&&i("div",{className:"mt-2 flex gap-2",children:[t("input",{value:Cd,onChange:e=>Dd(e.target.value),className:"min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm"}),t("button",{onClick:()=>{Ce(v=>v.map(x=>x.id===xl?{...x,name:Cd.trim()||x.name}:x));Yd(null)},className:"rounded-lg bg-zinc-900 px-3 text-xs font-bold text-white",children:"Save"})]}),
  i("div",{className:"mt-3 flex flex-wrap gap-2",children:["All","Cash","F&O","Commodity","Currency"].map(x=>t("button",{onClick:()=>setWatchSegment(x),className:`rounded-full border px-3 py-1.5 text-[11px] font-bold ${watchSegment===x?"bg-blue-50 text-[#1e40ff]":"text-zinc-600"}`,children:x},x))}),
  i("div",{className:"mt-2 flex flex-wrap gap-2",children:["All","NSE","BSE","MCX"].map(x=>t("button",{onClick:()=>setWatchExchange(x),className:`rounded-full border px-3 py-1.5 text-[11px] font-bold ${watchExchange===x?"bg-blue-50 text-[#1e40ff]":"text-zinc-600"}`,children:x},x))}),
