@@ -3081,7 +3081,7 @@ window.onKhanFyersOptionUniverse=function(id,body){
   const rows=payload.rows.filter(x=>x&&x.symbol&&x.underlyingSymbol&&Number(x.lotSize)>0&&Number(x.strike)>0&&Number(x.expiry)>Math.floor(Date.now()/1000));
   window.KHAN_OPTION_UNIVERSE=rows;window.__KHAN_OPTION_UNIVERSE_LOADING=0;
   if(typeof setChainVersion==="function")setChainVersion(v=>v+1);
-  V("FYERS active option universe loaded: "+rows.length+" contracts across NSE, BSE and commodity segments. Manual selection is ready.");
+  V("FYERS active option universe loaded: "+rows.length+" contracts. "+((payload.warnings||[]).length?"Some Symbol Master segments could not load: "+payload.warnings.join(", "):"NSE, BSE and commodity masters loaded.")+" Manual selection is ready.");
   if(window.KHAN_ALGO_AUTO_ACTIVE&&typeof window.KHAN_REQUEST_ALGO_OPTION_CHAINS==="function")setTimeout(()=>window.KHAN_REQUEST_ALGO_OPTION_CHAINS(),250);
  }catch(error){window.__KHAN_OPTION_UNIVERSE_LOADING=0;V("FYERS option universe failed: "+String(error.message||error).slice(0,160));}
 };
