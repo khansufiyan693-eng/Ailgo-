@@ -1089,6 +1089,84 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                 });
             }
 
+            @JavascriptInterface
+            public void getOptionDepth(String symbol, String requestId) {
+                if (symbol == null || !symbol.matches("(NSE:[A-Z0-9&._-]+(-(INDEX|EQ)|CE|PE)|BSE:[A-Z0-9&._-]+(-INDEX|-[A-Z]|CE|PE)|MCX:[A-Z0-9&._-]+(FUT|CE|PE))") ||
+                    requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) {
+                    sendOptionDepthResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"Invalid depth request\\"}");
+                    return;
+                }
+                String token = getSharedPreferences("fyers_private", MODE_PRIVATE).getString("access_token", "");
+                if (token.isEmpty()) {
+                    sendOptionDepthResult(requestId, "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS token not imported\\"}");
+                    return;
+                }
+                executor.execute(() -> {
+                    HttpURLConnection connection = null;
+                    String result;
+                    try {
+                        String query = "symbol=" + URLEncoder.encode(symbol, "UTF-8") + "&ohlcv_flag=1";
+                        URL url = new URL("https://api-t1.fyers.in/data/depth?" + query);
+                        connection = (HttpURLConnection) url.openConnection();
+                        connection.setRequestMethod("GET");
+                        connection.setConnectTimeout(12000);
+                        connection.setReadTimeout(15000);
+                        connection.setRequestProperty("Authorization", APP_ID + ":" + token);
+                        connection.setRequestProperty("Accept", "application/json");
+                        connection.setRequestProperty("User-Agent", "KHAN-AI-TRADER/2.0");
+                        int status = connection.getResponseCode();
+                        InputStream stream = status >= 200 && status < 300 ? connection.getInputStream() : connection.getErrorStream();
+                        StringBuilder body = new StringBuilder();
+                        if (stream != null) {
+                            try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"))) {
+                                String line;
+                                while ((line = reader.readLine()) != null) body.append(line);
+                            }
+                        }
+                        if (status < 200 || status >= 300) throw new java.io.IOException("FYERS depth HTTP " + status);
+                        JSONObject root = new JSONObject(body.toString());
+                        JSONObject data = root.optJSONObject("d");
+                        JSONObject quote = data == null ? null : data.optJSONObject(symbol);
+                        if (!"ok".equalsIgnoreCase(root.optString("s", "")) || quote == null) throw new java.io.IOException("FYERS depth returned no contract data");
+                        JSONArray bids = quote.optJSONArray("bids"), asks = quote.optJSONArray("ask");
+                        JSONObject bid = bids != null && bids.length() > 0 ? bids.optJSONObject(0) : null;
+                        JSONObject ask = asks != null && asks.length() > 0 ? asks.optJSONObject(0) : null;
+                        JSONObject normalized = new JSONObject();
+                        normalized.put("s", "ok");
+                        normalized.put("symbol", symbol);
+                        normalized.put("ltp", quote.optDouble("ltp", 0d));
+                        normalized.put("change", quote.optDouble("ch", 0d));
+                        normalized.put("changePct", quote.optDouble("chp", 0d));
+                        normalized.put("open", quote.optDouble("o", 0d));
+                        normalized.put("high", quote.optDouble("h", 0d));
+                        normalized.put("low", quote.optDouble("l", 0d));
+                        normalized.put("volume", quote.optLong("v", 0L));
+                        normalized.put("oi", quote.optDouble("oi", 0d));
+                        normalized.put("oiAvailable", quote.optBoolean("oiflag", false));
+                        normalized.put("bid", bid == null ? 0d : bid.optDouble("price", 0d));
+                        normalized.put("ask", ask == null ? 0d : ask.optDouble("price", 0d));
+                        normalized.put("receivedAt", System.currentTimeMillis());
+                        result = normalized.toString();
+                    } catch (Exception error) {
+                        android.util.Log.w("KHAN_FYERS", "Option depth failed for " + symbol, error);
+                        result = "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS market depth unavailable for this option\\"}";
+                    } finally {
+                        if (connection != null) connection.disconnect();
+                    }
+                    sendOptionDepthResult(requestId, result);
+                });
+            }
+
+            private void sendOptionDepthResult(String requestId, String result) {
+                if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
+                String safeResult = JSONObject.quote(result);
+                runOnUiThread(() -> {
+                    if (webView != null && !isFinishing() && !isDestroyed()) webView.evaluateJavascript(
+                        "window.onKhanFyersOptionDepth&&window.onKhanFyersOptionDepth(" +
+                        JSONObject.quote(requestId) + "," + safeResult + ")", null);
+                });
+            }
+
             private void sendOptionChainResult(String requestId, String result) {
                 if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
                 try {
