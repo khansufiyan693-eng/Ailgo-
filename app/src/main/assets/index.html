@@ -2900,10 +2900,10 @@ Error generating stack: `+o.message+`
  if(u==="Delivery")stt=turnover*.001;
  else if(u==="Intraday"&&l==="SELL")stt=turnover*.00025;
  else if(u==="Futures"&&l==="SELL")stt=turnover*.0005;
- else if(u==="Options"&&l==="SELL")stt=turnover*(mcx?.0005:.0015);
- let txnRate=u==="Options"?(mcx?.000418:(bse?.000325:.000355299)):u==="Futures"?(mcx?.00021:.000018299):bse?.0000375:.000030699;
- let txn=turnover*txnRate,clearing=turnover*(u==="Options"?.00009:u==="Futures"?.000005:0),sebi=turnover*.000001,ipft=(bse||mcx)?0:turnover*(u==="Options"?50:10)/10000000;
- let stamp=u==="Delivery"&&l==="BUY"?turnover*.00015:u==="Intraday"&&l==="BUY"?turnover*.00003:u==="Futures"&&l==="BUY"?turnover*.00002:u==="Options"&&l==="BUY"?turnover*(mcx?.00003:.00003):0;
+ else if(u==="Options"&&l==="SELL")stt=turnover*(mcx ? 0.0005 : 0.0015);
+ let txnRate=u==="Options"?(mcx ? 0.000418 : (bse ? 0.000325 : 0.000355299)):u==="Futures"?(mcx ? 0.00021 : 0.000018299):bse?.0000375:.000030699;
+ let txn=turnover*txnRate,clearing=turnover*(u==="Options" ? 0.00009 : u==="Futures" ? 0.000005 : 0),sebi=turnover*.000001,ipft=(bse||mcx)?0:turnover*(u==="Options"?50:10)/10000000;
+ let stamp=u==="Delivery"&&l==="BUY"?turnover*.00015:u==="Intraday"&&l==="BUY"?turnover*.00003:u==="Futures"&&l==="BUY"?turnover*.00002:u==="Options"&&l==="BUY"?turnover*(mcx ? 0.00003 : 0.00003):0;
  let dp=u==="Delivery"&&l==="SELL"?12.5:0,gst=.18*(brok+txn+clearing+sebi+ipft+dp);
  let total=brok+stt+txn+clearing+sebi+ipft+stamp+dp+gst;
  return{brok,stt,txn,clearing,sebi,ipft,stamp,dp,gst,total};
