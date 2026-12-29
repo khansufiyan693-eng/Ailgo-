@@ -968,7 +968,7 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                     payload = response.toString();
                 } catch (Exception error) {
                     android.util.Log.w("KHAN_FYERS", "FYERS option universe load failed", error);
-                    payload = "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS option universe could not be loaded\\"}";
+                    payload = "{\"s\":\"error\",\"message\":\"FYERS option universe could not be loaded\"}";
                 }
                 final String safePayload = payload;
                 runOnUiThread(() -> {
