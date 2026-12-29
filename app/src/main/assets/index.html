@@ -3168,6 +3168,7 @@ z.useEffect(()=>{
  if(!bridge||!bridge.hasToken||!bridge.hasToken()){setRealBars([]);setChartState("Import today's FYERS token to load verified historical candles.");return;}
  let sym=String(symbol||"").trim().toUpperCase();
  if(!sym.includes(":")){let ix={"NIFTY":"NSE:NIFTY50-INDEX","NIFTY50":"NSE:NIFTY50-INDEX","BANKNIFTY":"NSE:NIFTYBANK-INDEX","SENSEX":"BSE:SENSEX-INDEX"};sym=ix[sym]||(window.KHAN_FYERS_SYMBOL_LOOKUP||{})[sym]||("NSE:"+sym+"-EQ");}else{let parts=sym.split(":"),ticker=parts[1].replace(/-EQ$/,"");sym=(window.KHAN_FYERS_SYMBOL_LOOKUP||{})[ticker]||sym;}
+ if(window.KHAN_SUBSCRIBE_SYMBOL)window.KHAN_SUBSCRIBE_SYMBOL(sym);else if(window.KHAN_ADD_LIVE_SYMBOL)window.KHAN_ADD_LIVE_SYMBOL(sym);
  let rawTf=String(timeframe||"5m").trim().toLowerCase(),map={"1m":"1","3m":"3","5m":"5","10m":"10","15m":"15","30m":"30","1h":"60","2h":"120","4h":"240","1d":"D","1w":"1W","1mo":"1M"},res=map[rawTf]||"5";
  if(!(res==="D"||res==="1W"||res==="1M")&&(dateRange==="6M"||dateRange==="1Y")){setDateRange("3M");return;}
  let requestedDays=({"1D":1,"1W":7,"1M":30,"3M":90,"6M":180,"1Y":365}[dateRange]||30),maxDays=(res==="D"||res==="1W"||res==="1M")?366:100,days=Math.min(requestedDays,maxDays),nowSec=Math.floor(Date.now()/1000),to=String(nowSec-((/^\d+$/.test(res)?Number(res)*60:(res==="D"?86400:res==="1W"?604800:2678400)))),from=String(Number(to)-days*86400),id="chart_"+Date.now()+"_"+Math.floor(Math.random()*100000);
