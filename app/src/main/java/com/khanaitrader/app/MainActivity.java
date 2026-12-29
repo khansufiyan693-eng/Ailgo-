@@ -947,7 +947,7 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
     // remain enabled and are refreshed by the existing 5-second UI poll.
     private synchronized void startFyersDataSocket() {
         fyersStreamStarting = false;
-        notifyPage("connecting", "FYERS REST market-data mode active; streaming socket temporarily disabled for stability.");
+        notifyPage("disconnected", "FYERS Data WebSocket is disabled for stability; verified live quotes use FYERS REST snapshots.");
         android.util.Log.w("KHAN_FYERS", "Data WebSocket intentionally disabled by stability hotfix; REST quotes remain active.");
     }
 
