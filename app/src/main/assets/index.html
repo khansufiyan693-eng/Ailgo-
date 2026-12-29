@@ -2878,6 +2878,7 @@ function khanAlgoCommodityEndMinute(underlying){
  const u=String(underlying||"").toUpperCase();
  if(/COTTON|CPO|KAPAS/.test(u))return 21*60;
  if(/CHANA|JEERA|DHANIYA|GUAR|SOYBEAN|CASTOR|TURMERIC|MENTHA|MUSTARD|WHEAT|MAIZE|BARLEY|PEPPER|CARDAMOM/.test(u))return 17*60;
+ if(!/GOLD|SILVER|CRUDEOIL|NATURALGAS|COPPER|ZINC|LEAD|ALUMINIUM|ALUMINUM|NICKEL|STEEL|GOLDM|SILVERM/.test(u))return 17*60;
  let ny="";try{ny=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",timeZoneName:"short"}).format(new Date())}catch(e){}
  return ny.includes("EDT")?23*60+30:23*60+55;
 }
