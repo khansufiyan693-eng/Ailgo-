@@ -3344,18 +3344,19 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
  function el(id){return document.getElementById(id)}
  function status(t){var n=el("kfstatus");if(n)n.textContent=t}
  function fmt(n){return Number(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
- function refresh(){
+ function refresh(staleOnly){
   if(Object.keys(pending).length)return;
   if(!window.KHAN_FYERS||!window.KHAN_FYERS.hasToken()){
    window.KHAN_LIVE_FEED_STATUS.state="TOKEN_REQUIRED";
    window.KHAN_LIVE_FEED_STATUS.error="Import today's FYERS token file";
    status("Import today's FYERS token file");notify();return;
   }
-  var id="live"+(++seq);pending[id]=Date.now();
+  var now=Date.now(),live=window.KHAN_LIVE_PRICES||{},requestSymbols=staleOnly?symbols.filter(function(sym){var q=live[sym],age=q?now-Number(q.receivedAt):Infinity;return !Number.isFinite(age)||age<0||age>5000}):symbols.slice();if(!requestSymbols.length)return;
+  var id="live"+(++seq);pending[id]={at:now,symbols:requestSymbols};
   window.KHAN_LIVE_FEED_STATUS.state="FETCHING";window.KHAN_LIVE_FEED_STATUS.error="";
-  status("Fetching "+symbols.length+" verified FYERS instruments…");
+  status("Fetching "+requestSymbols.length+" stale / requested FYERS instruments…");
   var b=el("kfrefresh");if(b)b.disabled=true;
-  window.KHAN_FYERS.getQuotes(symbols.join(","),id);
+  window.KHAN_FYERS.getQuotes(requestSymbols.join(","),id);
  }
  window.onKhanCrudeOilSymbol=function(symbol){
   if(typeof symbol!=="string"||!/^MCX:CRUDEOILM[A-Z0-9]+FUT$/.test(symbol))return;
@@ -3443,7 +3444,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
  };
 
  window.onKhanFyersQuote=function(id,raw){
-  if(!pending[id])return;delete pending[id];
+  if(!pending[id])return;var requested=pending[id].symbols||symbols;delete pending[id];
   var b=el("kfrefresh");if(b)b.disabled=false;
   try{
    var d=typeof raw==="string"?JSON.parse(raw):raw;
@@ -3460,13 +3461,13 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
    });
    window.KHAN_REST_SNAPSHOT_PRICES=received;
    window.KHAN_LIVE_PRICES=received;
-   window.KHAN_LIVE_FEED_STATUS={state:Object.keys(updated).length===symbols.length?"REST_SNAPSHOT":"PARTIAL_SNAPSHOT",source:"FYERS_REST",receivedAt:now,expected:symbols.length,received:Object.keys(updated).length,error:"REST snapshot fallback; waiting for WebSocket ticks"};
+   var freshCount=symbols.filter(function(sym){var q=received[sym],age=q?now-Number(q.receivedAt):Infinity;return q&&Number.isFinite(age)&&age>=0&&age<=5000&&Number(q.lp)>0}).length;window.KHAN_LIVE_FEED_STATUS={state:freshCount===symbols.length?"REST_SNAPSHOT":"PARTIAL_SNAPSHOT",source:"FYERS_REST",receivedAt:now,expected:symbols.length,received:freshCount,error:freshCount===symbols.length?"":"REST snapshot fallback; some symbols still need fresh ticks"};
    var nifty=received["NSE:NIFTY50-INDEX"],sbin=received["NSE:SBIN-EQ"];
    if(el("kfnifty"))el("kfnifty").textContent=nifty?"₹"+fmt(nifty.lp):"—";
    if(el("kfniftych"))el("kfniftych").textContent=nifty?((nifty.ch>=0?"+":"")+nifty.ch.toFixed(2)+" ("+nifty.chp.toFixed(2)+"%)"):"Quote unavailable";
    if(el("kfsbin"))el("kfsbin").textContent=sbin?"₹"+fmt(sbin.lp):"—";
    if(el("kfsbinch"))el("kfsbinch").textContent=sbin?((sbin.ch>=0?"+":"")+sbin.ch.toFixed(2)+" ("+sbin.chp.toFixed(2)+"%)"):"Quote unavailable";
-   status("FYERS REST SNAPSHOT FALLBACK "+window.KHAN_LIVE_FEED_STATUS.state+" • "+Object.keys(updated).length+"/"+symbols.length+" • "+new Date(now).toLocaleTimeString());notify();
+   status("FYERS REST SNAPSHOT FALLBACK "+window.KHAN_LIVE_FEED_STATUS.state+" • "+freshCount+"/"+symbols.length+" FRESH • "+new Date(now).toLocaleTimeString());notify();
   }catch(e){
    window.KHAN_LIVE_FEED_STATUS.state="ERROR";window.KHAN_LIVE_FEED_STATUS.error=e.message||"Quote unavailable";
    status("FYERS ERROR: "+window.KHAN_LIVE_FEED_STATUS.error);notify();
@@ -3482,7 +3483,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
   buildPanel();
   if(window.KHAN_FYERS&&window.KHAN_FYERS.loadCrudeOilContract)window.KHAN_FYERS.loadCrudeOilContract();
   if(window.KHAN_FYERS&&window.KHAN_FYERS.hasToken()){window.KHAN_FYERS.subscribeSymbols(symbols.join(","),100);(window.KHAN_WATCHLIST_SYMBOLS||[]).forEach(function(sym){window.KHAN_SUBSCRIBE_SYMBOL(sym)});refresh()}else status("Import today's FYERS token file");
-  setInterval(function(){if(document.visibilityState!=="visible"||!window.KHAN_FYERS||!window.KHAN_FYERS.hasToken())return;var now=Date.now(),live=window.KHAN_LIVE_PRICES||{},stale=symbols.some(function(sym){var q=live[sym],age=q?now-Number(q.receivedAt):Infinity;return !Number.isFinite(age)||age<0||age>5000});if(stale)refresh()},5000);
+  setInterval(function(){if(document.visibilityState!=="visible"||!window.KHAN_FYERS||!window.KHAN_FYERS.hasToken())return;var now=Date.now(),live=window.KHAN_LIVE_PRICES||{},stale=symbols.some(function(sym){var q=live[sym],age=q?now-Number(q.receivedAt):Infinity;return !Number.isFinite(age)||age<0||age>5000});if(stale)refresh(true)},5000);
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
