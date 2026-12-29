@@ -926,30 +926,23 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
             }
         }
 
-        private String resolveUnderlyingTicker(String segment, org.json.JSONObject item) {
+        private String resolveUnderlyingTicker(String segment, org.json.JSONObject item, java.util.Map<String, String> underlyingByToken) {
             if (item == null) return "";
             String token = item.optString("underFyTok", "");
             String under = item.optString("underSym", "").trim().toUpperCase(java.util.Locale.ROOT);
             if (segment.startsWith("NSE_")) {
-                if (under.contains("NIFTY BANK") || under.equals("BANKNIFTY")) return "NSE:NIFTYBANK-INDEX";
-                if (under.contains("NIFTY FIN SERVICE") || under.equals("FINNIFTY")) return "NSE:FINNIFTY-INDEX";
-                if (under.contains("NIFTY MID SELECT") || under.equals("MIDCPNIFTY")) return "NSE:MIDCPNIFTY-INDEX";
-                if (under.contains("NIFTY 50") || under.equals("NIFTY")) return "NSE:NIFTY50-INDEX";
+                if (under.contains("NIFTY BANK") || under.equals("BANKNIFTY") || under.equals("NIFTYBANK")) return "NSE:NIFTYBANK-INDEX";
+                if (under.contains("NIFTY FIN") || under.equals("FINNIFTY")) return "NSE:FINNIFTY-INDEX";
+                if (under.contains("NIFTY MID") || under.equals("MIDCPNIFTY")) return "NSE:MIDCPNIFTY-INDEX";
+                if (under.contains("NIFTY 50") || under.equals("NIFTY") || under.equals("NIFTY50")) return "NSE:NIFTY50-INDEX";
             }
-            if (segment.startsWith("BSE_") && (under.contains("SENSEX") || under.equals("SENSEX"))) return "BSE:SENSEX-INDEX";
-            String cashSegment = segment.startsWith("BSE_") ? "BSE_CM" : (segment.startsWith("MCX_") || "NSE_COM".equals(segment) ? segment : "NSE_CM");
-            try {
-                org.json.JSONObject master = getOptionLotMaster(cashSegment);
-                java.util.Iterator<String> keys = master.keys();
-                while (keys.hasNext()) {
-                    String ticker = keys.next();
-                    org.json.JSONObject candidate = master.optJSONObject(ticker);
-                    if (candidate != null && !token.isEmpty() && token.equals(candidate.optString("fyToken", ""))) return ticker;
-                }
-            } catch (Exception ignored) {}
+            if (segment.startsWith("BSE_") && under.contains("SENSEX")) return "BSE:SENSEX-INDEX";
+            String resolved = underlyingByToken == null ? "" : underlyingByToken.get(token);
+            if (resolved != null && !resolved.isEmpty()) return resolved;
             if (!under.isEmpty()) {
                 if (segment.startsWith("MCX_")) return "MCX:" + under;
                 if (segment.startsWith("BSE_")) return "BSE:" + under + "-A";
+                if ("NSE_COM".equals(segment)) return "NSE:" + under;
                 return "NSE:" + under + "-EQ";
             }
             return "";
@@ -986,6 +979,19 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                 try {
                     org.json.JSONArray rows = new org.json.JSONArray();
                     String[] segments = {"NSE_FO", "BSE_FO", "NSE_COM", "MCX_COM"};
+                    java.util.Map<String, String> underlyingByToken = new java.util.HashMap<>();
+                    String[] underlyingSegments = {"NSE_CM", "BSE_CM", "NSE_COM", "MCX_COM"};
+                    for (String underlyingSegment : underlyingSegments) {
+                        org.json.JSONObject underlyingMaster = getOptionLotMaster(underlyingSegment);
+                        java.util.Iterator<String> underlyingKeys = underlyingMaster.keys();
+                        while (underlyingKeys.hasNext()) {
+                            String ticker = underlyingKeys.next();
+                            org.json.JSONObject candidate = underlyingMaster.optJSONObject(ticker);
+                            if (candidate == null) continue;
+                            String fyToken = candidate.optString("fyToken", "");
+                            if (!fyToken.isEmpty() && !underlyingByToken.containsKey(fyToken)) underlyingByToken.put(fyToken, ticker);
+                        }
+                    }
                     long now = System.currentTimeMillis() / 1000L;
                     for (String segment : segments) {
                         org.json.JSONObject master = getOptionLotMaster(segment);
@@ -1006,7 +1012,7 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                             row.put("segment", segment);
                             row.put("underlying", item.optString("underSym", ""));
                             row.put("underlyingFytoken", item.optString("underFyTok", ""));
-                            row.put("underlyingSymbol", resolveUnderlyingTicker(segment, item));
+                            row.put("underlyingSymbol", resolveUnderlyingTicker(segment, item, underlyingByToken));
                             row.put("expiry", expiry);
                             row.put("strike", strike);
                             row.put("type", type);
