@@ -20,14 +20,14 @@ jobs:
           const scriptTag = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
           let match, count = 0;
           while ((match = scriptTag.exec(html))) {
-            if (/\\btype\\s*=\\s*["']application\\/json["']/i.test(match[1])) continue;
+            if (/\btype\s*=\s*["']application\/json["']/i.test(match[1])) continue;
             count++;
             const file = 'inline-script-' + count + '.js';
             try {
               new vm.Script(match[2], { filename: file });
             } catch (error) {
               const stack = String(error.stack || error);
-              const lines = stack.split('\\n');
+              const lines = stack.split('\n');
               const at = lines.findIndex(line => line.includes(file + ':'));
               const sourceLine = at >= 0 ? lines[at + 1] || '' : '';
               const caretLine = at >= 0 ? lines[at + 2] || '' : '';
