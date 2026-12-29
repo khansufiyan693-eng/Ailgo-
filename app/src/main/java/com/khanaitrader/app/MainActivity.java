@@ -928,11 +928,11 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
         public void getOptionUniverse(String requestId) {
             if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
             executor.execute(() -> {
-                org.json.JSONArray rows = new org.json.JSONArray();
-                org.json.JSONObject response = new org.json.JSONObject();
-                String[] segments = {"NSE_FO", "BSE_FO", "MCX_COM"};
-                long now = System.currentTimeMillis() / 1000L;
+                String payload;
                 try {
+                    org.json.JSONArray rows = new org.json.JSONArray();
+                    String[] segments = {"NSE_FO", "BSE_FO", "MCX_COM"};
+                    long now = System.currentTimeMillis() / 1000L;
                     for (String segment : segments) {
                         org.json.JSONObject master = getOptionLotMaster(segment);
                         java.util.Iterator<String> keys = master.keys();
@@ -961,24 +961,25 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                             rows.put(row);
                         }
                     }
+                    org.json.JSONObject response = new org.json.JSONObject();
                     response.put("s", "ok");
                     response.put("rows", rows);
                     response.put("receivedAt", System.currentTimeMillis());
+                    payload = response.toString();
                 } catch (Exception error) {
-                    response = new org.json.JSONObject();
-                    response.put("s", "error");
-                    response.put("message", "FYERS option universe could not be loaded");
+                    android.util.Log.w("KHAN_FYERS", "FYERS option universe load failed", error);
+                    payload = "{\\"s\\":\\"error\\",\\"message\\":\\"FYERS option universe could not be loaded\\"}";
                 }
-                final String payload = response.toString();
+                final String safePayload = payload;
                 runOnUiThread(() -> {
                     if (webView != null && !isFinishing() && !isDestroyed()) webView.evaluateJavascript(
                         "window.onKhanFyersOptionUniverse&&window.onKhanFyersOptionUniverse(" +
-                        org.json.JSONObject.quote(requestId) + "," + org.json.JSONObject.quote(payload) + ")", null);
+                        org.json.JSONObject.quote(requestId) + "," + org.json.JSONObject.quote(safePayload) + ")", null);
                 });
             });
         }
 
-@JavascriptInterface
+        @JavascriptInterface
         public void getOptionChain(String symbol, String strikeCount, String expiry, String requestId) {
                 if (symbol == null || !symbol.matches("(NSE:[A-Z0-9&._-]+-(INDEX|EQ)|BSE:[A-Z0-9&._-]+(-INDEX|-[A-Z]))") ||
                     strikeCount == null || !strikeCount.matches("[1-2]?[0-9]|50") ||
