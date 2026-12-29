@@ -2939,11 +2939,11 @@ function khanAiEvaluateTrade({entry,target,stop,qty,product,capital,quote,indica
   if(risk>capital*KHAN_AI_RULES.maxRiskPerTradePct/100) return {ok:false,reason:"AI BUY BLOCKED: stop-loss risk exceeds 1% of available paper capital."};
   return {ok:true,score,netProfit,risk,rewardRisk,charges};
 }
-function id(){const [khanTheme,setKhanTheme]=z.useState(()=>{try{return localStorage.getItem("khan_ai_trader_theme")||"system"}catch(e){return"system"}});z.useEffect(()=>{const media=window.matchMedia("(prefers-color-scheme: dark)");const apply=()=>{const effective=khanTheme==="system"?(media.matches?"dark":"light"):khanTheme;document.documentElement.setAttribute("data-khan-theme",effective);document.documentElement.setAttribute("data-khan-theme-choice",khanTheme);const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",effective==="dark"?"#111827":"#f4f7fb")};apply();if(media.addEventListener)media.addEventListener("change",apply);else if(media.addListener)media.addListener(apply);return()=>{if(media.removeEventListener)media.removeEventListener("change",apply);else if(media.removeListener)media.removeListener(apply)}},[khanTheme]);let[n,u]=z.useState("English"),[l,r]=z.useState("HOME"),[f,setScreenState]=z.useState("main"),navStackRef=z.useRef({stack:[],current:"main"}),o=(next)=>{let target=typeof next==="function"?next(navStackRef.current.current):next;if(target!==navStackRef.current.current){navStackRef.current.stack.push(navStackRef.current.current);navStackRef.current.current=target;}window.__KHAN_NAV_STACK__=navStackRef.current;window.__KHAN_SET_SCREEN__=setScreenState;setScreenState(target)},[d,g]=z.useState(null),[k,E]=z.useState(null),[Q,N]=z.useState(0),[$,R]=z.useState(null),[B,G]=z.useState("BUY"),[O,m]=z.useState(""),[a,h]=z.useState(""),[U,X]=z.useState("LIMIT"),[M,D]=z.useState("CARRY FORWARD"),[P,nn]=z.useState(!1),[L,cu]=z.useState(!1),[Vu,Mu]=z.useState(""),[ml,du]=z.useState(""),[sl,en]=z.useState(!1),[Ln,hl]=z.useState(!1),[dd,Ki]=z.useState("Manual"),[lk,PE]=z.useState(null),[ek,AE]=z.useState(null),[zn,Dr]=z.useState(s[6]),[qE,LE]=z.useState(XE),[jl,Ye]=z.useState(""),[Mr,rk]=z.useState("Name"),[nl,nu]=z.useState(()=>an()?.balance??50000),[uu,pn]=z.useState(()=>an()?.orders??[]),[Qn,mn]=z.useState(()=>an()?.positions??[]),[Nf,tk]=z.useState(()=>an()?.holdings??[]),[Iu,Ce]=z.useState(()=>{let saved=an()?.watchlists;return Array.isArray(saved)&&saved.length?saved.slice(0,5):[{id:"w1",name:"My Watchlist 1",symbols:[]} ]}),[xl,Fi]=z.useState("w1"),[watchSegment,setWatchSegment]=z.useState("All"),[watchExchange,setWatchExchange]=z.useState("All"),[watchAddSearch,setWatchAddSearch]=z.useState(""),[watchEditMode,setWatchEditMode]=z.useState(false),[symbolMasterVersion,setSymbolMasterVersion]=z.useState(0),[De,fk]=z.useState("All"),[Xi,Uu]=z.useState("ORDERS"),[ok,vd]=z.useState("Overview"),[Zi,Bi]=z.useState("1D"),[Ji,Gi]=z.useState(!1),[OE,yE]=z.useState("F&O"),[Ir,gd]=z.useState("Trade"),[vu,ik]=z.useState("NIFTY"),[ul,ck]=z.useState(null),[Wi,dk]=z.useState("main"),[TE,vk]=z.useState("main"),[Yi,gk]=z.useState("5m"),[kd,_d]=z.useState(!1),[Ci,ad]=z.useState("candles"),[wf,kk]=z.useState(!1),[ne,Ed]=z.useState("None"),[$l,zd]=z.useState("None"),[Qf,pd]=z.useState(!0),[Di,Mi]=z.useState(!1),[Hf,Ii]=z.useState(""),[md,_k]=z.useState(0),[hd,ak]=z.useState("1D"),[$d,Nd]=z.useState(!1),[Pi,Ek]=z.useState("% log auto"),[wd,Ai]=z.useState(!1),[SE,zk]=z.useState(""),[bE,pk]=z.useState(""),[sE,jE]=z.useState(""),[xE,nz]=z.useState(""),[uz,lz]=z.useState(!1),[ez,rz]=z.useState("CALL"),[tz,fz]=z.useState(""),[gu,mk]=z.useState("BUY"),[qi,Qd]=z.useState("1"),[Li,Hd]=z.useState(""),[Oi,Vd]=z.useState(""),[yi,Ud]=z.useState(""),[hk,Rd]=z.useState("Limit"),[Pr,Vf]=z.useState("Delivery"),[oz,iz]=z.useState("Manual — No Algo"),[Me,Kd]=z.useState("NSE"),[Ar,Uf]=z.useState("Delivery"),[Fd,Xd]=z.useState("MARKET"),[Ti,Zd]=z.useState(!1),[Bd,Rf]=z.useState(!1),[cz,$k]=z.useState(!1),[dz,Nk]=z.useState(!1),[wk,Qk]=z.useState("0"),[vz,Hk]=z.useState(!1),[Vk,Uk]=z.useState(!0),[Jd,Gd]=z.useState(!1),[Si,Wd]=z.useState(""),[Rk,Yd]=z.useState(null),[Cd,Dd]=z.useState(""),[Md,Kf]=z.useState(null),[Ie,Ff]=z.useState(""),[Pe,Xf]=z.useState(""),[bi,si]=z.useState(""),[gz,kz]=z.useState("500"),[_z,az]=z.useState(10),[Id,ji]=z.useState(""),[Ez,zz]=z.useState(!0),[ku,Zf]=z.useState("Stocks"),[xi,Bf]=z.useState(0),[ue,n0]=z.useState("Gainers"),[Ae,Pu]=z.useState(null),[Pd,Kk]=z.useState("100000"),[Ad,Fk]=z.useState(""),[qe,qd]=z.useState("mywatchlist"),[Le,Ld]=z.useState("Overview"),[le,Od]=z.useState(""),[Au,Xk]=z.useState("CALL"),[Nl,Zk]=z.useState("NIFTY"),[wl,Bk]=z.useState(""),[u0,l0]=z.useState(!1),[yd,Td]=z.useState(!1),[e0,ee]=z.useState([]),[S,r0]=z.useState(null),[Jn,Jf]=z.useState(null),[Gf,re]=z.useState(0),[t0,f0]=z.useState(null),liveMoverRows=khanLiveMoverRows(),liveGainers=liveMoverRows.filter(v=>v.up).sort((a,b)=>b.pct-a.pct).slice(0,5),liveLosers=liveMoverRows.filter(v=>!v.up).sort((a,b)=>a.pct-b.pct).slice(0,5),liveAll=liveMoverRows.slice().sort((a,b)=>Math.abs(b.pct)-Math.abs(a.pct)).slice(0,10),Sd=ue==="Gainers"?liveGainers:ue==="Losers"?liveLosers:ue==="Active by Volume"?liveMoverRows.slice().sort((a,b)=>(b.volume||0)-(a.volume||0)).slice(0,10):ue==="Active by Value"?liveMoverRows.slice().sort((a,b)=>(b.value||0)-(a.value||0)).slice(0,10):liveAll,bd=z.useMemo(()=>{let e=jl.trim().toLowerCase();if(!e)return[];let c=new Set;return liveMoverRows.filter((v)=>{if(c.has(v.s))return!1;return c.add(v.s),(v.s+v.logo).toLowerCase().includes(e)})},[jl,xi]),V=(e)=>{ji(e),setTimeout(()=>ji(""),3200)},o0=()=>{r("ACCOUNT"),o("main"),Pu(null),V("Account opened — paper funds only."),window.scrollTo({top:0})},[rn,Jk]=z.useState("NIFTY"),[sd,Gk]=z.useState(()=>an()?.algoCapital??"0"),[niftyAllocInput,setNiftyAllocInput]=z.useState(()=>String(an()?.algoCapital??"0")),[Hn,Wk]=z.useState(()=>["NIFTY","BANKNIFTY","SENSEX"]),[pz,mz]=z.useState(["NIFTY","SENSEX","BANKNIFTY"]),[hz,$z]=z.useState(1),[Wf,i0]=z.useState(()=>an()?.algoLots??"1"),[Nz,wz]=z.useState(""),Oe=Math.max(1,Number(Wf)||1),jd=(e)=>i0(String(Math.max(1,Math.floor(e)||1))),allocateNiftyBudget=()=>{let current=Number(sd)||0,target=Number(niftyAllocInput);if(!Number.isFinite(target)||target<0)return V("Enter a valid NIFTY budget.");let delta=target-current;if(delta>nl)return V("Main paper balance is insufficient for this allocation.");nu(v=>v-delta);Gk(String(target));V("NIFTY budget updated. Funds moved from/to Main Balance.")},[ye,Yk]=z.useState(!0),[_u,c0]=z.useState(!1),[Ck,qr]=z.useState("NIFTY Algo • separate budget • no BUY until a live FYERS option contract and signal are verified."),[qu,Yf]=z.useState(()=>an()?.algoTrades??[]),[Cf,xd]=z.useState(0),d0=Number(nl)||0,Lr=d0>0,v0=(e)=>e==="CRUDE OIL"?"CRUDEOIL":e,Te=(e)=>{let c=pl[v0(e)];if(c)return c.lot;let v=s.find((_)=>_.s===v0(e));return v?v.lot:65},Dk=(e,c,v)=>`${e} ${c} ${v==="CALL"?"CE":"PE"}`,selectBestAlgoOption=(batch)=>{
- const picks=[];
- ["NIFTY","BANKNIFTY","FINNIFTY","MIDCPNIFTY","SENSEX"].forEach(index=>{
-  const snap=batch&&batch.results&&batch.results[index];if(!snap)return;
-  const under=khanQuoteForSymbol(snap.symbol);if(!under)return;
+function id(){const [algo1Mode,setAlgo1Mode]=z.useState("AUTO"),[algo1Search,setAlgo1Search]=z.useState(""),[algo1Selected,setAlgo1Selected]=z.useState("");const [khanTheme,setKhanTheme]=z.useState(()=>{try{return localStorage.getItem("khan_ai_trader_theme")||"system"}catch(e){return"system"}});z.useEffect(()=>{const media=window.matchMedia("(prefers-color-scheme: dark)");const apply=()=>{const effective=khanTheme==="system"?(media.matches?"dark":"light"):khanTheme;document.documentElement.setAttribute("data-khan-theme",effective);document.documentElement.setAttribute("data-khan-theme-choice",khanTheme);const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",effective==="dark"?"#111827":"#f4f7fb")};apply();if(media.addEventListener)media.addEventListener("change",apply);else if(media.addListener)media.addListener(apply);return()=>{if(media.removeEventListener)media.removeEventListener("change",apply);else if(media.removeListener)media.removeListener(apply)}},[khanTheme]);let[n,u]=z.useState("English"),[l,r]=z.useState("HOME"),[f,setScreenState]=z.useState("main"),navStackRef=z.useRef({stack:[],current:"main"}),o=(next)=>{let target=typeof next==="function"?next(navStackRef.current.current):next;if(target!==navStackRef.current.current){navStackRef.current.stack.push(navStackRef.current.current);navStackRef.current.current=target;}window.__KHAN_NAV_STACK__=navStackRef.current;window.__KHAN_SET_SCREEN__=setScreenState;setScreenState(target)},[d,g]=z.useState(null),[k,E]=z.useState(null),[Q,N]=z.useState(0),[$,R]=z.useState(null),[B,G]=z.useState("BUY"),[O,m]=z.useState(""),[a,h]=z.useState(""),[U,X]=z.useState("LIMIT"),[M,D]=z.useState("CARRY FORWARD"),[P,nn]=z.useState(!1),[L,cu]=z.useState(!1),[Vu,Mu]=z.useState(""),[ml,du]=z.useState(""),[sl,en]=z.useState(!1),[Ln,hl]=z.useState(!1),[dd,Ki]=z.useState("Manual"),[lk,PE]=z.useState(null),[ek,AE]=z.useState(null),[zn,Dr]=z.useState(s[6]),[qE,LE]=z.useState(XE),[jl,Ye]=z.useState(""),[Mr,rk]=z.useState("Name"),[nl,nu]=z.useState(()=>an()?.balance??50000),[uu,pn]=z.useState(()=>an()?.orders??[]),[Qn,mn]=z.useState(()=>an()?.positions??[]),[Nf,tk]=z.useState(()=>an()?.holdings??[]),[Iu,Ce]=z.useState(()=>{let saved=an()?.watchlists;return Array.isArray(saved)&&saved.length?saved.slice(0,5):[{id:"w1",name:"My Watchlist 1",symbols:[]} ]}),[xl,Fi]=z.useState("w1"),[watchSegment,setWatchSegment]=z.useState("All"),[watchExchange,setWatchExchange]=z.useState("All"),[watchAddSearch,setWatchAddSearch]=z.useState(""),[watchEditMode,setWatchEditMode]=z.useState(false),[symbolMasterVersion,setSymbolMasterVersion]=z.useState(0),[De,fk]=z.useState("All"),[Xi,Uu]=z.useState("ORDERS"),[ok,vd]=z.useState("Overview"),[Zi,Bi]=z.useState("1D"),[Ji,Gi]=z.useState(!1),[OE,yE]=z.useState("F&O"),[Ir,gd]=z.useState("Trade"),[vu,ik]=z.useState("NIFTY"),[ul,ck]=z.useState(null),[Wi,dk]=z.useState("main"),[TE,vk]=z.useState("main"),[Yi,gk]=z.useState("5m"),[kd,_d]=z.useState(!1),[Ci,ad]=z.useState("candles"),[wf,kk]=z.useState(!1),[ne,Ed]=z.useState("None"),[$l,zd]=z.useState("None"),[Qf,pd]=z.useState(!0),[Di,Mi]=z.useState(!1),[Hf,Ii]=z.useState(""),[md,_k]=z.useState(0),[hd,ak]=z.useState("1D"),[$d,Nd]=z.useState(!1),[Pi,Ek]=z.useState("% log auto"),[wd,Ai]=z.useState(!1),[SE,zk]=z.useState(""),[bE,pk]=z.useState(""),[sE,jE]=z.useState(""),[xE,nz]=z.useState(""),[uz,lz]=z.useState(!1),[ez,rz]=z.useState("CALL"),[tz,fz]=z.useState(""),[gu,mk]=z.useState("BUY"),[qi,Qd]=z.useState("1"),[Li,Hd]=z.useState(""),[Oi,Vd]=z.useState(""),[yi,Ud]=z.useState(""),[hk,Rd]=z.useState("Limit"),[Pr,Vf]=z.useState("Delivery"),[oz,iz]=z.useState("Manual — No Algo"),[Me,Kd]=z.useState("NSE"),[Ar,Uf]=z.useState("Delivery"),[Fd,Xd]=z.useState("MARKET"),[Ti,Zd]=z.useState(!1),[Bd,Rf]=z.useState(!1),[cz,$k]=z.useState(!1),[dz,Nk]=z.useState(!1),[wk,Qk]=z.useState("0"),[vz,Hk]=z.useState(!1),[Vk,Uk]=z.useState(!0),[Jd,Gd]=z.useState(!1),[Si,Wd]=z.useState(""),[Rk,Yd]=z.useState(null),[Cd,Dd]=z.useState(""),[Md,Kf]=z.useState(null),[Ie,Ff]=z.useState(""),[Pe,Xf]=z.useState(""),[bi,si]=z.useState(""),[gz,kz]=z.useState("500"),[_z,az]=z.useState(10),[Id,ji]=z.useState(""),[Ez,zz]=z.useState(!0),[ku,Zf]=z.useState("Stocks"),[xi,Bf]=z.useState(0),[ue,n0]=z.useState("Gainers"),[Ae,Pu]=z.useState(null),[Pd,Kk]=z.useState("100000"),[Ad,Fk]=z.useState(""),[qe,qd]=z.useState("mywatchlist"),[Le,Ld]=z.useState("Overview"),[le,Od]=z.useState(""),[Au,Xk]=z.useState("CALL"),[Nl,Zk]=z.useState("NIFTY"),[wl,Bk]=z.useState(""),[u0,l0]=z.useState(!1),[yd,Td]=z.useState(!1),[e0,ee]=z.useState([]),[S,r0]=z.useState(null),[Jn,Jf]=z.useState(null),[Gf,re]=z.useState(0),[t0,f0]=z.useState(null),liveMoverRows=khanLiveMoverRows(),liveGainers=liveMoverRows.filter(v=>v.up).sort((a,b)=>b.pct-a.pct).slice(0,5),liveLosers=liveMoverRows.filter(v=>!v.up).sort((a,b)=>a.pct-b.pct).slice(0,5),liveAll=liveMoverRows.slice().sort((a,b)=>Math.abs(b.pct)-Math.abs(a.pct)).slice(0,10),Sd=ue==="Gainers"?liveGainers:ue==="Losers"?liveLosers:ue==="Active by Volume"?liveMoverRows.slice().sort((a,b)=>(b.volume||0)-(a.volume||0)).slice(0,10):ue==="Active by Value"?liveMoverRows.slice().sort((a,b)=>(b.value||0)-(a.value||0)).slice(0,10):liveAll,bd=z.useMemo(()=>{let e=jl.trim().toLowerCase();if(!e)return[];let c=new Set;return liveMoverRows.filter((v)=>{if(c.has(v.s))return!1;return c.add(v.s),(v.s+v.logo).toLowerCase().includes(e)})},[jl,xi]),V=(e)=>{ji(e),setTimeout(()=>ji(""),3200)},o0=()=>{r("ACCOUNT"),o("main"),Pu(null),V("Account opened — paper funds only."),window.scrollTo({top:0})},[rn,Jk]=z.useState("NIFTY"),[sd,Gk]=z.useState(()=>an()?.algoCapital??"0"),[niftyAllocInput,setNiftyAllocInput]=z.useState(()=>String(an()?.algoCapital??"0")),[Hn,Wk]=z.useState(()=>["NIFTY","BANKNIFTY","SENSEX"]),[pz,mz]=z.useState(["NIFTY","SENSEX","BANKNIFTY"]),[hz,$z]=z.useState(1),[Wf,i0]=z.useState(()=>an()?.algoLots??"1"),[Nz,wz]=z.useState(""),Oe=Math.max(1,Number(Wf)||1),jd=(e)=>i0(String(Math.max(1,Math.floor(e)||1))),allocateNiftyBudget=()=>{let current=Number(sd)||0,target=Number(niftyAllocInput);if(!Number.isFinite(target)||target<0)return V("Enter a valid NIFTY budget.");let delta=target-current;if(delta>nl)return V("Main paper balance is insufficient for this allocation.");nu(v=>v-delta);Gk(String(target));V("NIFTY budget updated. Funds moved from/to Main Balance.")},[ye,Yk]=z.useState(!0),[_u,c0]=z.useState(!1),[Ck,qr]=z.useState("NIFTY Algo • separate budget • no BUY until a live FYERS option contract and signal are verified."),[qu,Yf]=z.useState(()=>an()?.algoTrades??[]),[Cf,xd]=z.useState(0),d0=Number(nl)||0,Lr=d0>0,v0=(e)=>e==="CRUDE OIL"?"CRUDEOIL":e,Te=(e)=>{let c=pl[v0(e)];if(c)return c.lot;let v=s.find((_)=>_.s===v0(e));return v?v.lot:65},Dk=(e,c,v)=>`${e} ${c} ${v==="CALL"?"CE":"PE"}`,selectBestAlgoOption=(batch)=>{
+ const picks=[],resultKeys=Object.keys(batch&&batch.results||{});
+ resultKeys.forEach(key=>{
+  const snap=batch.results[key],under=khanQuoteForSymbol(snap.symbol);
+  if(!snap||!under)return;
   const spot=Number(under.lp),change=Number(under.ch),changePct=Number(under.chp),open=Number(under.open);
   if(!(spot>0)||!Number.isFinite(change)||change===0||!(open>0))return;
   const wanted=change>0?"CE":"PE";
@@ -2951,54 +2951,72 @@ function id(){const [khanTheme,setKhanTheme]=z.useState(()=>{try{return localSto
   const strikes=[...new Set(rows.map(x=>Number(x.strike_price)).filter(x=>x>0))].sort((a,b)=>a-b);
   if(!strikes.length)return;
   const atm=strikes.reduce((a,b)=>Math.abs(b-spot)<Math.abs(a-spot)?b:a,strikes[0]);
-  const gaps=strikes.slice(1).map((x,i)=>x-strikes[i]).filter(x=>x>0).sort((a,b)=>a-b);
-  const step=gaps.length?gaps[0]:Infinity;
+  const gaps=strikes.slice(1).map((x,i)=>x-strikes[i]).filter(x=>x>0).sort((a,b)=>a-b),step=gaps.length?gaps[0]:Infinity;
   rows.forEach(row=>{
    const strike=Number(row.strike_price),price=Number(row.ltp),volume=Number(row.volume),oi=Number(row.oi),symbol=String(row.symbol||"");
-   const bid=Number(row.bid),ask=Number(row.ask),spread=ask-bid;if(!symbol||!(price>0)||!(volume>0)||!(oi>0)||!(Number(row.ltpch)>0)||!(bid>0)||!(ask>=bid)||spread/price>0.02)return;
-   const distance=Number.isFinite(step)?Math.abs(strike-atm)/step:Math.abs(strike-atm);
-   if(distance>2)return;
+   const bid=Number(row.bid),ask=Number(row.ask),spread=ask-bid,distance=Number.isFinite(step)?Math.abs(strike-atm)/step:Math.abs(strike-atm);
+   if(!symbol||!(price>0)||!(volume>0)||!(oi>0)||!(bid>0)||!(ask>bid)||spread<0||spread/price>0.02||distance>2)return;
    const bullish=change>0,priceAction=bullish?spot>open:spot<open,marketRegime=bullish?changePct>0:changePct<0;
-   const score=25+20+20+(priceAction?25:0)+(marketRegime?10:0);
+   const momentum=Number(row.ltpch)>0,score=20+20+20+(priceAction?25:0)+(marketRegime?10:0)+(momentum?5:0);
    if(score<80)return;
-   picks.push({index,strike,type:wanted==="CE"?"CALL":"PUT",symbol,price,volume,oi,distance,score,snapshot:snap});
+   picks.push({index:String(snap.underlying||snap.symbol),underlyingSymbol:snap.symbol,strike,type:wanted==="CE"?"CALL":"PUT",symbol,price,volume,oi,distance,score,snapshot:snap,segment:snap.segment||""});
   });
  });
  picks.sort((a,b)=>b.score-a.score||a.distance-b.distance||b.volume-a.volume||b.oi-a.oi);
- if(!picks.length){V("FYERS option chain received, but no fresh directional contract passed OI, volume and price-action checks.");return false;}
+ if(!picks.length){V("FYERS scanned available option underlyings; no contract passed fresh quote, spread, OI, volume and price-action checks. No BUY.");return false;}
  const best=picks[0],bridge=window.KHAN_FYERS;
+ if(!bridge||typeof bridge.getOptionLotSize!=="function"){V("FYERS official lot-size service unavailable. Algo 1 BUY blocked.");return false;}
  window.KHAN_ACTIVE_OPTION_SYMBOLS=[...qu.filter(x=>x.status==="OPEN"&&x.contractSymbol).map(x=>x.contractSymbol),best.symbol];
- if(!bridge||typeof bridge.getOptionLotSize!=="function"){V("FYERS official lot-size service is unavailable. Algo 1 BUY remains blocked.");return false;}
- window.KHAN_FYERS_OPTION_CHAIN_DATA=best.snapshot;
- window.KHAN_FYERS_SELECTED_OPTION=null;
- const lotRequestId="algo-auto-lot-"+Date.now();window.KHAN_PENDING_ALGO_OPTION={index:best.index,underlyingSymbol:best.snapshot.symbol,strike:best.strike,type:best.type,symbol:best.symbol,price:best.price,timestamp:best.snapshot.receivedAt,expiry:best.snapshot.expiry||"",mode:"PAPER_ONLY",requestedAt:Date.now(),requestId:lotRequestId};
- khanSubscribeSymbol(best.symbol);
- bridge.getOptionLotSize(best.symbol,lotRequestId);
- V("AI selected "+best.index+" "+best.strike+" "+(best.type==="CALL"?"CE":"PE")+"; verifying official FYERS lot size before any paper BUY.");
+ window.KHAN_FYERS_OPTION_CHAIN_DATA=best.snapshot;window.KHAN_FYERS_SELECTED_OPTION=null;
+ const lotRequestId="algo-auto-lot-"+Date.now();
+ window.KHAN_PENDING_ALGO_OPTION={index:best.index,underlyingSymbol:best.underlyingSymbol,strike:best.strike,type:best.type,symbol:best.symbol,price:best.price,timestamp:best.snapshot.receivedAt,expiry:best.snapshot.expiry||"",mode:"PAPER_ONLY",requestedAt:Date.now(),requestId:lotRequestId};
+ khanSubscribeSymbol(best.symbol);bridge.getOptionLotSize(best.symbol,lotRequestId);
+ V("AI selected "+best.index+" "+best.strike+" "+(best.type==="CALL"?"CE":"PE")+"; verifying FYERS lot size.");
  return true;
+},
+requestAlgoOptionUniverse=()=>{
+ const bridge=window.KHAN_FYERS,now=Date.now();
+ if(!bridge||!bridge.hasToken||!bridge.hasToken()||typeof bridge.getOptionUniverse!=="function"){V("Today's FYERS token is required to load the active option universe.");return false;}
+ if(window.__KHAN_OPTION_UNIVERSE_LOADING&&now-window.__KHAN_OPTION_UNIVERSE_LOADING<30000)return false;
+ window.__KHAN_OPTION_UNIVERSE_LOADING=now;const id="khan_opt_universe_"+now;
+ bridge.getOptionUniverse(id);V("Loading active FYERS NSE, BSE and MCX option contracts…");return true;
 },
 requestAlgoOptionChains=()=>{
  const bridge=window.KHAN_FYERS,now=Date.now(),old=window.__KHAN_ALGO_CHAIN_BATCH;
- if(khanIndiaMinutes()>=15*60+10){V("NIFTY Algo: no new option-chain scan after 3:10 PM.");return false;}if(!khanMarketSessionOpen()){if(!window.__KHAN_ALGO_CHAIN_CLOSED_AT||now-window.__KHAN_ALGO_CHAIN_CLOSED_AT>30000){window.__KHAN_ALGO_CHAIN_CLOSED_AT=now;V("NIFTY Algo: market session is closed. No option-chain scan or paper BUY.");}return false;}
- if(!bridge||!bridge.hasToken||!bridge.hasToken()||typeof bridge.getOptionChain!=="function"){if(!window.__KHAN_ALGO_CHAIN_NO_TOKEN_AT||now-window.__KHAN_ALGO_CHAIN_NO_TOKEN_AT>30000){window.__KHAN_ALGO_CHAIN_NO_TOKEN_AT=now;V("Import today's FYERS token to scan NIFTY, BANK NIFTY and SENSEX option chains.");}return false;}
+ if(khanIndiaMinutes()>=15*60+10){V("Algo 1: no new option-chain scan after 3:10 PM.");return false;}
+ if(!khanMarketSessionOpen()){V("Algo 1: market closed. No scan or paper BUY.");return false;}
+ if(!bridge||!bridge.hasToken||!bridge.hasToken()||typeof bridge.getOptionChain!=="function"){V("Import today's FYERS token to scan active option contracts.");return false;}
  if(window.KHAN_PENDING_ALGO_OPTION)return false;
- if(old&&now-Number(old.requestedAt)<30000)return false;
- const batchId="khan_algo_chain_"+now,items=[
-  {index:"NIFTY",symbol:"NSE:NIFTY50-INDEX"},
-  {index:"BANKNIFTY",symbol:"NSE:NIFTYBANK-INDEX"},
-  {index:"FINNIFTY",symbol:"NSE:FINNIFTY-INDEX"},
-  {index:"MIDCPNIFTY",symbol:"NSE:MIDCPNIFTY-INDEX"},
-  {index:"SENSEX",symbol:"BSE:SENSEX-INDEX"}
- ];
+ if(old&&now-Number(old.requestedAt)<60000)return false;
+ const universe=window.KHAN_OPTION_UNIVERSE||[];
+ if(!universe.length){requestAlgoOptionUniverse();return false;}
+ const underlyings=[...new Map(universe.filter(x=>x&&x.underlyingSymbol&&/^(NSE|BSE|MCX):/.test(x.underlyingSymbol)).map(x=>[x.underlyingSymbol,{index:x.underlying||x.underlyingSymbol,symbol:x.underlyingSymbol,segment:x.segment}])).values()];
+ if(!underlyings.length){V("FYERS Symbol Master has no resolvable option underlyings. Auto BUY remains blocked.");return false;}
+ const cursor=Number(window.__KHAN_ALGO_SCAN_CURSOR||0),items=underlyings.slice(cursor,cursor+40).concat(underlyings.slice(0,Math.max(0,cursor+40-underlyings.length)));
+ window.__KHAN_ALGO_SCAN_CURSOR=(cursor+items.length)%underlyings.length;
+ const batchId="khan_algo_chain_"+now;
  window.__KHAN_OPTION_CHAIN_REQUESTS=window.__KHAN_OPTION_CHAIN_REQUESTS||{};
  window.__KHAN_ALGO_CHAIN_BATCH={id:batchId,requestedAt:now,expected:items.length,done:0,results:{},errors:[]};
- items.forEach(item=>{
-  const requestId="khan_oc_"+item.index.toLowerCase()+"_"+now;
+ items.forEach((item,index)=>{
+  const requestId="khan_oc_"+String(index)+"_"+now;
   window.__KHAN_OPTION_CHAIN_REQUESTS[requestId]={...item,batch:true,batchId};
-  bridge.getOptionChain(item.symbol,"10","",requestId);
+  khanSubscribeSymbol(item.symbol);
+  setTimeout(()=>{try{bridge.getOptionChain(item.symbol,"10","",requestId)}catch(error){const batch=window.__KHAN_ALGO_CHAIN_BATCH;if(batch&&batch.id===batchId){batch.done++;batch.errors.push(item.symbol+": request failed");if(batch.done>=batch.expected)selectBestAlgoOption(batch);}}},index*1200);
  });
- V("AI is scanning fresh FYERS option chains for NIFTY, BANK NIFTY and SENSEX.");
+ V("AI is rotating through "+underlyings.length+" active FYERS option underlyings; this scan checks up to 40 per cycle within API limits.");
  return true;
+},
+selectAlgoManualOption=(row)=>{
+ const bridge=window.KHAN_FYERS,now=Date.now();
+ if(!row||!row.symbol||!row.underlyingSymbol){V("This contract has no verified underlying mapping in FYERS Symbol Master.");return false;}
+ if(!bridge||!bridge.hasToken||!bridge.hasToken()||typeof bridge.getOptionChain!=="function"){V("Today's FYERS token is required for manual option selection.");return false;}
+ if(!khanMarketSessionOpen()){V("Market is closed. Manual contract can be selected, but no BUY is allowed.");return false;}
+ const id="khan_manual_chain_"+now,under=row.underlyingSymbol;
+ window.KHAN_PENDING_ALGO_OPTION={manual:true,index:row.underlying||under,underlyingSymbol:under,strike:Number(row.strike),type:row.type==="CE"?"CALL":"PUT",symbol:row.symbol,price:0,lotSize:Number(row.lotSize),expiry:String(row.expiry||""),segment:row.segment,mode:"PAPER_ONLY",requestedAt:now,requestId:id};
+ window.__KHAN_OPTION_CHAIN_REQUESTS=window.__KHAN_OPTION_CHAIN_REQUESTS||{};
+ window.__KHAN_OPTION_CHAIN_REQUESTS[id]={manual:true,index:row.underlying||under,symbol:under,expiry:String(row.expiry||"")};
+ khanSubscribeSymbol(under);bridge.getOptionChain(under,"10",String(row.expiry||""),id);
+ V("Loading exact manual contract from FYERS option chain: "+row.symbol);return true;
 },
 Df=()=>{
  const capital=Number(sd)||0,sel=window.KHAN_FYERS_SELECTED_OPTION,raw=window.KHAN_FYERS_OPTION_CHAIN_DATA;
@@ -3054,7 +3072,15 @@ window.onKhanFyersOptionChain=function(id,body){
    if(batch&&batch.id===meta.batchId){batch.results[meta.index]=snap;batch.done++;if(batch.done>=batch.expected){batch.completedAt=Date.now();selectBestAlgoOption(batch);}}
   }else{
    window.KHAN_FYERS_OPTION_CHAIN_DATA=snap;setChainVersion(v=>v+1);
-   V("FYERS Option Chain loaded • "+meta.index+" • "+rows.filter(x=>x.option_type==="CE"||x.option_type==="PE").length+" option rows.");
+   if(meta.manual){
+    const pending=window.KHAN_PENDING_ALGO_OPTION;
+    const selected=pending&&rows.find(x=>String(x.symbol||"")===pending.symbol&&Number(x.strike_price)===Number(pending.strike)&&String(x.option_type||"").toUpperCase()===(pending.type==="CALL"?"CE":"PE"));
+    if(!selected){window.KHAN_PENDING_ALGO_OPTION=null;V("Manual contract is not present in the selected FYERS expiry chain. No BUY.");return;}
+    const lotRequestId="algo-manual-lot-"+Date.now();pending.requestId=lotRequestId;pending.expiry=snap.expiry||pending.expiry;pending.price=Number(selected.ltp);window.KHAN_PENDING_ALGO_OPTION=pending;
+    if(!window.KHAN_FYERS||typeof window.KHAN_FYERS.getOptionLotSize!=="function"){window.KHAN_PENDING_ALGO_OPTION=null;V("FYERS lot-size verification unavailable. No BUY.");return;}
+    khanSubscribeSymbol(pending.symbol);window.KHAN_FYERS.getOptionLotSize(pending.symbol,lotRequestId);
+    V("Manual FYERS contract verified in option chain. Checking official lot size…");
+   }else V("FYERS Option Chain loaded • "+meta.index+" • "+rows.filter(x=>x.option_type==="CE"||x.option_type==="PE").length+" option rows.");
   }
  }catch(e){
   const batch=meta.batch&&window.__KHAN_ALGO_CHAIN_BATCH;
