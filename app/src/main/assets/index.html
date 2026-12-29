@@ -2971,7 +2971,7 @@ function id(){const [khanTheme,setKhanTheme]=z.useState(()=>{try{return localSto
  if(!bridge||typeof bridge.getOptionLotSize!=="function"){V("FYERS official lot-size service is unavailable. Algo 1 BUY remains blocked.");return false;}
  window.KHAN_FYERS_OPTION_CHAIN_DATA=best.snapshot;
  window.KHAN_FYERS_SELECTED_OPTION=null;
- const lotRequestId="algo-auto-lot-"+Date.now();window.KHAN_PENDING_ALGO_OPTION={index:best.index,strike:best.strike,type:best.type,symbol:best.symbol,price:best.price,timestamp:best.snapshot.receivedAt,expiry:best.snapshot.expiry||"",mode:"PAPER_ONLY",requestedAt:Date.now(),requestId:lotRequestId};
+ const lotRequestId="algo-auto-lot-"+Date.now();window.KHAN_PENDING_ALGO_OPTION={index:best.index,underlyingSymbol:best.snapshot.symbol,strike:best.strike,type:best.type,symbol:best.symbol,price:best.price,timestamp:best.snapshot.receivedAt,expiry:best.snapshot.expiry||"",mode:"PAPER_ONLY",requestedAt:Date.now(),requestId:lotRequestId};
  khanSubscribeSymbol(best.symbol);
  bridge.getOptionLotSize(best.symbol,lotRequestId);
  V("AI selected "+best.index+" "+best.strike+" "+(best.type==="CALL"?"CE":"PE")+"; verifying official FYERS lot size before any paper BUY.");
