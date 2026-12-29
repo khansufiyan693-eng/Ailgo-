@@ -857,7 +857,7 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
 
         private synchronized org.json.JSONObject getOptionLotMaster(String segment) throws Exception {
             String key = segment == null ? "" : segment.toUpperCase(java.util.Locale.ROOT);
-            if (!key.matches("NSE_FO|BSE_FO|MCX_COM")) throw new IllegalArgumentException("Unsupported FYERS option segment");
+            if (!key.matches("NSE_FO|BSE_FO|NSE_COM|MCX_COM|NSE_CM|BSE_CM")) throw new IllegalArgumentException("Unsupported FYERS option segment");
             long now = System.currentTimeMillis();
             org.json.JSONObject cached = optionMasterCache.get(key);
             long cachedAt = optionMasterCacheAt.containsKey(key) ? optionMasterCacheAt.get(key) : 0L;
@@ -887,28 +887,73 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
             }
         }
 
-        private String optionSegmentForSymbol(String symbol) {
-            if (symbol == null) return "";
-            if (symbol.startsWith("NSE:")) return "NSE_FO";
-            if (symbol.startsWith("BSE:")) return "BSE_FO";
-            if (symbol.startsWith("MCX:")) return "MCX_COM";
+        private String[] optionSegmentsForSymbol(String symbol) {
+            if (symbol == null) return new String[0];
+            if (symbol.startsWith("NSE:")) return new String[]{"NSE_FO", "NSE_COM"};
+            if (symbol.startsWith("BSE:")) return new String[]{"BSE_FO"};
+            if (symbol.startsWith("MCX:")) return new String[]{"MCX_COM"};
+            return new String[0];
+        }
+
+        private org.json.JSONObject findActiveOption(String symbol) throws Exception {
+            for (String segment : optionSegmentsForSymbol(symbol)) {
+                org.json.JSONObject item = getOptionLotMaster(segment).optJSONObject(symbol);
+                if (item != null && item.optInt("tradeStatus", 0) == 1) {
+                    String type = item.optString("optType", "").toUpperCase(java.util.Locale.ROOT);
+                    if ("CE".equals(type) || "PE".equals(type)) return item;
+                }
+            }
+            return null;
+        }
+
+        private long parseFyersExpiry(org.json.JSONObject item) {
+            String raw = item == null ? "" : item.optString("expiryDate", "");
+            try {
+                long value = Long.parseLong(raw.trim());
+                return value > 1000000000000L ? value / 1000L : value;
+            } catch (Exception ignored) {
+                long value = item == null ? 0L : item.optLong("expiryDate", 0L);
+                return value > 1000000000000L ? value / 1000L : value;
+            }
+        }
+
+        private String resolveUnderlyingTicker(String segment, org.json.JSONObject item) {
+            if (item == null) return "";
+            String token = item.optString("underFyTok", "");
+            String under = item.optString("underSym", "").trim().toUpperCase(java.util.Locale.ROOT);
+            if (segment.startsWith("NSE_")) {
+                if (under.contains("NIFTY BANK") || under.equals("BANKNIFTY")) return "NSE:NIFTYBANK-INDEX";
+                if (under.contains("NIFTY FIN SERVICE") || under.equals("FINNIFTY")) return "NSE:FINNIFTY-INDEX";
+                if (under.contains("NIFTY MID SELECT") || under.equals("MIDCPNIFTY")) return "NSE:MIDCPNIFTY-INDEX";
+                if (under.contains("NIFTY 50") || under.equals("NIFTY")) return "NSE:NIFTY50-INDEX";
+            }
+            if (segment.startsWith("BSE_") && (under.contains("SENSEX") || under.equals("SENSEX"))) return "BSE:SENSEX-INDEX";
+            String cashSegment = segment.startsWith("BSE_") ? "BSE_CM" : (segment.startsWith("MCX_") ? "MCX_COM" : "NSE_CM");
+            try {
+                org.json.JSONObject master = getOptionLotMaster(cashSegment);
+                java.util.Iterator<String> keys = master.keys();
+                while (keys.hasNext()) {
+                    String ticker = keys.next();
+                    org.json.JSONObject candidate = master.optJSONObject(ticker);
+                    if (candidate != null && !token.isEmpty() && token.equals(candidate.optString("fyToken", ""))) return ticker;
+                }
+            } catch (Exception ignored) {}
+            if (!under.isEmpty()) {
+                if (segment.startsWith("MCX_")) return "MCX:" + under;
+                if (segment.startsWith("BSE_")) return "BSE:" + under + "-A";
+                return "NSE:" + under + "-EQ";
+            }
             return "";
         }
 
-        @android.webkit.JavascriptInterface
+        @JavascriptInterface
         public void getOptionLotSize(String symbol, String requestId) {
             new Thread(() -> {
                 int lot = 0;
-                String segment = optionSegmentForSymbol(symbol);
-                if (!segment.isEmpty() && requestId != null && requestId.matches("[A-Za-z0-9_-]{1,50}")) {
+                if (requestId != null && requestId.matches("[A-Za-z0-9_-]{1,50}")) {
                     try {
-                        org.json.JSONObject master = getOptionLotMaster(segment);
-                        org.json.JSONObject item = master.optJSONObject(symbol);
-                        if (item != null && item.optInt("tradeStatus", 0) == 1 &&
-                            ("CE".equalsIgnoreCase(item.optString("optionType", "")) ||
-                             "PE".equalsIgnoreCase(item.optString("optionType", "")))) {
-                            lot = item.optInt("minLotSize", 0);
-                        }
+                        org.json.JSONObject item = findActiveOption(symbol);
+                        if (item != null) lot = item.optInt("minLotSize", 0);
                     } catch (Exception error) {
                         android.util.Log.w("KHAN_FYERS", "Option lot-size lookup failed for " + symbol, error);
                     }
@@ -924,14 +969,14 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
             }).start();
         }
 
-        @android.webkit.JavascriptInterface
+        @JavascriptInterface
         public void getOptionUniverse(String requestId) {
             if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}")) return;
             executor.execute(() -> {
                 String payload;
                 try {
                     org.json.JSONArray rows = new org.json.JSONArray();
-                    String[] segments = {"NSE_FO", "BSE_FO", "MCX_COM"};
+                    String[] segments = {"NSE_FO", "BSE_FO", "NSE_COM", "MCX_COM"};
                     long now = System.currentTimeMillis() / 1000L;
                     for (String segment : segments) {
                         org.json.JSONObject master = getOptionLotMaster(segment);
@@ -940,10 +985,9 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                             String symbol = keys.next();
                             org.json.JSONObject item = master.optJSONObject(symbol);
                             if (item == null || item.optInt("tradeStatus", 0) != 1) continue;
-                            String type = item.optString("optionType", "").toUpperCase(java.util.Locale.ROOT);
+                            String type = item.optString("optType", "").toUpperCase(java.util.Locale.ROOT);
                             if (!"CE".equals(type) && !"PE".equals(type)) continue;
-                            long expiry = item.optLong("expiryDate", 0L);
-                            if (expiry > 1000000000000L) expiry /= 1000L;
+                            long expiry = parseFyersExpiry(item);
                             if (expiry <= now) continue;
                             int lot = item.optInt("minLotSize", 0);
                             double strike = item.optDouble("strikePrice", 0d);
@@ -951,13 +995,15 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                             org.json.JSONObject row = new org.json.JSONObject();
                             row.put("symbol", symbol);
                             row.put("segment", segment);
-                            row.put("underlying", item.optString("underlyingSymbol", ""));
+                            row.put("underlying", item.optString("underSym", ""));
+                            row.put("underlyingFytoken", item.optString("underFyTok", ""));
+                            row.put("underlyingSymbol", resolveUnderlyingTicker(segment, item));
                             row.put("expiry", expiry);
                             row.put("strike", strike);
                             row.put("type", type);
                             row.put("lotSize", lot);
                             row.put("tickSize", item.optDouble("tickSize", 0d));
-                            row.put("description", item.optString("symbolDetails", ""));
+                            row.put("description", item.optString("symDetails", item.optString("symbolDesc", "")));
                             rows.put(row);
                         }
                     }
@@ -965,6 +1011,7 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                     response.put("s", "ok");
                     response.put("rows", rows);
                     response.put("receivedAt", System.currentTimeMillis());
+                    response.put("segments", new org.json.JSONArray(java.util.Arrays.asList(segments)));
                     payload = response.toString();
                 } catch (Exception error) {
                     android.util.Log.w("KHAN_FYERS", "FYERS option universe load failed", error);
@@ -974,14 +1021,15 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                 runOnUiThread(() -> {
                     if (webView != null && !isFinishing() && !isDestroyed()) webView.evaluateJavascript(
                         "window.onKhanFyersOptionUniverse&&window.onKhanFyersOptionUniverse(" +
-                        org.json.JSONObject.quote(requestId) + "," + org.json.JSONObject.quote(safePayload) + ")", null);
+                        JSONObject.quote(requestId) + "," + JSONObject.quote(safePayload) + ")", null);
                 });
             });
         }
 
+        
         @JavascriptInterface
         public void getOptionChain(String symbol, String strikeCount, String expiry, String requestId) {
-                if (symbol == null || !symbol.matches("(NSE:[A-Z0-9&._-]+-(INDEX|EQ)|BSE:[A-Z0-9&._-]+(-INDEX|-[A-Z]))") ||
+                if (symbol == null || !symbol.matches("(NSE:[A-Z0-9&._-]+-(INDEX|EQ)|BSE:[A-Z0-9&._-]+(-INDEX|-[A-Z])|MCX:[A-Z0-9&._-]+)") ||
                     strikeCount == null || !strikeCount.matches("[1-2]?[0-9]|50") ||
                     requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,50}") ||
                     (expiry != null && !expiry.isEmpty() && !expiry.matches("[0-9]{9,12}"))) {
