@@ -3045,7 +3045,7 @@ Df=()=>{
  if(!under||raw.symbol!==under)return null;
  const contract=raw.rows.find(x=>String(x.symbol||"")===sel.symbol&&Number(x.strike_price)===Number(sel.strike)&&String(x.option_type||"").toUpperCase()===type);
  const uq=khanQuoteForSymbol(under),live=khanQuoteForSymbol(sel.symbol);
- if(!contract||!uq||!(Number(contract.ltp)>0))return null;
+ if(!contract||!uq||!(Number(contract.ltp)>0)||!(Number(contract.volume)>0)||!(Number(contract.oi)>0)||!(Number(contract.bid)>0)||!(Number(contract.ask)>Number(contract.bid))||(Number(contract.ask)-Number(contract.bid))/Number(contract.ltp)>0.02||!(Number(uq.open)>0)||!Number(uq.ch))return null;
  const price=live?Number(live.lp):Number(contract.ltp),stamp=live?Number(live.receivedAt):Number(raw.receivedAt);
  if(!(price>0)||!Number.isFinite(stamp)||Date.now()-stamp<0||Date.now()-stamp>5000)return null;
  const lots=Math.max(1,Math.floor(Number(Wf)||1)),qty=lots*Number(sel.lotSize),call=sel.type==="CALL",directionAligned=call?Number(uq.ch)>0:Number(uq.ch)<0;
