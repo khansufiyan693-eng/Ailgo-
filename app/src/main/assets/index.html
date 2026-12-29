@@ -3034,7 +3034,7 @@ selectAlgoManualOption=(row)=>{
  const id="khan_manual_chain_"+now,under=row.underlyingSymbol;
  window.KHAN_PENDING_ALGO_OPTION={manual:true,index:row.underlying||under,underlyingSymbol:under,strike:Number(row.strike),type:row.type==="CE"?"CALL":"PUT",symbol:row.symbol,price:0,lotSize:Number(row.lotSize),expiry:String(row.expiry||""),segment:row.segment,mode:"PAPER_ONLY",requestedAt:now,requestId:id};
  window.__KHAN_OPTION_CHAIN_REQUESTS=window.__KHAN_OPTION_CHAIN_REQUESTS||{};
- window.__KHAN_OPTION_CHAIN_REQUESTS[id]={manual:true,index:row.underlying||under,symbol:under,expiry:String(row.expiry||""),segment:row.segment};
+ window.__KHAN_OPTION_CHAIN_REQUESTS[id]={manual:true,index:row.underlying||under,symbol:under,expiry:String(row.expiry||""),segment:row.segment,contractSymbol:row.symbol,strike:Number(row.strike),type:row.type};
  khanSubscribeSymbol(under);bridge.getOptionChain(under,"10",String(row.expiry||""),id);
  V("Loading exact manual contract from FYERS option chain: "+row.symbol);return true;
 },
@@ -3114,11 +3114,50 @@ window.onKhanFyersOptionChain=function(id,body){
    }else V("FYERS Option Chain loaded • "+meta.index+" • "+rows.filter(x=>x.option_type==="CE"||x.option_type==="PE").length+" option rows.");
   }
  }catch(e){
+  const bridge=window.KHAN_FYERS,universe=window.KHAN_OPTION_UNIVERSE||[];
+  let candidate=null;
+  if(meta.manual)candidate=universe.find(x=>x.symbol===meta.contractSymbol&&Number(x.strike)===Number(meta.strike)&&x.type===meta.type);
+  else if(meta.batch){
+   const under=khanQuoteForSymbol(meta.symbol),side=under&&Number(under.ch)>0?"CE":"PE";
+   const eligible=under?universe.filter(x=>x.underlyingSymbol===meta.symbol&&x.segment===meta.segment&&x.type===side&&Number(x.expiry)>Math.floor(Date.now()/1000)):[];
+   if(eligible.length){const nearestExpiry=Math.min(...eligible.map(x=>Number(x.expiry)));candidate=eligible.filter(x=>Number(x.expiry)===nearestExpiry).sort((a,b)=>Math.abs(Number(a.strike)-Number(under.lp))-Math.abs(Number(b.strike)-Number(under.lp)))[0];}
+  }
+  if(candidate&&bridge&&typeof bridge.getOptionDepth==="function"){
+   const depthId="khan_option_depth_"+Date.now()+"_"+Math.floor(Math.random()*999);
+   window.__KHAN_OPTION_DEPTH_REQUESTS=window.__KHAN_OPTION_DEPTH_REQUESTS||{};
+   window.__KHAN_OPTION_DEPTH_REQUESTS[depthId]={...meta,contractSymbol:candidate.symbol,strike:Number(candidate.strike),type:candidate.type,expiry:String(candidate.expiry||"")};
+   try{bridge.getOptionDepth(candidate.symbol,depthId);V("Option Chain API unavailable for "+meta.symbol+"; verifying exact FYERS contract through Market Depth.");return;}catch(depthError){}
+  }
   const batch=meta.batch&&window.__KHAN_ALGO_CHAIN_BATCH;
   if(batch&&batch.id===meta.batchId&&!batch.completedAt){batch.done++;batch.errors.push(meta.index+": "+String(e.message||e));if(batch.done>=batch.expected){batch.completedAt=Date.now();selectBestAlgoOption(batch);}}
-  else V("FYERS Option Chain unavailable: "+String(e.message||e).slice(0,160));
+  else{window.KHAN_PENDING_ALGO_OPTION=null;V("FYERS Option Chain / Market Depth unavailable: "+String(e.message||e).slice(0,160));}
  }
-};;let Se=qu.filter((e)=>e.status==="OPEN"),Hz=qu.filter((e)=>e.status==="EXITED"),u2=qu.reduce((e,c)=>e+(c.pnl||0),0),[l2,e2]=z.useState(()=>{try{let p=JSON.parse(localStorage.getItem("khan_ai_trader_subscription_NIFTY")||"null");return p&&p.expiresAt&&new Date(p.expiresAt)>new Date()?p:null}catch{return null}}),[r2,t2]=z.useState(()=>{try{let p=JSON.parse(localStorage.getItem("khan_ai_trader_subscription_INTRADAY")||"null");return p&&p.expiresAt&&new Date(p.expiresAt)>new Date()?p:null}catch{return null}}),Ak=(e)=>{let c=new Date;return c.setMonth(c.getMonth()+e),c.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})},[yr,f2]=z.useState(()=>{try{let p=JSON.parse(localStorage.getItem("khan_ai_trader_subscription_DELIVERY")||"null");return p&&p.expiresAt&&new Date(p.expiresAt)>new Date()?p:null}catch{return null}}),o2=(e,c,v)=>{
+};
+window.onKhanFyersOptionDepth=function(id,body){
+ const meta=(window.__KHAN_OPTION_DEPTH_REQUESTS||{})[id];if(!meta)return;delete window.__KHAN_OPTION_DEPTH_REQUESTS[id];
+ try{
+  const data=typeof body==="string"?JSON.parse(body):body;
+  if(!data||data.s!=="ok"||!(Number(data.ltp)>0)||data.oiAvailable!==true||!(Number(data.oi)>0)||!(Number(data.volume)>0)||!(Number(data.bid)>0)||!(Number(data.ask)>Number(data.bid)))throw Error("Fresh LTP, OI, volume and two-sided depth are required.");
+  const row={symbol:meta.contractSymbol,strike_price:Number(meta.strike),option_type:meta.type==="CE"?"CE":meta.type==="PE"?"PE":meta.type,ltp:Number(data.ltp),ltpch:Number(data.change)||0,volume:Number(data.volume),oi:Number(data.oi),bid:Number(data.bid),ask:Number(data.ask)};
+  const snap={symbol:meta.symbol,index:meta.index,underlying:meta.index,segment:meta.segment||"",expiry:String(meta.expiry||""),rows:[row],receivedAt:Number(data.receivedAt)||Date.now()};
+  if(meta.batch){
+   const batch=window.__KHAN_ALGO_CHAIN_BATCH;
+   if(batch&&batch.id===meta.batchId&&!batch.completedAt){batch.results[meta.index]=snap;batch.done++;if(batch.done>=batch.expected){batch.completedAt=Date.now();selectBestAlgoOption(batch);}}
+  }else if(meta.manual){
+   window.KHAN_FYERS_OPTION_CHAIN_DATA=snap;setChainVersion(v=>v+1);
+   const pending=window.KHAN_PENDING_ALGO_OPTION;
+   if(!pending||pending.symbol!==meta.contractSymbol){V("Manual contract selection changed before depth verification completed.");return;}
+   const lotRequestId="algo-manual-depth-lot-"+Date.now();pending.price=Number(data.ltp);pending.requestId=lotRequestId;pending.expiry=String(meta.expiry||pending.expiry);window.KHAN_PENDING_ALGO_OPTION=pending;
+   if(!window.KHAN_FYERS||typeof window.KHAN_FYERS.getOptionLotSize!=="function"){window.KHAN_PENDING_ALGO_OPTION=null;V("FYERS lot-size verification unavailable. No BUY.");return;}
+   window.KHAN_FYERS.getOptionLotSize(meta.contractSymbol,lotRequestId);V("Exact FYERS Market Depth verified. Checking official lot size…");
+  }
+ }catch(error){
+  const batch=meta.batch&&window.__KHAN_ALGO_CHAIN_BATCH;
+  if(batch&&batch.id===meta.batchId&&!batch.completedAt){batch.done++;batch.errors.push(meta.index+": depth "+String(error.message||error));if(batch.done>=batch.expected){batch.completedAt=Date.now();selectBestAlgoOption(batch);}}
+  else{window.KHAN_PENDING_ALGO_OPTION=null;V("FYERS Market Depth check failed: "+String(error.message||error).slice(0,150));}
+ }
+};
+;;let Se=qu.filter((e)=>e.status==="OPEN"),Hz=qu.filter((e)=>e.status==="EXITED"),u2=qu.reduce((e,c)=>e+(c.pnl||0),0),[l2,e2]=z.useState(()=>{try{let p=JSON.parse(localStorage.getItem("khan_ai_trader_subscription_NIFTY")||"null");return p&&p.expiresAt&&new Date(p.expiresAt)>new Date()?p:null}catch{return null}}),[r2,t2]=z.useState(()=>{try{let p=JSON.parse(localStorage.getItem("khan_ai_trader_subscription_INTRADAY")||"null");return p&&p.expiresAt&&new Date(p.expiresAt)>new Date()?p:null}catch{return null}}),Ak=(e)=>{let c=new Date;return c.setMonth(c.getMonth()+e),c.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})},[yr,f2]=z.useState(()=>{try{let p=JSON.parse(localStorage.getItem("khan_ai_trader_subscription_DELIVERY")||"null");return p&&p.expiresAt&&new Date(p.expiresAt)>new Date()?p:null}catch{return null}}),o2=(e,c,v)=>{
  let d=new Date;
  d.setDate(d.getDate()+7);
  let plan=String(e||"NIFTY").toUpperCase(),
