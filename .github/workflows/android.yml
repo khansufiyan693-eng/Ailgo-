@@ -15,21 +15,30 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('fs');
+          const vm = require('vm');
           const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
-          const scriptTag = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+          const scriptTag = /<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi;
           let match, count = 0;
-          fs.mkdirSync('/tmp/khan-inline-js', { recursive: true });
           while ((match = scriptTag.exec(html))) {
-            if (/\btype\s*=\s*["']application\/json["']/i.test(match[1])) continue;
+            if (/\\btype\\s*=\\s*["']application\\/json["']/i.test(match[1])) continue;
             count++;
-            const file = '/tmp/khan-inline-js/script-' + count + '.js';
-            fs.writeFileSync(file, match[2]);
-            const { spawnSync } = require('child_process');
-            const check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
-            if (check.status !== 0) {
-              const diagnostic = (check.stderr || check.stdout || 'Node returned no parser diagnostic').trim();
-              process.stderr.write('SCRIPT_' + count + '_DIAGNOSTIC_START\\n' + diagnostic + '\\nSCRIPT_' + count + '_DIAGNOSTIC_END\\n');
-              throw new Error('Embedded script ' + count + ' failed syntax validation: ' + diagnostic);
+            const file = 'inline-script-' + count + '.js';
+            try {
+              new vm.Script(match[2], { filename: file });
+            } catch (error) {
+              const stack = String(error.stack || error);
+              const lines = stack.split('\\n');
+              const at = lines.findIndex(line => line.includes(file + ':'));
+              const sourceLine = at >= 0 ? lines[at + 1] || '' : '';
+              const caretLine = at >= 0 ? lines[at + 2] || '' : '';
+              const column = caretLine.indexOf('^');
+              const from = column >= 0 ? Math.max(0, column - 240) : 0;
+              const snippet = sourceLine.slice(from, column >= 0 ? column + 240 : 700);
+              console.error('Embedded script ' + count + ' syntax error: ' + error.message);
+              console.error('Location: ' + (at >= 0 ? lines[at] : 'unknown'));
+              console.error('Context: ' + snippet);
+              console.error('          ' + (column >= 0 ? ' '.repeat(Math.min(240, column - from)) + '^' : '(caret unavailable)'));
+              process.exit(1);
             }
           }
           if (!count) throw new Error('No executable scripts found in index.html');
