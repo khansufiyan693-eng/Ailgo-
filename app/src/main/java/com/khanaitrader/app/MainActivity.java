@@ -928,7 +928,7 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                 if (under.contains("NIFTY 50") || under.equals("NIFTY")) return "NSE:NIFTY50-INDEX";
             }
             if (segment.startsWith("BSE_") && (under.contains("SENSEX") || under.equals("SENSEX"))) return "BSE:SENSEX-INDEX";
-            String cashSegment = segment.startsWith("BSE_") ? "BSE_CM" : (segment.startsWith("MCX_") ? "MCX_COM" : "NSE_CM");
+            String cashSegment = segment.startsWith("BSE_") ? "BSE_CM" : (segment.startsWith("MCX_") || "NSE_COM".equals(segment) ? segment : "NSE_CM");
             try {
                 org.json.JSONObject master = getOptionLotMaster(cashSegment);
                 java.util.Iterator<String> keys = master.keys();
