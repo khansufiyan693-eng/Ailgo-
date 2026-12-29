@@ -3453,7 +3453,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
     if(!x||!x.n||!x.v)return;
     var lp=Number(x.v.lp);if(!Number.isFinite(lp)||lp<=0)return;
     var oldQuote=received[x.n];
-    if(!oldQuote||oldQuote.source!=="FYERS_WEBSOCKET"||now-oldQuote.receivedAt>20000){
+    if(!oldQuote||oldQuote.source!=="FYERS_WEBSOCKET"||now-oldQuote.receivedAt>5000){
      updated[x.n]={symbol:x.n,lp:lp,ch:Number(x.v.ch),chp:Number(x.v.chp),receivedAt:now,source:"FYERS_REST",volume:Number(x.v.volume)||0,open:Number(x.v.open_price)||0,high:Number(x.v.high_price)||0,low:Number(x.v.low_price)||0,prevClose:Number(x.v.prev_close_price)||0,bid:Number(x.v.bid)||0,ask:Number(x.v.ask)||0};
      received[x.n]=updated[x.n];
     }
@@ -3482,7 +3482,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
   buildPanel();
   if(window.KHAN_FYERS&&window.KHAN_FYERS.loadCrudeOilContract)window.KHAN_FYERS.loadCrudeOilContract();
   if(window.KHAN_FYERS&&window.KHAN_FYERS.hasToken()){window.KHAN_FYERS.subscribeSymbols(symbols.join(","),100);(window.KHAN_WATCHLIST_SYMBOLS||[]).forEach(function(sym){window.KHAN_SUBSCRIBE_SYMBOL(sym)});refresh()}else status("Import today's FYERS token file");
-  setInterval(function(){if(document.visibilityState==="visible"&&window.KHAN_FYERS&&window.KHAN_FYERS.hasToken()&&(!window.__KHAN_WS_LAST_TICK||Date.now()-window.__KHAN_WS_LAST_TICK>20000))refresh()},5000);
+  setInterval(function(){if(document.visibilityState!=="visible"||!window.KHAN_FYERS||!window.KHAN_FYERS.hasToken())return;var now=Date.now(),live=window.KHAN_LIVE_PRICES||{},stale=symbols.some(function(sym){var q=live[sym],age=q?now-Number(q.receivedAt):Infinity;return !Number.isFinite(age)||age<0||age>5000});if(stale)refresh()},5000);
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
