@@ -148,10 +148,10 @@ const firestoreRules = fs.readFileSync(path.join(__dirname, "../firestore.rules"
 const androidManifest = fs.readFileSync(path.join(__dirname, "../app/src/main/AndroidManifest.xml"), "utf8");
 const backupRules = fs.readFileSync(path.join(__dirname, "../app/src/main/res/xml/backup_rules.xml"), "utf8");
 const extractionRules = fs.readFileSync(path.join(__dirname, "../app/src/main/res/xml/data_extraction_rules.xml"), "utf8");
-assert.match(firestoreRules, /request\\.auth\\.uid\\s*==\\s*userId/, "Firestore cloud state is isolated by authenticated UID");
+assert.match(firestoreRules, /request\.auth\.uid\s*==\s*userId/, "Firestore cloud state is isolated by authenticated UID");
 assert.match(firestoreRules, /allow read, write: if false/, "all non-user Firestore paths are denied");
-assert.match(androidManifest, /android:dataExtractionRules="@xml\\/data_extraction_rules"/, "Android cloud and device-transfer rules are wired");
-assert.match(backupRules, /domain="sharedpref" path="fyers_private\\.xml"/, "legacy Android backup excludes the FYERS access token");
-assert.match(extractionRules, /domain="sharedpref" path="fyers_private\\.xml"/, "cloud backup and device transfer exclude the FYERS access token");
+assert.match(androidManifest, /android:dataExtractionRules="@xml\/data_extraction_rules"/, "Android cloud and device-transfer rules are wired");
+assert.match(backupRules, /domain="sharedpref" path="fyers_private\.xml"/, "legacy Android backup excludes the FYERS access token");
+assert.match(extractionRules, /domain="sharedpref" path="fyers_private\.xml"/, "cloud backup and device transfer exclude the FYERS access token");
 console.log("PASS: 29 Algo, option-chain, paper-order, balance and account-security regression assertions.");
 
