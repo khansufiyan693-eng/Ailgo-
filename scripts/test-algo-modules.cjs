@@ -258,7 +258,8 @@ assert.equal(supported({ underlyingSymbol: "BSE:BANKEX-INDEX", underlying: "BANK
 assert.match(appHtml, /universe\.filter\(x=>x&&x\.underlyingSymbol&&khanAlgoSupportedUnderlying\(x\)/, "Algo 1 automatic scanner filters the eligible underlyings");
 assert.match(appHtml, /khanAlgoSupportedUnderlying\(x\)&&Number\(x\.lotSize\)>0/, "Algo 1 manual option universe excludes unsupported underlyings");
 assert.match(appHtml, /!khanAlgoSupportedUnderlying\(row\)/, "Algo 1 manual selection blocks unsupported contracts");
+assert.match(appHtml, /raw\.symbol!==under\|\|!khanAlgoSupportedUnderlying\(\{underlyingSymbol:under,underlying:sel\.index,segment:sel\.segment\}\)/, "Algo 1 verified BUY gate independently blocks unsupported underlyings");
 assert.match(appHtml, /Auto scans NIFTY, BANKNIFTY and SENSEX options, plus CRUDE OIL only when FYERS provides an active MCX option chain/, "Algo 1 UI explains its supported trading universe");
 
-console.log("PASS: 64 Algo 1 supported-underlying, dynamic NSE stock-universe, stock-catalog, option-chain freshness, paper-order, balance and account-isolation regression assertions.");
+console.log("PASS: 65 Algo 1 supported-underlying, dynamic NSE stock-universe, stock-catalog, option-chain freshness, paper-order, balance and account-isolation regression assertions.");
 
