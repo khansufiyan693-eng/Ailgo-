@@ -181,5 +181,32 @@ storageSandbox.khanRestoreAccountStorage({ khan_ai_trader_subscription_DELIVERY:
 assert.equal(storage.get("khan_ai_trader_subscription_DELIVERY"), '{"plan":"DELIVERY"}', "cloud restore recovers only the selected phone's subscription");
 assert.equal(storage.has("khan_ai_trader_subscription_NIFTY"), false, "cloud restore clears subscriptions absent from that account snapshot");
 assert.equal(storage.has("unrelated_secret"), false, "cloud restore ignores non-account keys");
-console.log("PASS: 36 Algo, option-chain, paper-order, balance and account-isolation regression assertions.");
+
+const optionFnStart = appHtml.indexOf("function b4(");
+const optionFnEnd = appHtml.indexOf("function Hu(", optionFnStart);
+assert.ok(optionFnStart >= 0 && optionFnEnd > optionFnStart, "option-chain normalizer source found for freshness tests");
+const optionSandbox = {
+  window: { KHAN_GET_LIVE_PRICE: () => ({ lp: 100 }) },
+  Date, Number, Math, String, Object, Array
+};
+vm.createContext(optionSandbox);
+vm.runInContext(appHtml.slice(optionFnStart, optionFnEnd), optionSandbox, { filename: "option-chain-freshness.js" });
+const validChain = () => ({
+  symbol: "NSE:NIFTY50-INDEX", receivedAt: Date.now(),
+  rows: [
+    { strike_price: 100, option_type: "CE", ltp: 10, symbol: "NSE:TESTCE" },
+    { strike_price: 100, option_type: "PE", ltp: 9, symbol: "NSE:TESTPE" }
+  ]
+});
+optionSandbox.window.KHAN_FYERS_OPTION_CHAIN_DATA = validChain();
+assert.equal(optionSandbox.b4("NIFTY").length, 1, "fresh CALL/PUT pair appears in the option chain");
+optionSandbox.window.KHAN_FYERS_OPTION_CHAIN_DATA.receivedAt = Date.now() - 5001;
+assert.equal(optionSandbox.b4("NIFTY").length, 0, "option chain is hidden after the five-second freshness limit");
+optionSandbox.window.KHAN_FYERS_OPTION_CHAIN_DATA = validChain();
+optionSandbox.window.KHAN_FYERS_OPTION_CHAIN_DATA.receivedAt = Date.now() + 1000;
+assert.equal(optionSandbox.b4("NIFTY").length, 0, "future-dated option-chain snapshots are rejected");
+optionSandbox.window.KHAN_FYERS_OPTION_CHAIN_DATA = validChain();
+optionSandbox.window.KHAN_FYERS_OPTION_CHAIN_DATA.rows.pop();
+assert.equal(optionSandbox.b4("NIFTY").length, 0, "one-sided option-chain rows are not displayed as a complete strike");
+console.log("PASS: 40 Algo, option-chain freshness, paper-order, balance and account-isolation regression assertions.");
 
