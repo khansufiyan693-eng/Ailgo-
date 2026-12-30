@@ -53,7 +53,11 @@ for (const tab of ["HOME", "WATCHLIST", "ORDERS", "PORTFOLIO", "ACCOUNT"]) {
   assert.ok(navSource.includes('"'+tab+'"'), "main-tab navigation allows "+tab);
 }
 assert.match(navSource, /r\(target\);setScreenState\("main"\)/, "main-tab navigation explicitly selects requested page and main screen");
-assert.match(appHtml.slice(navEnd, navEnd+1200), /khanOpenMainTab\(e\)/, "bottom navigation routes non-algo tabs through dedicated handler");
+assert.match(appHtml.slice(navEnd, navEnd+1200), /khanHandleNavPress\(e,event\)/, "bottom navigation routes taps through guarded pointer/click handler");
+const navPressStart = appHtml.indexOf("khanHandleNavPress=(tab,event)=>", navStart);
+const navPressEnd = appHtml.indexOf(",eu=({label:e", navPressStart);
+assert.ok(navPressStart > navStart && navPressEnd > navPressStart, "guarded navigation event handler exists");
+assert.match(appHtml.slice(navPressStart, navPressEnd), /khanOpenMainTab\(tab\)/, "guarded navigation handler routes regular tabs to the main-tab router");
 
 const gateStart = appHtml.indexOf("function khanAiEvaluateTrade(");
 const gateEnd = appHtml.indexOf("function id(){", gateStart);
