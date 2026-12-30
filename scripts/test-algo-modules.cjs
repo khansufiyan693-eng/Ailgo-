@@ -219,5 +219,26 @@ assert.ok(stockCatalogSandbox.HE.length >= 30, "Algo stock catalog contains its 
 assert.ok(stockCatalogSandbox.HE.every(item => item.seg === "Stock"), "every Algo 2 and Algo 3 stock entry is explicitly tagged as Stock");
 assert.ok(stockCatalogSandbox.HE.some(item => item.s === "RELIANCE" && item.seg === "Stock"), "default stock selection passes the equity eligibility filter");
 assert.ok(stockCatalogSandbox.HE.some(item => item.s === "SUZLON" && item.seg === "Stock"), "manual stock selection passes the equity eligibility filter");
-console.log("PASS: 44 Algo, stock-catalog, option-chain freshness, paper-order, balance and account-isolation regression assertions.");
+const stockUniverseStart = appHtml.indexOf("function khanAlgoStockUniverse(){");
+const stockUniverseEnd = appHtml.indexOf("function id(){", stockUniverseStart);
+assert.ok(stockUniverseStart >= 0 && stockUniverseEnd > stockUniverseStart, "dynamic FYERS NSE stock-universe helper found");
+const universeSandbox = {
+  HE: stockCatalogSandbox.HE,
+  window: { KHAN_FYERS_SYMBOL_MASTER: ["NSE:RELIANCE-EQ", "NSE:ZOMATO-EQ", "NSE:ABC-EQ", "BSE:500112", "NSE:NIFTY26DEC-FUT", "NSE:BAD@-EQ"] },
+  Map, Array, String, Number, Object
+};
+vm.createContext(universeSandbox);
+vm.runInContext(appHtml.slice(stockUniverseStart, stockUniverseEnd), universeSandbox, { filename: "algo-dynamic-stock-universe.js" });
+const dynamicUniverse = universeSandbox.khanAlgoStockUniverse();
+assert.ok(dynamicUniverse.some(item => item.s === "ZOMATO" && item.exchange === "NSE"), "new active FYERS NSE equity is available to Algo stock search");
+assert.ok(dynamicUniverse.some(item => item.s === "RELIANCE"), "dynamic NSE master merges with built-in stock catalog without duplicates");
+assert.equal(dynamicUniverse.filter(item => item.s === "RELIANCE").length, 1, "duplicate built-in and live NSE symbols are deduplicated");
+assert.equal(dynamicUniverse.some(item => item.s === "500112" || item.s === "NIFTY26DEC" || item.s === "BAD@"), false, "BSE, derivative and malformed symbols are excluded from NSE equity selection");
+assert.equal(universeSandbox.khanIsAlgoStockSymbol("ZOMATO"), true, "dynamic NSE equity passes Algo eligibility validation");
+assert.equal(universeSandbox.khanIsAlgoStockSymbol("BSE:500112"), false, "non-NSE symbols cannot enter NSE-only Algo stock selection");
+assert.match(appHtml, /children:khanAlgoStockUniverse\(\)\.filter\(e=>\(String\(e\.s\|\|""\)/, "Algo 2 search renders from the dynamic NSE stock universe");
+assert.match(appHtml, /let e=el,c=khanAlgoStockUniverse\(\)/, "Algo 3 search renders from the dynamic NSE stock universe");
+assert.match(appHtml, /deliveryMode==="MANUAL"\?khanAlgoStockUniverse\(\)\.map\(x=>x\.s\):HE\.filter/, "Algo 3 manual scanning uses the full NSE universe while Auto stays bounded");
+
+console.log("PASS: 53 Algo, dynamic NSE stock-universe, stock-catalog, option-chain freshness, paper-order, balance and account-isolation regression assertions.");
 
