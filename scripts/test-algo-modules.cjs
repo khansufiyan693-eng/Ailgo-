@@ -70,5 +70,24 @@ assert.match(evaluate({ ...gateInput, capital: 2000 }).reason, /allocated paper 
 assert.match(evaluate({ ...gateInput, quote: { ...gateInput.quote, timestamp: Date.now() + 2000 } }).reason, /stale or timestamp/, "app AI gate blocks future-dated quote");
 assert.match(evaluate({ ...gateInput, quote: { ...gateInput.quote, timestamp: Date.now() - 6000 } }).reason, /stale or timestamp/, "app AI gate blocks stale quote");
 assert.match(evaluate({ ...gateInput, quote: { verified: true, source: "SIMULATED_PAPER", mode: "PAPER_ONLY", timestamp: Date.now() } }).reason, /verified quote source/, "app AI gate requires real FYERS source");
-console.log("PASS: 14 Algo module and app-level quote/capital regression assertions.");
+
+const chainStart = appHtml.indexOf("function b4(");
+const chainEnd = appHtml.indexOf("function Hu(", chainStart);
+assert.ok(chainStart >= 0 && chainEnd > chainStart, "option-chain row normalizer source found");
+const chainSandbox = { window: { KHAN_GET_LIVE_PRICE: () => ({ lp: 100 }) }, Date, Number, Math, String, Object };
+vm.createContext(chainSandbox);
+vm.runInContext(appHtml.slice(chainStart, chainEnd), chainSandbox, { filename: "option-chain-normalizer.js" });
+chainSandbox.window.KHAN_FYERS_OPTION_CHAIN_DATA = {
+  symbol: "NSE:NIFTY50-INDEX", receivedAt: Date.now(),
+  rows: [
+    { strike_price: 100, option_type: "CE", ltp: 10, volume: 100, symbol: "NSE:TESTCE" },
+    { strike_price: 100, option_type: "PE", ltp: 9, volume: 100, symbol: "NSE:TESTPE" }
+  ]
+};
+assert.equal(chainSandbox.b4("NIFTY").length, 1, "complete CALL/PUT pair renders one strike");
+chainSandbox.window.KHAN_FYERS_OPTION_CHAIN_DATA.rows.pop();
+assert.equal(chainSandbox.b4("NIFTY").length, 0, "one-sided option chain is filtered instead of dereferencing missing CALL/PUT");
+chainSandbox.window.KHAN_FYERS_OPTION_CHAIN_DATA.receivedAt = Date.now() - 61000;
+assert.equal(chainSandbox.b4("NIFTY").length, 0, "expired option chain is filtered");
+console.log("PASS: 17 Algo, quote, capital and option-chain regression assertions.");
 
