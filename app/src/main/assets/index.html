@@ -3046,7 +3046,7 @@ requestAlgoOptionChains=()=>{
  if(!universe.length){requestAlgoOptionUniverse();return false;}
  const underlyings=[...new Map(universe.filter(x=>x&&x.underlyingSymbol&&/^(NSE|BSE|MCX):/.test(x.underlyingSymbol)&&khanAlgoOptionMarketOpen(x.segment,x.underlyingSymbol)&&khanIndiaMinutes()<khanAlgoOptionLastEntryMinute(x.segment,x.underlyingSymbol)).map(x=>[x.underlyingSymbol,{index:x.underlying||x.underlyingSymbol,symbol:x.underlyingSymbol,segment:x.segment}])).values()];
  if(!underlyings.length){V("FYERS Symbol Master has no resolvable option underlyings. Auto BUY remains blocked.");return false;}
- const cursor=Number(window.__KHAN_ALGO_SCAN_CURSOR||0),scanCount=Math.min(8,underlyings.length),items=Array.from({length:scanCount},(_,i)=>underlyings[(cursor+i)%underlyings.length]);(window.__KHAN_AUTO_SCAN_SYMBOLS||[]).forEach(sym=>{if(window.KHAN_REMOVE_LIVE_SYMBOL)window.KHAN_REMOVE_LIVE_SYMBOL(sym)});window.__KHAN_AUTO_SCAN_SYMBOLS=items.map(x=>x.symbol);if(window.KHAN_ADD_LIVE_SYMBOLS&&!window.KHAN_ADD_LIVE_SYMBOLS(window.__KHAN_AUTO_SCAN_SYMBOLS)){V("FYERS live quote symbol limit reached. Close unused watchlist symbols before scanning more underlyings.");return false;}
+ const cursor=Number(window.__KHAN_ALGO_SCAN_CURSOR||0),scanCount=Math.min(6,underlyings.length),items=Array.from({length:scanCount},(_,i)=>underlyings[(cursor+i)%underlyings.length]);(window.__KHAN_AUTO_SCAN_SYMBOLS||[]).forEach(sym=>{if(window.KHAN_REMOVE_LIVE_SYMBOL)window.KHAN_REMOVE_LIVE_SYMBOL(sym)});window.__KHAN_AUTO_SCAN_SYMBOLS=items.map(x=>x.symbol);if(window.KHAN_ADD_LIVE_SYMBOLS&&!window.KHAN_ADD_LIVE_SYMBOLS(window.__KHAN_AUTO_SCAN_SYMBOLS)){V("FYERS live quote symbol limit reached. Close unused watchlist symbols before scanning more underlyings.");return false;}
  window.__KHAN_ALGO_SCAN_CURSOR=(cursor+items.length)%underlyings.length;
  const batchId="khan_algo_chain_"+now;
  window.__KHAN_OPTION_CHAIN_REQUESTS=window.__KHAN_OPTION_CHAIN_REQUESTS||{};
@@ -3054,9 +3054,9 @@ requestAlgoOptionChains=()=>{
  items.forEach((item,index)=>{
   const requestId="khan_oc_"+String(index)+"_"+now;
   window.__KHAN_OPTION_CHAIN_REQUESTS[requestId]={...item,batch:true,batchId};
-  setTimeout(()=>{try{bridge.getOptionChain(item.symbol,"10","",requestId)}catch(error){const batch=window.__KHAN_ALGO_CHAIN_BATCH;if(batch&&batch.id===batchId&&!batch.completedAt){batch.done++;batch.errors.push(item.symbol+": request failed");if(batch.done>=batch.expected){batch.completedAt=Date.now();selectBestAlgoOption(batch);}}}},index*5000);
+  setTimeout(()=>{try{bridge.getOptionChain(item.symbol,"10","",requestId)}catch(error){const batch=window.__KHAN_ALGO_CHAIN_BATCH;if(batch&&batch.id===batchId&&!batch.completedAt){batch.done++;batch.errors.push(item.symbol+": request failed");if(batch.done>=batch.expected){batch.completedAt=Date.now();selectBestAlgoOption(batch);}}}},index*7000);
  });
- V("AI is rotating through "+underlyings.length+" active FYERS option underlyings; this scan checks up to 8 per cycle to respect Standard API limits.");
+ V("AI is rotating through "+underlyings.length+" active FYERS option underlyings; this scan checks up to 6 per cycle to leave room for quote and depth requests under Standard API limits.");
  return true;
 },
 selectAlgoManualOption=(row)=>{
