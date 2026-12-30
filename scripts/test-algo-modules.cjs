@@ -89,5 +89,59 @@ chainSandbox.window.KHAN_FYERS_OPTION_CHAIN_DATA.rows.pop();
 assert.equal(chainSandbox.b4("NIFTY").length, 0, "one-sided option chain is filtered instead of dereferencing missing CALL/PUT");
 chainSandbox.window.KHAN_FYERS_OPTION_CHAIN_DATA.receivedAt = Date.now() - 61000;
 assert.equal(chainSandbox.b4("NIFTY").length, 0, "expired option chain is filtered");
-console.log("PASS: 17 Algo, quote, capital and option-chain regression assertions.");
+
+const manualStart = appHtml.indexOf("m_=()=>{if(!k||!k.sym");
+const manualOpen = appHtml.indexOf("{", manualStart);
+const manualEnd = appHtml.indexOf("},yn=", manualStart);
+assert.ok(manualStart >= 0 && manualOpen > manualStart && manualEnd > manualOpen, "manual option paper-order handler source found");
+const manualSource = "function manualOptionOrder(){" + appHtml.slice(manualOpen + 1, manualEnd) + "}";
+function runManualOptionOrder({ side = "BUY", balance = 3000, positions = [], chainAge = 0 } = {}) {
+  const messages = [], orders = [];
+  let currentBalance = balance, currentPositions = positions.slice();
+  const symbol = "NSE:NIFTY26DEC100CE";
+  const sandbox = {
+    k: { sym: "NIFTY", strike: 100, type: "CALL", price: 100, expiry: "30 DEC 2026" },
+    O: 1, B: side, U: "MARKET", a: "100", nl: balance,
+    Qn: positions.slice(),
+    window: {
+      KHAN_FYERS_OPTION_CHAIN_DATA: {
+        receivedAt: Date.now() - chainAge,
+        rows: [{ strike_price: 100, option_type: "CE", symbol, ltp: 100 }]
+      },
+      KHAN_FYERS_SELECTED_OPTION: {
+        symbol, strike: 100, type: "CALL", lotSize: 25,
+        timestamp: Date.now(), verified: true, source: "FYERS"
+      },
+      scrollTo: () => {}
+    },
+    s4: () => ({ total: 10 }), V: message => messages.push(message),
+    pn: update => orders.push(...update(orders)),
+    mn: update => { currentPositions = update(currentPositions); },
+    nu: update => { currentBalance = Number(update(currentBalance)); },
+    Uu: () => {}, r: () => {}, o: () => {}, Hu: () => "30 Dec 2026",
+    w: value => String(value), Date, Number, Math, String, Object, Array
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(manualSource, sandbox, { filename: "manual-option-order.js" });
+  sandbox.manualOptionOrder();
+  return { balance: currentBalance, positions: currentPositions, orders, messages };
+}
+let manual = runManualOptionOrder();
+assert.equal(manual.balance, 490, "manual option BUY deducts premium and charges from Main Balance");
+assert.equal(manual.positions[0].qty, 25, "manual option BUY creates the verified lot-size position");
+assert.equal(manual.orders.length, 1, "manual option BUY records one paper order");
+manual = runManualOptionOrder({ balance: 2000 });
+assert.equal(manual.orders.length, 0, "manual option BUY is blocked when funds including charges are insufficient");
+manual = runManualOptionOrder({ side: "SELL", positions: [] });
+assert.equal(manual.orders.length, 0, "manual option SELL is blocked without a matching paper position");
+manual = runManualOptionOrder({
+  side: "SELL", balance: 1000,
+  positions: [{ id: "P1", instrument: "NIFTY", kind: "Options", strike: 100, optType: "CALL", expiry: "30 DEC 2026", qty: 50, avg: 100 }]
+});
+assert.equal(manual.balance, 3740, "manual option SELL credits proceeds after charges");
+assert.equal(manual.positions[0].qty, 25, "manual option partial SELL reduces only the filled paper quantity");
+assert.equal(manual.positions[0].avg, 100, "manual option partial SELL preserves the remaining cost basis");
+manual = runManualOptionOrder({ chainAge: 6000 });
+assert.equal(manual.orders.length, 0, "manual option order is blocked on a stale chain snapshot");
+console.log("PASS: 24 Algo, option-chain, manual-order and balance regression assertions.");
 
