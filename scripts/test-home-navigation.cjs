@@ -66,6 +66,13 @@ for (const marker of [
   '"★ Pinned"',
   '"Clear"',
   '"Delete"',
+  '"Technicals"',
+  '"Fundamentals"',
+  '"Shareholdings"',
+  '"Corporate Details"',
+  '"News"',
+  '"Market Depth • Not connected"',
+  '"Baskets • Not connected"',
   '"Maximum 250 instruments per watchlist."',
   'Only fresh FYERS quotes are shown.',
   'No saved screeners yet'
