@@ -55,6 +55,21 @@ assert.ok(!html.includes("Rewards and Offers") && !html.includes("Refer and Earn
   "dead legacy Rewards/Refer cards are removed from Home");
 assert.ok(html.includes('"data-khan-home-algo-entry":"true"'),
   "existing Algo Home entry remains present");
+// FYERS-style Watchlist sections and documented personal-list capacity.
+for (const marker of [
+  '["mywatchlist","Readymade","Smart Watchlist","Options","Seen"]',
+  'qe==="Readymade"',
+  'qe==="Smart Watchlist"',
+  '"My Screeners"',
+  '"Portfolio"',
+  '"Maximum 250 instruments per watchlist."',
+  'Fresh FYERS quotes are shown.',
+  'No saved screeners yet'
+]) assert.ok(html.includes(marker), "missing Watchlist feature: " + marker);
+assert.ok(!html.includes("Maximum 5 watchlists allowed") &&
+          !html.includes("Maximum 50 instruments per watchlist") &&
+          !html.includes("saved.slice(0,5)"),
+  "legacy watchlist caps are removed");
 assert.ok(html.includes("onPointerUp:(event)=>khanHandleNavPress(e,event)") &&
           html.includes("onClick:(event)=>khanHandleNavPress(e,event)"),
   "bottom navigation supports Android pointer-up and click fallback");
