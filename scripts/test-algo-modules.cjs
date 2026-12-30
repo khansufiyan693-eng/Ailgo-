@@ -43,4 +43,32 @@ assert.equal(w.KhanAlgoRisk.check(2500, trade).ok, false, "risk ledger includes 
 assert.equal(w.KhanAlgoRisk.check(3000, trade).ok, true, "risk ledger accepts funded fresh trade");
 trade.quote.timestamp = Date.now() - 6000;
 assert.equal(w.KhanAlgoRisk.check(3000, trade).ok, false, "risk ledger blocks stale quote");
-console.log("PASS: 9 Algo feed, strategy and risk regression assertions.");
+
+const appHtml = fs.readFileSync(path.join(__dirname, "../app/src/main/assets/index.html"), "utf8");
+const gateStart = appHtml.indexOf("function khanAiEvaluateTrade(");
+const gateEnd = appHtml.indexOf("\\nfunction id(){", gateStart);
+assert.ok(gateStart >= 0 && gateEnd > gateStart, "app AI trade gate source found");
+const gateSandbox = {
+  KHAN_AI_RULES: {
+    maxQuoteAgeMs: 5000, maxOpenAlgoPositions: 3, minSignalScore: 80,
+    minNetProfit: 250, minRewardRisk: 1.8, maxRiskPerTradePct: 1
+  },
+  s4: () => ({ total: 5 }),
+  Date, Number, Math, String, Object
+};
+vm.createContext(gateSandbox);
+vm.runInContext(appHtml.slice(gateStart, gateEnd), gateSandbox, { filename: "app-trade-gate.js" });
+const evaluate = gateSandbox.khanAiEvaluateTrade;
+const gateInput = {
+  entry: 100, target: 120, stop: 95, qty: 20, product: "Options",
+  capital: 15000,
+  quote: { verified: true, source: "FYERS", timestamp: Date.now() },
+  indicators: { trend: true, volume: true, oi: true, priceAction: true, marketRegime: true }
+};
+assert.equal(evaluate(gateInput).ok, true, "app AI gate accepts a funded valid paper trade");
+assert.match(evaluate({ ...gateInput, capital: 2000 }).reason, /allocated paper balance/, "app AI gate blocks over-budget entry including charges");
+assert.match(evaluate({ ...gateInput, quote: { ...gateInput.quote, timestamp: Date.now() + 2000 } }).reason, /stale or timestamp/, "app AI gate blocks future-dated quote");
+assert.match(evaluate({ ...gateInput, quote: { ...gateInput.quote, timestamp: Date.now() - 6000 } }).reason, /stale or timestamp/, "app AI gate blocks stale quote");
+assert.match(evaluate({ ...gateInput, quote: { verified: true, source: "SIMULATED_PAPER", mode: "PAPER_ONLY", timestamp: Date.now() } }).reason, /verified quote source/, "app AI gate requires real FYERS source");
+console.log("PASS: 14 Algo module and app-level quote/capital regression assertions.");
+
