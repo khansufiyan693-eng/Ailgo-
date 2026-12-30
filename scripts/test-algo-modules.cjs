@@ -106,7 +106,7 @@ function runManualOptionOrder({ side = "BUY", balance = 3000, positions = [], ch
     window: {
       KHAN_FYERS_OPTION_CHAIN_DATA: {
         receivedAt: Date.now() - chainAge,
-        rows: [{ strike_price: 100, option_type: "CE", symbol, ltp: 100 }]
+        rows: [{ strike_price: 100, option_type: "CE", symbol, ltp: side === "SELL" ? 110 : 100 }]
       },
       KHAN_FYERS_SELECTED_OPTION: {
         symbol, strike: 100, type: "CALL", lotSize: 25,
