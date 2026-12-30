@@ -1,3 +1,6 @@
+def ciBuildNumber = System.getenv('GITHUB_RUN_NUMBER')
+def appBuildNumber = ciBuildNumber == null ? 1 : ciBuildNumber.toInteger()
+
 plugins {
     id 'com.android.application'
     id 'com.google.gms.google-services'
@@ -11,8 +14,8 @@ android {
         applicationId 'com.khanaitrader.app'
         minSdk 26
         targetSdk 35
-        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
-        versionName "1.0-paper-${System.getenv('GITHUB_RUN_NUMBER') ?: 'local'}"
+        versionCode appBuildNumber
+        versionName "1.0-paper-${appBuildNumber}"
     }
 
     packaging {
