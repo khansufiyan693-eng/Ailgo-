@@ -101,7 +101,7 @@ function runManualOptionOrder({ side = "BUY", balance = 3000, positions = [], ch
   const symbol = "NSE:NIFTY26DEC100CE";
   const sandbox = {
     k: { sym: "NIFTY", strike: 100, type: "CALL", price: 100, expiry: "30 DEC 2026" },
-    O: 1, B: side, U: "MARKET", a: "100", nl: balance,
+    O: 1, B: side, U: "MARKET", a: "100", nl: balance, Ln: false, Vu: "", sl: false, ml: "",
     Qn: positions.slice(),
     window: {
       KHAN_FYERS_OPTION_CHAIN_DATA: {
