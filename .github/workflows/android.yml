@@ -62,16 +62,17 @@ jobs:
       - name: Restore stable Firebase debug signing key
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: khan-ai-trader-debug-signing-v2
+          path: ~/.config/.android/debug.keystore
+          key: khan-ai-trader-debug-signing-v3
       - name: Create debug signing key when cache is empty
         run: |
-          mkdir -p "$HOME/.android"
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+          echo "ANDROID_USER_HOME=$HOME/.config/.android" >> "$GITHUB_ENV"
+          mkdir -p "$HOME/.config/.android"
+          if [ ! -f "$HOME/.config/.android/debug.keystore" ]; then
             keytool -genkeypair -v \
-              -keystore "$HOME/.android/debug.keystore" \
+              -keystore "$HOME/.config/.android/debug.keystore" \
               -storepass android \
-              -alias androiddebugkey \
+              -alias AndroidDebugKey \
               -keypass android \
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
