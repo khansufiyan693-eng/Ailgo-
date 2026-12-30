@@ -510,6 +510,24 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
             startFyersDataSocket();
         }
 
+        private String rateLimitError(HttpURLConnection connection) {
+            long retryAfterMs = 60000L;
+            try {
+                String millis = connection == null ? null : connection.getHeaderField("X-Retry-After-Ms");
+                if (millis != null && !millis.trim().isEmpty()) {
+                    retryAfterMs = Long.parseLong(millis.trim());
+                } else {
+                    String seconds = connection == null ? null : connection.getHeaderField("Retry-After");
+                    if (seconds != null && !seconds.trim().isEmpty()) {
+                        retryAfterMs = Long.parseLong(seconds.trim()) * 1000L;
+                    }
+                }
+            } catch (Exception ignored) { }
+            retryAfterMs = Math.max(1000L, Math.min(300000L, retryAfterMs));
+            return "{\"s\":\"error\",\"code\":-429,\"retryAfterMs\":" + retryAfterMs +
+                ",\"message\":\"FYERS API rate limit reached; wait before retrying.\"}";
+        }
+
         @JavascriptInterface
         public void getQuotes(String symbols, String requestId) {
             if (symbols == null || requestId == null ||
@@ -553,8 +571,8 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                         while ((line = reader.readLine()) != null) body.append(line);
                         reader.close();
                     }
-                    result = body.length() > 0 ? body.toString()
-                        : "{\"s\":\"error\",\"message\":\"Empty FYERS response\"}";
+                    result = status == 429 ? rateLimitError(connection) : (body.length() > 0 ? body.toString()
+                        : "{\"s\":\"error\",\"message\":\"Empty FYERS response\"}");
 
                 } catch (Exception e) {
                     result = "{\"s\":\"error\",\"message\":\"Network request failed\"}";
@@ -606,8 +624,8 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                         while ((line = reader.readLine()) != null) body.append(line);
                         reader.close();
                     }
-                    result = body.length() > 0 ? body.toString()
-                        : "{\"s\":\"error\",\"message\":\"Empty FYERS history response\"}";
+                    result = status == 429 ? rateLimitError(connection) : (body.length() > 0 ? body.toString()
+                        : "{\"s\":\"error\",\"message\":\"Empty FYERS history response\"}");
                 } catch (Exception e) {
                     result = "{\"s\":\"error\",\"message\":\"FYERS history request failed\"}";
                 } finally {
@@ -662,8 +680,8 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                         while ((line = reader.readLine()) != null) body.append(line);
                         reader.close();
                     }
-                    result = body.length() > 0 ? body.toString()
-                        : "{\"s\":\"error\",\"message\":\"Empty FYERS depth response\"}";
+                    result = status == 429 ? rateLimitError(connection) : (body.length() > 0 ? body.toString()
+                        : "{\"s\":\"error\",\"message\":\"Empty FYERS depth response\"}");
                 } catch (Exception e) {
                     result = "{\"s\":\"error\",\"message\":\"FYERS depth request failed\"}";
                 } finally {
@@ -1088,7 +1106,7 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                             while ((line = reader.readLine()) != null) body.append(line);
                             reader.close();
                         }
-                        result = body.length() > 0 ? body.toString() : "{\"s\":\"error\",\"message\":\"Empty FYERS response\"}";
+                        result = status == 429 ? rateLimitError(connection) : (body.length() > 0 ? body.toString() : "{\"s\":\"error\",\"message\":\"Empty FYERS response\"}");
                     } catch (Exception e) {
                         result = "{\"s\":\"error\",\"message\":\"Option chain request failed\"}";
                     } finally {
