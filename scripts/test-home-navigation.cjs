@@ -34,6 +34,11 @@ for (const marker of [
   'homeOverviewTab==="Indices"',
   'homeOverviewTab==="Stocks"',
   'homeOverviewTab==="Commodities"',
+  '"Market Recap by FIA • Not connected"',
+  '"CRUDE OIL"',
+  '"GOLD"',
+  '"SILVER"',
+  '"Exact FYERS contract mapping unavailable"',
   'homeOverviewTab==="Global"',
   'homeOverviewTab==="ETFs"'
 ]) assert.ok(html.includes(marker), "missing FYERS Home feature: " + marker);
