@@ -3037,7 +3037,7 @@ requestAlgoOptionUniverse=()=>{
 },
 requestAlgoOptionChains=()=>{
  const bridge=window.KHAN_FYERS,now=Date.now(),old=window.__KHAN_ALGO_CHAIN_BATCH;
- if(now<Number(window.__KHAN_FYERS_REST_BACKOFF_UNTIL||0)){V("FYERS data API rate-limit pause active. Auto scan will resume after cooldown.");return false;}
+ if(now<Number(window.__KHAN_FYERS_REST_BACKOFF_UNTIL||0))return false;
  if(!khanAlgoAnyOptionMarketOpen()){V("Algo 1: all supported option markets are closed. No scan or paper BUY.");return false;}
  if(!bridge||!bridge.hasToken||!bridge.hasToken()||typeof bridge.getOptionChain!=="function"){V("Import today's FYERS token to scan active option contracts.");return false;}
  if(window.KHAN_PENDING_ALGO_OPTION)return false;
@@ -3061,6 +3061,7 @@ requestAlgoOptionChains=()=>{
 },
 selectAlgoManualOption=(row)=>{
  const bridge=window.KHAN_FYERS,now=Date.now();
+ if(now<Number(window.__KHAN_FYERS_REST_BACKOFF_UNTIL||0)){V("FYERS data API cooldown active. Manual option-chain request is paused.");return false;}
  if(!row||!row.symbol||!row.underlyingSymbol){V("This contract has no verified underlying mapping in FYERS Symbol Master.");return false;}
  if(!bridge||!bridge.hasToken||!bridge.hasToken()||typeof bridge.getOptionChain!=="function"){V("Today's FYERS token is required for manual option selection.");return false;}
  if(!khanAlgoOptionMarketOpen(row.segment,row.underlyingSymbol)||khanIndiaMinutes()>=khanAlgoOptionLastEntryMinute(row.segment,row.underlyingSymbol)){V("The selected option market is closed for new entries. No paper BUY is allowed now.");return false;}
