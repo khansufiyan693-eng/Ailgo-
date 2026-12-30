@@ -2977,8 +2977,10 @@ function khanAiEvaluateTrade({entry,target,stop,qty,product,capital,quote,indica
   if(!quote || quote.verified !== true || !["FYERS"].includes(quote.source)) return {ok:false,reason:"AI BUY BLOCKED: verified quote source is unavailable."};
   if(quote.source === "SIMULATED_PAPER" && quote.mode !== "PAPER_ONLY") return {ok:false,reason:"AI BUY BLOCKED: simulated quote is not explicitly marked paper-only."};
   const stamp=num(quote.timestamp);
-  if(!Number.isFinite(stamp) || Date.now()-stamp > KHAN_AI_RULES.maxQuoteAgeMs || stamp>Date.now()+1000) return {ok:false,reason:"AI BUY BLOCKED: market quote is stale or timestamp is invalid."};
+  if(!Number.isFinite(stamp) || Date.now()-stamp < 0 || Date.now()-stamp > KHAN_AI_RULES.maxQuoteAgeMs) return {ok:false,reason:"AI BUY BLOCKED: market quote is stale or timestamp is invalid."};
   if(![entry,target,stop,qty,capital].every(Number.isFinite) || entry<=0 || qty<=0 || capital<=0 || target<=entry || stop<=0 || stop>=entry) return {ok:false,reason:"AI BUY BLOCKED: entry, target, stop-loss, quantity or capital is invalid."};
+  const entryCost=entry*qty+(typeof s4==="function"?s4(entry*qty,product,"BUY",exchange).total:0);
+  if(entryCost>capital) return {ok:false,reason:`AI BUY BLOCKED: required entry capital ₹${Math.ceil(entryCost)} exceeds allocated paper balance ₹${Math.floor(capital)}.`};
   if(openAlgoPositions>=maxOpenAlgoPositions) return {ok:false,reason:`AI BUY BLOCKED: maximum ${maxOpenAlgoPositions} open Algo positions reached.`};
   const checks=indicators||{};
   const score=(checks.trend===true?25:0)+(checks.volume===true?20:0)+(checks.oi===true?20:0)+(checks.priceAction===true?25:0)+(checks.marketRegime===true?10:0);
