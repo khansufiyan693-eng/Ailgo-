@@ -50,6 +50,8 @@ jobs:
             test -s "$file"
             node --check "$file"
           done
+      - name: Run Algo quote and capital regression tests
+        run: node scripts/test-algo-modules.cjs
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
