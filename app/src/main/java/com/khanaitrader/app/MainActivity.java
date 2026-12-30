@@ -1,6 +1,12 @@
 package com.khanaitrader.app;
 
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
+import android.os.Environment;
+import android.provider.Settings;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -44,6 +50,17 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity implements FyersSocketDelegate {
     private WebView webView;
+    private DownloadManager appUpdateDownloadManager;
+    private long pendingAppUpdateDownload = -1L;
+    private boolean appUpdateReceiverRegistered = false;
+    private final BroadcastReceiver appUpdateReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            if (DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(intent.getAction())) {
+                long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L);
+                if (id == pendingAppUpdateDownload) installDownloadedUpdate();
+            }
+        }
+    };
     private volatile String lastWebError = "";
     private static final int PICK_TOKEN_FILE = 721;
     private static final String APP_ID = "L687OPYY22-100";
@@ -126,6 +143,12 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
         webView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         webView.addJavascriptInterface(new FyersBridge(), "KHAN_FYERS");
         webView.addJavascriptInterface(new KhanAuthBridge(this, webView), "KHAN_AUTH");
+        webView.addJavascriptInterface(new AppUpdateBridge(), "KHAN_UPDATE");
+        appUpdateDownloadManager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+        IntentFilter updateFilter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(appUpdateReceiver, updateFilter, Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(appUpdateReceiver, updateFilter);
+        appUpdateReceiverRegistered = true;
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
@@ -501,6 +524,7 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
             getSharedPreferences("fyers_private", MODE_PRIVATE)
                 .edit().putString("access_token", validToken).apply();
             fyersReconnectHandler.removeCallbacksAndMessages(null);
+        if(appUpdateReceiverRegistered){try{unregisterReceiver(appUpdateReceiver);}catch(Exception ignored){}appUpdateReceiverRegistered=false;}
             fyersReconnectAttempts = 0;
             fyersReconnectPending = false;
             stopFyersDataSocket();
@@ -1491,6 +1515,109 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
     }
 
 
+    private class AppUpdateBridge {
+        @JavascriptInterface public void checkForUpdate() {
+            executor.execute(() -> {
+                HttpURLConnection connection = null;
+                try {
+                    URL url = new URL("https://api.github.com/repos/khansufiyan693-eng/Ailgo-/releases/latest");
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setConnectTimeout(12000); connection.setReadTimeout(12000);
+                    connection.setRequestProperty("Accept", "application/vnd.github+json");
+                    connection.setRequestProperty("User-Agent", "KHAN-AI-TRADER-Updater");
+                    int code = connection.getResponseCode();
+                    if (code != 200) throw new Exception("Update server HTTP " + code);
+                    StringBuilder body = new StringBuilder();
+                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
+                        String line; while ((line = reader.readLine()) != null) body.append(line);
+                    }
+                    JSONObject release = new JSONObject(body.toString());
+                    String tag = release.optString("tag_name", "");
+                    java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("app-v(\\d+)").matcher(tag);
+                    if (!matcher.find()) throw new Exception("Invalid release version");
+                    int latestCode = Integer.parseInt(matcher.group(1));
+                    JSONArray assets = release.optJSONArray("assets"); String apkUrl = "";
+                    if (assets != null) for (int i=0;i<assets.length();i++) {
+                        JSONObject asset=assets.optJSONObject(i);
+                        if(asset!=null && asset.optString("name","").toLowerCase().endsWith(".apk")) {
+                            apkUrl=asset.optString("browser_download_url",""); break;
+                        }
+                    }
+                    if(apkUrl.isEmpty() || !apkUrl.startsWith("https://github.com/")) throw new Exception("APK release asset missing");
+                    JSONObject out=new JSONObject();
+                    out.put("ok",true); out.put("installedVersionCode",BuildConfig.VERSION_CODE);
+                    out.put("installedVersionName",BuildConfig.VERSION_NAME); out.put("latestVersionCode",latestCode);
+                    out.put("latestVersionName",tag); out.put("updateAvailable",latestCode>BuildConfig.VERSION_CODE);
+                    out.put("apkUrl",apkUrl); out.put("releaseUrl",release.optString("html_url",""));
+                    notifyUpdateCallback("onKhanUpdateCheck",out.toString());
+                } catch(Exception e) {
+                    JSONObject out=new JSONObject();
+                    try { out.put("ok",false); out.put("error",e.getMessage()==null?"Update check failed":e.getMessage()); } catch(Exception ignored) {}
+                    notifyUpdateCallback("onKhanUpdateCheck",out.toString());
+                } finally { if(connection!=null) connection.disconnect(); }
+            });
+        }
+        @JavascriptInterface public void downloadAndInstall(String apkUrl) {
+            runOnUiThread(() -> {
+                try {
+                    if(apkUrl==null || !apkUrl.startsWith("https://github.com/") || !apkUrl.endsWith(".apk"))
+                        throw new IllegalArgumentException("Untrusted APK URL");
+                    DownloadManager.Request request=new DownloadManager.Request(Uri.parse(apkUrl));
+                    request.setTitle("KHAN AI TRADER Update"); request.setDescription("Downloading latest app version");
+                    request.setMimeType("application/vnd.android.package-archive");
+                    request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                    request.setAllowedOverMetered(true);
+                    request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,"KHAN-AI-TRADER-update.apk");
+                    pendingAppUpdateDownload=appUpdateDownloadManager.enqueue(request);
+                    getSharedPreferences("app_update",MODE_PRIVATE).edit().putLong("pending_download",pendingAppUpdateDownload).apply();
+                    notifyUpdateCallback("onKhanUpdateDownload","{\"status\":\"downloading\"}");
+                } catch(Exception e) {
+                    JSONObject out=new JSONObject(); try{out.put("status","error");out.put("error",e.getMessage());}catch(Exception ignored){}
+                    notifyUpdateCallback("onKhanUpdateDownload",out.toString());
+                }
+            });
+        }
+    }
+
+    private void notifyUpdateCallback(String callback,String payload) {
+        if(webView==null)return; String safe=JSONObject.quote(payload);
+        webView.post(()->{if(webView!=null)webView.evaluateJavascript("if(window."+callback+")window."+callback+"("+safe+");",null);});
+    }
+
+    private void installDownloadedUpdate() {
+        if(pendingAppUpdateDownload<0 || appUpdateDownloadManager==null)return;
+        Uri apkUri=appUpdateDownloadManager.getUriForDownloadedFile(pendingAppUpdateDownload);
+        if(apkUri==null){notifyUpdateCallback("onKhanUpdateDownload","{\"status\":\"error\",\"error\":\"APK download failed\"}");return;}
+        if(Build.VERSION.SDK_INT>=26 && !getPackageManager().canRequestPackageInstalls()) {
+            getSharedPreferences("app_update",MODE_PRIVATE).edit().putLong("pending_download",pendingAppUpdateDownload).apply();
+            Intent settings=new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName()));
+            settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(settings);
+            notifyUpdateCallback("onKhanUpdateDownload","{\"status\":\"permission_required\"}"); return;
+        }
+        Intent install=new Intent(Intent.ACTION_VIEW);
+        install.setDataAndType(apkUri,"application/vnd.android.package-archive");
+        install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(install);
+            getSharedPreferences("app_update",MODE_PRIVATE).edit().remove("pending_download").apply();
+            notifyUpdateCallback("onKhanUpdateDownload","{\"status\":\"installer_opened\"}");
+        } catch(Exception e) { notifyUpdateCallback("onKhanUpdateDownload","{\"status\":\"error\",\"error\":\"Could not open Android installer\"}"); }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if(appUpdateDownloadManager!=null) {
+            long saved=getSharedPreferences("app_update",MODE_PRIVATE).getLong("pending_download",-1L);
+            if(saved>=0) {
+                pendingAppUpdateDownload=saved;
+                try( android.database.Cursor cursor=appUpdateDownloadManager.query(new DownloadManager.Query().setFilterById(saved)) ) {
+                    if(cursor!=null && cursor.moveToFirst() && cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))==DownloadManager.STATUS_SUCCESSFUL)
+                        installDownloadedUpdate();
+                } catch(Exception ignored) {}
+            }
+        }
+    }
+
     private void showStartupDiagnostic(String reason) {
         if (webView == null) return;
         String safeReason = JSONObject.quote(reason == null ? "Startup error" : reason);
@@ -1545,6 +1672,7 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
             webView.stopLoading();
             webView.removeJavascriptInterface("KHAN_FYERS");
             webView.removeJavascriptInterface("KHAN_AUTH");
+            webView.removeJavascriptInterface("KHAN_UPDATE");
             webView.destroy();
             webView = null;
         }
