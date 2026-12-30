@@ -45,6 +45,16 @@ trade.quote.timestamp = Date.now() - 6000;
 assert.equal(w.KhanAlgoRisk.check(3000, trade).ok, false, "risk ledger blocks stale quote");
 
 const appHtml = fs.readFileSync(path.join(__dirname, "../app/src/main/assets/index.html"), "utf8");
+const navStart = appHtml.indexOf("khanOpenMainTab=(tab)=>{");
+const navEnd = appHtml.indexOf("},eu=({label:e", navStart);
+assert.ok(navStart >= 0 && navEnd > navStart, "dedicated main-tab navigation handler exists");
+const navSource = appHtml.slice(navStart, navEnd);
+for (const tab of ["HOME", "WATCHLIST", "ORDERS", "PORTFOLIO", "ACCOUNT"]) {
+  assert.ok(navSource.includes('"'+tab+'"'), "main-tab navigation allows "+tab);
+}
+assert.match(navSource, /r\(target\);setScreenState\("main"\)/, "main-tab navigation explicitly selects requested page and main screen");
+assert.match(appHtml.slice(navEnd, navEnd+1200), /khanOpenMainTab\(e\)/, "bottom navigation routes non-algo tabs through dedicated handler");
+
 const gateStart = appHtml.indexOf("function khanAiEvaluateTrade(");
 const gateEnd = appHtml.indexOf("function id(){", gateStart);
 assert.ok(gateStart >= 0 && gateEnd > gateStart, "app AI trade gate source found");
