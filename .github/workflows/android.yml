@@ -54,6 +54,8 @@ jobs:
         run: node scripts/test-algo-modules.cjs
       - name: Run FYERS Home and navigation regression tests
         run: node scripts/test-home-navigation.cjs
+      - name: Run in-app updater integration regression tests
+        run: node scripts/test-app-updater.cjs
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
