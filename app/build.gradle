@@ -7,6 +7,7 @@ def ciBuildNumber = System.getenv('GITHUB_RUN_NUMBER')
 def appBuildNumber = ciBuildNumber == null ? 1 : ciBuildNumber.toInteger()
 
 android {
+    buildFeatures { buildConfig true }
     namespace 'com.khanaitrader.app'
     compileSdk 35
 
