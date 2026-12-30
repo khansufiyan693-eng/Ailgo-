@@ -524,7 +524,6 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
             getSharedPreferences("fyers_private", MODE_PRIVATE)
                 .edit().putString("access_token", validToken).apply();
             fyersReconnectHandler.removeCallbacksAndMessages(null);
-        if(appUpdateReceiverRegistered){try{unregisterReceiver(appUpdateReceiver);}catch(Exception ignored){}appUpdateReceiverRegistered=false;}
             fyersReconnectAttempts = 0;
             fyersReconnectPending = false;
             stopFyersDataSocket();
@@ -1611,7 +1610,9 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
             if(saved>=0) {
                 pendingAppUpdateDownload=saved;
                 try( android.database.Cursor cursor=appUpdateDownloadManager.query(new DownloadManager.Query().setFilterById(saved)) ) {
-                    if(cursor!=null && cursor.moveToFirst() && cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))==DownloadManager.STATUS_SUCCESSFUL)
+                    if(cursor!=null && cursor.moveToFirst()
+                        && cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))==DownloadManager.STATUS_SUCCESSFUL
+                        && (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()))
                         installDownloadedUpdate();
                 } catch(Exception ignored) {}
             }
@@ -1667,6 +1668,7 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
     @Override
     protected void onDestroy() {
         fyersReconnectHandler.removeCallbacksAndMessages(null);
+        if(appUpdateReceiverRegistered){try{unregisterReceiver(appUpdateReceiver);}catch(Exception ignored){}appUpdateReceiverRegistered=false;}
         stopFyersDataSocket();
         if (webView != null) {
             webView.stopLoading();
