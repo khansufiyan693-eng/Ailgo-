@@ -1,0 +1,68 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const html = fs.readFileSync("app/src/main/assets/index.html", "utf8");
+
+// FYERS-style Home structure: documented tabs, account summary, and Home sections.
+for (const marker of [
+  '"aria-label":"FYERS Markets"',
+  '["Overview","F&O","Stocks","Commodities","ETFs","Indices"]',
+  '"HOLDINGS"',
+  '"POSITIONS"',
+  '"PAPER FUNDS"',
+  '"Quick Access"',
+  '"Investment Products"',
+  '"Discover Opportunities"',
+  '"Webinars & Product Tutorials"',
+  'homeOverviewTab==="Indices"',
+  'homeOverviewTab==="Stocks"',
+  'homeOverviewTab==="Commodities"',
+  'homeOverviewTab==="Global"',
+  'homeOverviewTab==="ETFs"'
+]) assert.ok(html.includes(marker), "missing FYERS Home feature: " + marker);
+
+assert.ok(html.includes('[homeOverviewTab,setHomeOverviewTab]=z.useState("Indices"),[ku,Zf]=z.useState("Overview")'),
+  "Home opens on the FYERS-style Overview tab");
+assert.ok(html.includes('l==="HOME"&&i(wn,{children:[') && html.includes('l==="WATCHLIST"&&i("section"'),
+  "Home-only market content and Watchlist page are separate render branches");
+assert.ok(!html.includes("Rewards and Offers") && !html.includes("Refer and Earn"),
+  "dead legacy Rewards/Refer cards are removed from Home");
+assert.ok(html.includes('"data-khan-home-algo-entry":"true"'),
+  "existing Algo Home entry remains present");
+assert.ok(html.includes("onPointerUp:(event)=>khanHandleNavPress(e,event)") &&
+          html.includes("onClick:(event)=>khanHandleNavPress(e,event)"),
+  "bottom navigation supports Android pointer-up and click fallback");
+
+// Execute the actual main-tab router with isolated state to verify each destination.
+const start = html.indexOf("khanOpenMainTab=(tab)=>{");
+const end = html.indexOf("},khanHandleNavPress=", start);
+assert.ok(start >= 0 && end > start, "main-tab router source found");
+const routerSource = html.slice(start, end + 1);
+let selectedTab = "", selectedScreen = "", orderTab = "";
+const navStackRef = { current: { stack: ["detail"], current: "detail" } };
+const sandbox = {
+  navStackRef,
+  window: { scrollTo() {}, __KHAN_NAV_STACK__: null, __KHAN_SET_SCREEN__: null },
+  setScreenState: value => { selectedScreen = value; },
+  r: value => { selectedTab = value; },
+  Pu: () => {},
+  Uu: value => { orderTab = value; },
+  String
+};
+vm.createContext(sandbox);
+vm.runInContext("var " + routerSource + ";", sandbox);
+for (const tab of ["HOME", "WATCHLIST", "ORDERS", "PORTFOLIO", "ACCOUNT"]) {
+  selectedTab = ""; selectedScreen = "";
+  sandbox.khanOpenMainTab(tab);
+  assert.equal(selectedTab, tab, tab + " tab selected");
+  assert.equal(selectedScreen, "main", tab + " main screen selected");
+  assert.deepEqual(Array.from(navStackRef.current.stack), [], tab + " clears stale navigation stack");
+  assert.equal(navStackRef.current.current, "main", tab + " resets navigation root");
+}
+assert.equal(orderTab, "ORDERS", "Orders opens on the Orders subtab");
+selectedTab = "unchanged";
+sandbox.khanOpenMainTab("NOT_A_TAB");
+assert.equal(selectedTab, "unchanged", "unknown destinations are ignored");
+
+console.log("FYERS Home structure and all five main-tab routes passed.");
