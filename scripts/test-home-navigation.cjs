@@ -11,7 +11,7 @@ for (const marker of [
   '"HOLDINGS"',
   '"POSITIONS"',
   '"PAPER FUNDS"',
-  '"Get 360° View of Your Paper Portfolio"',
+  '"Get 360° View of Your Paper Portfolio →"',
   '"Create Your Own Indicators"',
   '"Write / Paste Script"',
   '"Create with FIA"',
