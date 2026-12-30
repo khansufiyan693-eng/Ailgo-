@@ -46,7 +46,7 @@ assert.equal(w.KhanAlgoRisk.check(3000, trade).ok, false, "risk ledger blocks st
 
 const appHtml = fs.readFileSync(path.join(__dirname, "../app/src/main/assets/index.html"), "utf8");
 const gateStart = appHtml.indexOf("function khanAiEvaluateTrade(");
-const gateEnd = appHtml.indexOf("\\nfunction id(){", gateStart);
+const gateEnd = appHtml.indexOf("function id(){", gateStart);
 assert.ok(gateStart >= 0 && gateEnd > gateStart, "app AI trade gate source found");
 const gateSandbox = {
   KHAN_AI_RULES: {
