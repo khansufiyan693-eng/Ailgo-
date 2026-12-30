@@ -36,6 +36,8 @@ for (const marker of [
   '"Refer & Earn"',
   '"API Dashboard"',
   'homeOverviewTab==="Indices"',
+  'range=BE({sym:label})',
+  'item.high&&item.low?"High "+w(item.high)+" • Low "+w(item.low):item.badge',
   'homeOverviewTab==="Stocks"',
   'homeOverviewTab==="Commodities"',
   '"Market Recap by FIA • Not connected"',
