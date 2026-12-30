@@ -1519,7 +1519,7 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
             executor.execute(() -> {
                 HttpURLConnection connection = null;
                 try {
-                    URL url = new URL("https://api.github.com/repos/khansufiyan693-eng/Ailgo-/releases/latest");
+                    URL url = new URL("https://api.github.com/repos/khansufiyan693-eng/Ailgo-/releases?per_page=100");
                     connection = (HttpURLConnection) url.openConnection();
                     connection.setConnectTimeout(12000); connection.setReadTimeout(12000);
                     connection.setRequestProperty("Accept", "application/vnd.github+json");
@@ -1530,11 +1530,25 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                     try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
                         String line; while ((line = reader.readLine()) != null) body.append(line);
                     }
-                    JSONObject release = new JSONObject(body.toString());
-                    String tag = release.optString("tag_name", "");
-                    java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("app-v(\\d+)").matcher(tag);
-                    if (!matcher.find()) throw new Exception("Invalid release version");
-                    int latestCode = Integer.parseInt(matcher.group(1));
+                    JSONArray releases = new JSONArray(body.toString());
+                    JSONObject release = null;
+                    String tag = "";
+                    int latestCode = -1;
+                    java.util.regex.Pattern versionPattern = java.util.regex.Pattern.compile("^app-v(\\d+)$");
+                    for (int i = 0; i < releases.length(); i++) {
+                        JSONObject candidate = releases.optJSONObject(i);
+                        if (candidate == null || candidate.optBoolean("draft", false) || candidate.optBoolean("prerelease", false)) continue;
+                        String candidateTag = candidate.optString("tag_name", "");
+                        java.util.regex.Matcher candidateMatcher = versionPattern.matcher(candidateTag);
+                        if (!candidateMatcher.matches()) continue;
+                        int candidateCode = Integer.parseInt(candidateMatcher.group(1));
+                        if (candidateCode > latestCode) {
+                            latestCode = candidateCode;
+                            tag = candidateTag;
+                            release = candidate;
+                        }
+                    }
+                    if (release == null) throw new Exception("No published app-vN APK release found");
                     JSONArray assets = release.optJSONArray("assets"); String apkUrl = "";
                     if (assets != null) for (int i=0;i<assets.length();i++) {
                         JSONObject asset=assets.optJSONObject(i);
