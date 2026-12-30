@@ -90,7 +90,7 @@ assert.equal(chainSandbox.b4("NIFTY").length, 0, "one-sided option chain is filt
 chainSandbox.window.KHAN_FYERS_OPTION_CHAIN_DATA.receivedAt = Date.now() - 61000;
 assert.equal(chainSandbox.b4("NIFTY").length, 0, "expired option chain is filtered");
 
-const manualStart = appHtml.indexOf("m_=()=>{if(!k||!k.sym");
+const manualStart = appHtml.indexOf("m_=()=>{");
 const manualOpen = appHtml.indexOf("{", manualStart);
 const manualEnd = appHtml.indexOf("},yn=", manualStart);
 assert.ok(manualStart >= 0 && manualOpen > manualStart && manualEnd > manualOpen, "manual option paper-order handler source found");
