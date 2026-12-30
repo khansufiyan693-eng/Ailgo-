@@ -63,7 +63,7 @@ for (const marker of [
   '"My Screeners"',
   '"Portfolio"',
   '"Maximum 250 instruments per watchlist."',
-  'Fresh FYERS quotes are shown.',
+  'Only fresh FYERS quotes are shown.',
   'No saved screeners yet'
 ]) assert.ok(html.includes(marker), "missing Watchlist feature: " + marker);
 assert.ok(!html.includes("Maximum 5 watchlists allowed") &&
