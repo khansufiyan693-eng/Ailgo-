@@ -11,7 +11,7 @@ assert.ok(html.includes('id:"khan-account-fyers-anchor"'), "Account updater anch
 assert.ok(html.includes('window.KHAN_REGISTER_ACCOUNT_PANEL("app-update",card)'), "Updater is registered in Account");
 assert.ok(html.includes('id="khan-update-check"') && html.includes('id="khan-update-install"'), "Updater controls exist");
 assert.ok(java.includes('new AppUpdateBridge(), "KHAN_UPDATE"'), "Native updater bridge exists");
-assert.ok(java.includes('/releases/latest'), "Latest release lookup exists");
+assert.ok(java.includes('/releases?per_page=100') && java.includes("candidateCode > latestCode"), "Updater selects the highest published numeric release, not whichever build finished last");
 assert.ok(java.includes('latestCode>BuildConfig.VERSION_CODE'), "Version comparison exists");
 assert.ok(gradle.includes("versionCode appBuildNumber") && gradle.includes("GITHUB_RUN_NUMBER"), "APK version follows CI run number");
 assert.ok(workflow.includes('tag_name: app-v\${{ github.run_number }}'), "Release tag matches APK version");
