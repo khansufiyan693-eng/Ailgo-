@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Never upload the private FYERS access token to Android cloud backup. -->
+        <exclude domain="sharedpref" path="fyers_private.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <!-- A new phone must require the user to reconnect FYERS explicitly. -->
+        <exclude domain="sharedpref" path="fyers_private.xml" />
+    </device-transfer>
+</data-extraction-rules>
