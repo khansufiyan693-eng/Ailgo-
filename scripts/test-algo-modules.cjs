@@ -208,5 +208,16 @@ assert.equal(optionSandbox.b4("NIFTY").length, 0, "future-dated option-chain sna
 optionSandbox.window.KHAN_FYERS_OPTION_CHAIN_DATA = validChain();
 optionSandbox.window.KHAN_FYERS_OPTION_CHAIN_DATA.rows.pop();
 assert.equal(optionSandbox.b4("NIFTY").length, 0, "one-sided option-chain rows are not displayed as a complete strike");
-console.log("PASS: 40 Algo, option-chain freshness, paper-order, balance and account-isolation regression assertions.");
+
+const stockCatalogStart = appHtml.indexOf("HE=[");
+const stockCatalogEnd = appHtml.indexOf("];var td", stockCatalogStart);
+assert.ok(stockCatalogStart >= 0 && stockCatalogEnd > stockCatalogStart, "Algo stock catalog source found");
+const stockCatalogSandbox = {};
+vm.createContext(stockCatalogSandbox);
+vm.runInContext("var " + appHtml.slice(stockCatalogStart, stockCatalogEnd + 1), stockCatalogSandbox, { filename: "algo-stock-catalog.js" });
+assert.ok(stockCatalogSandbox.HE.length >= 30, "Algo stock catalog contains its eligible equity universe");
+assert.ok(stockCatalogSandbox.HE.every(item => item.seg === "Stock"), "every Algo 2 and Algo 3 stock entry is explicitly tagged as Stock");
+assert.ok(stockCatalogSandbox.HE.some(item => item.s === "RELIANCE" && item.seg === "Stock"), "default stock selection passes the equity eligibility filter");
+assert.ok(stockCatalogSandbox.HE.some(item => item.s === "SUZLON" && item.seg === "Stock"), "manual stock selection passes the equity eligibility filter");
+console.log("PASS: 44 Algo, stock-catalog, option-chain freshness, paper-order, balance and account-isolation regression assertions.");
 
