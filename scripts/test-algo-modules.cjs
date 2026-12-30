@@ -169,15 +169,17 @@ vm.createContext(storageSandbox);
 vm.runInContext(appHtml.slice(accountHelperStart, accountHelperEnd), storageSandbox, { filename: "account-storage.js" });
 storage.set("khan_ai_trader_subscription_NIFTY", '{"plan":"NIFTY"}');
 storage.set("khan_ai_trader_free_cycle_DELIVERY", "used");
+storage.set("khan_ai_trader_price_alerts_v1", "[{\"symbol\":\"NIFTY\"}]");
 storage.set("khan_ai_trader_main_state_v1", '{"balance":50000}');
 const accountSnapshot = storageSandbox.khanAccountStorageSnapshot();
 assert.equal(accountSnapshot.khan_ai_trader_subscription_NIFTY, '{"plan":"NIFTY"}', "cloud snapshot includes NIFTY subscription");
 assert.equal(accountSnapshot.khan_ai_trader_free_cycle_DELIVERY, "used", "cloud snapshot includes Delivery free-cycle state");
+assert.equal(accountSnapshot.khan_ai_trader_price_alerts_v1, "[{\"symbol\":\"NIFTY\"}]", "cloud snapshot includes per-account price alerts");
 storageSandbox.khanClearAccountStorage();
 assert.equal(storage.size, 0, "switching phone accounts clears old account data and main state");
 storageSandbox.khanRestoreAccountStorage({ khan_ai_trader_subscription_DELIVERY: '{"plan":"DELIVERY"}', unrelated_secret: "ignore" });
 assert.equal(storage.get("khan_ai_trader_subscription_DELIVERY"), '{"plan":"DELIVERY"}', "cloud restore recovers only the selected phone's subscription");
 assert.equal(storage.has("khan_ai_trader_subscription_NIFTY"), false, "cloud restore clears subscriptions absent from that account snapshot");
 assert.equal(storage.has("unrelated_secret"), false, "cloud restore ignores non-account keys");
-console.log("PASS: 35 Algo, option-chain, paper-order, balance and account-isolation regression assertions.");
+console.log("PASS: 36 Algo, option-chain, paper-order, balance and account-isolation regression assertions.");
 
