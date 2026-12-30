@@ -94,4 +94,4 @@ jobs:
           if-no-files-found: error
 
 # Rebuild after reverting the blank-screen regression.
-# Validate FYERS Home, all navigation destinations, and the Android package.
+# Validate FYERS Home cards, market tabs, navigation and Android APK.
