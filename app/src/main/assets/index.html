@@ -4340,5 +4340,36 @@ html:has(.khan-chart-page),body:has(.khan-chart-page){height:100%!important;over
  .khan-algo-screen>div{padding:13px!important}
 }
 </style>
+
+<script id="KHAN_IN_APP_UPDATER">
+(function(){
+ if(window.__KHAN_IN_APP_UPDATER__)return;window.__KHAN_IN_APP_UPDATER__=true;
+ function mount(){
+  if(!window.KHAN_REGISTER_ACCOUNT_PANEL)return;
+  if(document.getElementById("khan-app-update-panel"))return;
+  var card=document.createElement("section");card.id="khan-app-update-panel";
+  card.style.cssText="margin:14px 12px;padding:16px;border:1px solid #374151;border-radius:16px;background:#111827;color:#f9fafb;font:13px system-ui";
+  card.innerHTML='<div style="font-size:16px;font-weight:800">App Update</div><div id="khan-update-status" style="margin:8px 0;color:#cbd5e1;line-height:1.5">اپ کا نیا ورژن چیک کریں۔ عام اپڈیٹ میں موجودہ ڈیٹا محفوظ رہتا ہے۔</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="khan-update-check" style="padding:10px 14px;border-radius:9px;background:#334155;color:white;font-weight:700">Check Update</button><button id="khan-update-install" disabled style="padding:10px 14px;border-radius:9px;background:#16a34a;color:white;font-weight:800;opacity:.45">Download & Install</button></div><div style="margin-top:9px;color:#94a3b8;font-size:11px">Android آخری انسٹال کی اجازت مانگ سکتا ہے۔ پرانی ایپ اَن انسٹال نہ کریں۔</div>';
+  window.KHAN_REGISTER_ACCOUNT_PANEL("app-update",card);
+  var status=card.querySelector("#khan-update-status"),check=card.querySelector("#khan-update-check"),install=card.querySelector("#khan-update-install"),url="";
+  check.addEventListener("click",function(){status.textContent="نیا ورژن چیک ہو رہا ہے…";check.disabled=true;install.disabled=true;if(window.KHAN_UPDATE)window.KHAN_UPDATE.checkForUpdate();else{check.disabled=false;status.textContent="Native updater دستیاب نہیں۔";}});
+  install.addEventListener("click",function(){if(!url)return;status.textContent="APK ڈاؤنلوڈ ہو رہی ہے…";window.KHAN_UPDATE.downloadAndInstall(url);});
+  window.onKhanUpdateCheck=function(raw){check.disabled=false;var d={};try{d=typeof raw==="string"?JSON.parse(raw):raw||{}}catch(e){}
+   if(!d.ok){status.textContent="اپڈیٹ چیک نہیں ہو سکی: "+(d.error||"Network error");return;}
+   if(!d.updateAvailable){status.textContent="ایپ تازہ ترین ہے • "+d.installedVersionName;url="";install.disabled=true;return;}
+   url=d.apkUrl;status.textContent="نیا ورژن دستیاب ہے: "+d.latestVersionName+" • موجودہ: "+d.installedVersionName;install.disabled=false;install.style.opacity="1";
+  };
+  window.onKhanUpdateDownload=function(raw){var d={};try{d=typeof raw==="string"?JSON.parse(raw):raw||{}}catch(e){}
+   if(d.status==="downloading")status.textContent="ڈاؤنلوڈ شروع ہو گیا ہے۔ مکمل ہونے پر Android انسٹالر کھلے گا۔";
+   else if(d.status==="permission_required")status.textContent="Android میں Install unknown apps کی اجازت دیں، پھر ایپ پر واپس آئیں۔";
+   else if(d.status==="installer_opened")status.textContent="Android انسٹالر کھل گیا ہے۔ Update منتخب کریں، Uninstall نہیں۔";
+   else if(d.status==="error")status.textContent="مسئلہ: "+(d.error||"Update failed");
+  };
+ }
+ new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener("DOMContentLoaded",mount);setTimeout(mount,800);
+})();
+</script>
+
 </body>
 </html>
