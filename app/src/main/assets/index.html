@@ -3328,9 +3328,10 @@ sk=(e,c,v,_)=>{
  mn(prev=>{
   let current=prev.find(x=>x.instrument===order.instrument&&x.kind==="Options"&&Number(x.strike)===Number(e.strike)&&x.optType===e.type&&x.expiry===e.expiry);
   if(current){
-   let remaining=Number(current.qty)+(B==="BUY"?qty:-qty);
+   let currentQty=Number(current.qty)||0,delta=B==="BUY"?qty:-qty,remaining=currentQty+delta;
    if(remaining===0)return prev.filter(x=>x.id!==current.id);
-   return prev.map(x=>x.id===current.id?{...x,qty:remaining,avg:B==="BUY"?(Number(current.avg)*Number(current.qty)+price*qty)/remaining:Number(current.avg),price,target:order.target,sl:order.sl,algo:void 0,algoLabel:label,expiry:e.expiry,strike:e.strike,optType:e.type,contractSymbol:verified.symbol,lotSize:verified.lotSize}:x);
+   let avg=currentQty===0||Math.sign(currentQty)===Math.sign(delta)?(Math.abs(currentQty)*Number(current.avg||0)+qty*price)/(Math.abs(currentQty)+qty):qty<Math.abs(currentQty)?Number(current.avg):price;
+   return prev.map(x=>x.id===current.id?{...x,qty:remaining,avg,price,target:order.target,sl:order.sl,algo:void 0,algoLabel:label,expiry:e.expiry,strike:e.strike,optType:e.type,contractSymbol:verified.symbol,lotSize:verified.lotSize}:x);
   }
   return B==="BUY"?[...prev,{id:order.id,instrument:order.instrument,qty,avg:price,price,target:order.target,sl:order.sl,kind:"Options",algo:void 0,algoLabel:label,expiry:e.expiry,strike:e.strike,optType:e.type,contractSymbol:verified.symbol,lotSize:verified.lotSize}]:prev;
  });
