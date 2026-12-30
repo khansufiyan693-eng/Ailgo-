@@ -115,7 +115,8 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
             settings.setAlgorithmicDarkeningAllowed(false);
         }
         settings.setAllowFileAccessFromFileURLs(true);
-        settings.setAllowUniversalAccessFromFileURLs(true);
+        // Keep file-origin JavaScript from reaching arbitrary network origins; all market and auth traffic uses native bridges.
+        settings.setAllowUniversalAccessFromFileURLs(false);
 
         webView.setClickable(true);
         webView.setFocusable(true);
