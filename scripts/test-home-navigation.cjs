@@ -38,6 +38,7 @@ for (const marker of [
   'homeOverviewTab==="Indices"',
   'range=BE({sym:label})',
   'item.high&&item.low?"High "+w(item.high)+" • Low "+w(item.low):item.badge',
+  '"High "+w(stock.high)+" • Low "+w(stock.low)"',
   'homeOverviewTab==="Stocks"',
   'homeOverviewTab==="Commodities"',
   '"Market Recap by FIA • Not connected"',
