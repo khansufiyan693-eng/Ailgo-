@@ -240,5 +240,25 @@ assert.match(appHtml, /children:khanAlgoStockUniverse\(\)\.filter\(e=>\(String\(
 assert.match(appHtml, /let e=el,c=khanAlgoStockUniverse\(\)/, "Algo 3 search renders from the dynamic NSE stock universe");
 assert.match(appHtml, /deliveryMode==="MANUAL"\?khanAlgoStockUniverse\(\)\.map\(x=>x\.s\):HE\.filter/, "Algo 3 manual scanning uses the full NSE universe while Auto stays bounded");
 
-console.log("PASS: 53 Algo, dynamic NSE stock-universe, stock-catalog, option-chain freshness, paper-order, balance and account-isolation regression assertions.");
+
+const supportedStart = appHtml.indexOf("function khanAlgoSupportedUnderlying(");
+const supportedEnd = appHtml.indexOf("function khanAlgoCommoditySegment(", supportedStart);
+assert.ok(supportedStart >= 0 && supportedEnd > supportedStart, "Algo 1 supported-underlying filter source found");
+const supportedSandbox = { String };
+vm.createContext(supportedSandbox);
+vm.runInContext(appHtml.slice(supportedStart, supportedEnd), supportedSandbox, { filename: "algo1-supported-underlyings.js" });
+const supported = supportedSandbox.khanAlgoSupportedUnderlying;
+assert.equal(supported({ underlyingSymbol: "NSE:NIFTY50-INDEX", segment: "NSE_FO" }), true, "Algo 1 accepts NIFTY options");
+assert.equal(supported({ underlyingSymbol: "NSE:NIFTYBANK-INDEX", segment: "NSE_FO" }), true, "Algo 1 accepts BANKNIFTY options");
+assert.equal(supported({ underlyingSymbol: "BSE:SENSEX-INDEX", segment: "BSE_FO" }), true, "Algo 1 accepts SENSEX options");
+assert.equal(supported({ underlyingSymbol: "MCX:CRUDEOILM", underlying: "CRUDE OIL", segment: "MCX_COM" }), true, "Algo 1 accepts active MCX CRUDE OIL option contracts");
+assert.equal(supported({ underlyingSymbol: "NSE:RELIANCE-EQ", underlying: "RELIANCE", segment: "NSE_FO" }), false, "Algo 1 excludes individual stock options");
+assert.equal(supported({ underlyingSymbol: "MCX:GOLD", underlying: "GOLD", segment: "MCX_COM" }), false, "Algo 1 excludes unrelated commodity contracts");
+assert.equal(supported({ underlyingSymbol: "BSE:BANKEX-INDEX", underlying: "BANKEX", segment: "BSE_FO" }), false, "Algo 1 excludes unsupported BSE index options");
+assert.match(appHtml, /universe\.filter\(x=>x&&x\.underlyingSymbol&&khanAlgoSupportedUnderlying\(x\)/, "Algo 1 automatic scanner filters the eligible underlyings");
+assert.match(appHtml, /khanAlgoSupportedUnderlying\(x\)&&Number\(x\.lotSize\)>0/, "Algo 1 manual option universe excludes unsupported underlyings");
+assert.match(appHtml, /!khanAlgoSupportedUnderlying\(row\)/, "Algo 1 manual selection blocks unsupported contracts");
+assert.match(appHtml, /Auto scans NIFTY, BANKNIFTY and SENSEX options, plus CRUDE OIL only when FYERS provides an active MCX option chain/, "Algo 1 UI explains its supported trading universe");
+
+console.log("PASS: 64 Algo 1 supported-underlying, dynamic NSE stock-universe, stock-catalog, option-chain freshness, paper-order, balance and account-isolation regression assertions.");
 
