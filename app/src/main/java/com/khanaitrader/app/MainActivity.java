@@ -1176,7 +1176,8 @@ public class MainActivity extends Activity implements FyersSocketDelegate {
                         result = normalized.toString();
                     } catch (Exception error) {
                         android.util.Log.w("KHAN_FYERS", "Option depth failed for " + symbol, error);
-                        result = "{\"s\":\"error\",\"message\":\"FYERS market depth unavailable for this option\"}";
+                        int httpCode = 0; try { httpCode = connection == null ? 0 : connection.getResponseCode(); } catch (Exception ignored) { }
+                        result = httpCode == 429 ? rateLimitError(connection) : "{\"s\":\"error\",\"message\":\"FYERS market depth unavailable for this option\"}";
                     } finally {
                         if (connection != null) connection.disconnect();
                     }
