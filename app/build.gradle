@@ -1,10 +1,10 @@
-def ciBuildNumber = System.getenv('GITHUB_RUN_NUMBER')
-def appBuildNumber = ciBuildNumber == null ? 1 : ciBuildNumber.toInteger()
-
 plugins {
     id 'com.android.application'
     id 'com.google.gms.google-services'
 }
+
+def ciBuildNumber = System.getenv('GITHUB_RUN_NUMBER')
+def appBuildNumber = ciBuildNumber == null ? 1 : ciBuildNumber.toInteger()
 
 android {
     namespace 'com.khanaitrader.app'
