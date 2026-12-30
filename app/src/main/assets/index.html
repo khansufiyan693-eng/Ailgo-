@@ -3089,7 +3089,7 @@ Df=()=>{
  const capital=Number(sd)||0,sel=window.KHAN_FYERS_SELECTED_OPTION,raw=window.KHAN_FYERS_OPTION_CHAIN_DATA;
  if(capital<=0||!sel||sel.verified!==true||sel.source!=="FYERS"||sel.mode!=="PAPER_ONLY"||!sel.symbol||!(Number(sel.price)>0)||!Number.isFinite(Number(sel.timestamp))||Date.now()-Number(sel.timestamp)<0||Date.now()-Number(sel.timestamp)>60000||!(Number(sel.lotSize)>0)||!raw||!Array.isArray(raw.rows)||Date.now()-Number(raw.receivedAt)<0||Date.now()-Number(raw.receivedAt)>60000)return null;
  const type=sel.type==="CALL"?"CE":"PE",under=String(sel.underlyingSymbol||({"NIFTY":"NSE:NIFTY50-INDEX","BANKNIFTY":"NSE:NIFTYBANK-INDEX","FINNIFTY":"NSE:FINNIFTY-INDEX","MIDCPNIFTY":"NSE:MIDCPNIFTY-INDEX","SENSEX":"BSE:SENSEX-INDEX"})[sel.index]||"");
- if(!under||raw.symbol!==under)return null;
+ if(!under||raw.symbol!==under||!khanAlgoSupportedUnderlying({underlyingSymbol:under,underlying:sel.index,segment:sel.segment}))return null;
  const contract=raw.rows.find(x=>String(x.symbol||"")===sel.symbol&&Number(x.strike_price)===Number(sel.strike)&&String(x.option_type||"").toUpperCase()===type);
  const uq=khanQuoteForSymbol(under),live=khanQuoteForSymbol(sel.symbol);
  if(!contract||!uq||!(Number(contract.ltp)>0)||!(Number(contract.volume)>0)||!(Number(contract.oi)>0)||!(Number(contract.ltpch)>0)||!(Number(contract.bid)>0)||!(Number(contract.ask)>Number(contract.bid))||(Number(contract.ask)-Number(contract.bid))/Number(contract.ltp)>0.02||!(Number(uq.open)>0)||!Number(uq.ch))return null;
