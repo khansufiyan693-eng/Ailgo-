@@ -62,6 +62,10 @@ for (const marker of [
   'qe==="Smart Watchlist"',
   '"My Screeners"',
   '"Portfolio"',
+  '"☆ Pin"',
+  '"★ Pinned"',
+  '"Clear"',
+  '"Delete"',
   '"Maximum 250 instruments per watchlist."',
   'Only fresh FYERS quotes are shown.',
   'No saved screeners yet'
