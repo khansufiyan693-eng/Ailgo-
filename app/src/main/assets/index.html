@@ -2908,7 +2908,7 @@ function khanRestoreAccountStorage(snapshot){const values=snapshot&&typeof snaps
 function khanClearAccountStorage(){for(const key of KHAN_ACCOUNT_STORAGE_KEYS)localStorage.removeItem(key);localStorage.removeItem("khan_ai_trader_main_state_v1");}
 function khanMarketSessionOpen(){try{let p=new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",hour:"2-digit",minute:"2-digit",year:"numeric",month:"2-digit",day:"2-digit",hourCycle:"h23"}).formatToParts(new Date()),v={};p.forEach(x=>v[x.type]=x.value);let day=["Mon","Tue","Wed","Thu","Fri"].includes(v.weekday),mins=Number(v.hour)*60+Number(v.minute),dateKey=v.year+"-"+v.month+"-"+v.day,holiday=typeof KHAN_NSE_TRADING_HOLIDAYS!=="undefined"&&KHAN_NSE_TRADING_HOLIDAYS.has(dateKey);return day&&!holiday&&mins>=555&&mins<930}catch(e){let d=new Date(),m=d.getHours()*60+d.getMinutes(),key=khanIndiaDateKey(d),holiday=typeof KHAN_NSE_TRADING_HOLIDAYS!=="undefined"&&KHAN_NSE_TRADING_HOLIDAYS.has(key);return d.getDay()>0&&d.getDay()<6&&!holiday&&m>=555&&m<930}}
 function khanAlgoSupportedUnderlying(row){
- const symbol=String(row&&row.underlyingSymbol||"").toUpperCase(),name=String(row&&row.underlying||"").toUpperCase().replace(/\\s+/g,""),segment=String(row&&row.segment||"").toUpperCase();
+ const symbol=String(row&&row.underlyingSymbol||"").toUpperCase(),name=String(row&&row.underlying||"").toUpperCase().replace(/\s+/g,""),segment=String(row&&row.segment||"").toUpperCase();
  if(symbol==="NSE:NIFTY50-INDEX"||symbol==="NSE:NIFTYBANK-INDEX"||symbol==="BSE:SENSEX-INDEX")return true;
  return (segment==="MCX_COM"||segment==="MCX")&&(symbol.startsWith("MCX:CRUDEOIL")||name.includes("CRUDEOIL"));
 }
