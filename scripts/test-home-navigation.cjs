@@ -119,4 +119,6 @@ selectedTab = "unchanged";
 sandbox.khanOpenMainTab("NOT_A_TAB");
 assert.equal(selectedTab, "unchanged", "unknown destinations are ignored");
 
-console.log("FYERS Home structure and all five main-tab routes passed.");
+assert.ok(html.includes("KHAN_IN_APP_UPDATER"), "in-app updater script exists");
+assert.ok(html.includes('KHAN_REGISTER_ACCOUNT_PANEL("app-update",card)'), "updater mounts in Account");
+console.log("FYERS Home, navigation and in-app updater checks passed.");
