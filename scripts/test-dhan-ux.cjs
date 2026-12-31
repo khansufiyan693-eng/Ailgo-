@@ -34,6 +34,9 @@ for (const token of [
 ]) assert(allCss.includes(token), 'Missing shared screen UX rule: ' + token);
 assert(html.includes('aria-label":"App screen brightness"'), 'App brightness slider missing');
 assert(html.includes('khan_ai_trader_brightness'), 'Brightness preference must persist');
+assert(html.includes('id="khan-primary-screens-and-home-contrast-v2"'), 'Primary screen and Home contrast hardening missing');
+assert(allCss.includes('#root .khan-dhan-screen'), 'Primary screens must be visible independent of wrapper depth');
+assert(allCss.includes('#root .khan-home-dark [class*="bg-white"]'), 'Home light-card contrast override missing');
 assert(html.includes('--khan-screen-brightness'), 'Brightness variable must be applied to app UI');
 assert(allCss.includes('#root main>.khan-dhan-screen{display:block!important;visibility:visible!important;opacity:1!important;'), 'Primary destination visibility fallback missing');
 assert(allCss.includes('#root .khan-algo-hub>div:nth-child(3)>div:nth-child(2){display:none!important;}'), 'Repeated Algo quick-link row must be suppressed');
