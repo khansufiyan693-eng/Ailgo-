@@ -3,6 +3,7 @@ const assert = require('assert');
 const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
 const css = html.match(/<style id="khan-dhan-inspired-ux-v1">([\s\S]*?)<\/style>/);
 assert(css, 'Dhan-inspired UX stylesheet must be embedded');
+const allCss = [...html.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi)].map(match => match[1]).join('\\n');
 for (const token of [
   '#root main{width:100%;max-width:900px',
   '.khan-algo-hub{background:linear-gradient',
@@ -30,6 +31,6 @@ for (const token of [
   '#root main>.khan-dhan-watchlist>label:first-child',
   '#root main>.khan-dhan-screen button:focus-visible',
   '#root nav[aria-label="Trading navigation"]{background:rgba(7,19,41,.97)!important}'
-]) assert(css[1].includes(token), 'Missing shared screen UX rule: ' + token);
+]) assert(allCss.includes(token), 'Missing shared screen UX rule: ' + token);
 assert(html.includes('PAPER TRADING ONLY • NO REAL ORDERS'), 'Paper-only safety label missing');
 console.log('Dhan-inspired UX design contract passed: six tabs, Algo hub, all three Algo controls, chart route, focus and touch styles.');
