@@ -35,7 +35,7 @@ function boot({ initialData = true, confirmValue = true } = {}) {
   const bridge = {
     getUid: () => "",
     saveCloudState: payload => { savedPayload = payload; },
-    sendOtp() {}, verifyOtp() {}, signOut() {}, loadCloudState() {}
+    sendOtp() {}, verifyOtp() {}, signOut() {}, loadCloudState() { this.loadAttempts = (this.loadAttempts || 0) + 1; }
   };
   const window = { KHAN_AUTH: bridge };
   const context = {
@@ -71,6 +71,17 @@ empty.context.window.khanCloudStateMissing();
 assert.equal(empty.nodes["khan-auth-overlay"].style.display, "none", "new empty account can continue without an initial import");
 assert.equal(empty.nodes["khan-auth-logout"].style.display, "block", "new empty account receives sign-out control");
 
+const retry = boot({ initialData: false });
+retry.context.window.khanCloudLoadError("network unavailable");
+assert.equal(retry.nodes["khan-auth-overlay"].style.display, "flex", "cloud load failure keeps account protected behind the auth overlay");
+assert.equal(retry.nodes["khan-auth-retry"].style.display, "block", "cloud load failure exposes a retry control");
+retry.nodes["khan-auth-retry"].click();
+assert.equal(retry.context.window.KHAN_AUTH.loadAttempts, 1, "retry control requests the cloud account again");
+assert.equal(retry.nodes["khan-auth-retry"].disabled, true, "retry control prevents duplicate concurrent requests");
+retry.context.window.khanCloudLoadError("still offline");
+assert.equal(retry.nodes["khan-auth-retry"].disabled, false, "retry becomes available again after another load failure");
+
+assert.match(bridgeJava, /window\\.khanCloudLoadError&&window\\.khanCloudLoadError/, "native cloud-load failures enable the retry path");
 assert.match(bridgeJava, /\.addOnSuccessListener\(unused -> callback\("window\.khanCloudStateSaved&&window\.khanCloudStateSaved\(\)"\)\)/,
   "native Firestore save reports success to the WebView");
 assert.match(bridgeJava, /\.document\(user\.getUid\(\)\)/, "cloud records are scoped to the authenticated Firebase UID");
