@@ -32,5 +32,14 @@ for (const token of [
   '#root main>.khan-dhan-screen button:focus-visible',
   '#root nav[aria-label="Trading navigation"]{background:rgba(7,19,41,.97)!important;border-top:'
 ]) assert(allCss.includes(token), 'Missing shared screen UX rule: ' + token);
+assert(html.includes('aria-label":"App screen brightness"'), 'App brightness slider missing');
+assert(html.includes('khan_ai_trader_brightness'), 'Brightness preference must persist');
+assert(html.includes('--khan-screen-brightness'), 'Brightness variable must be applied to app UI');
+assert(allCss.includes('#root main>.khan-dhan-screen{display:block!important;visibility:visible!important;opacity:1!important;'), 'Primary destination visibility fallback missing');
+assert(allCss.includes('#root .khan-algo-hub>div:nth-child(3)>div:nth-child(2){display:none!important;}'), 'Repeated Algo quick-link row must be suppressed');
+const watchlistStart = html.indexOf('l==="WATCHLIST"&&i("section"');
+const watchlistEnd = html.indexOf('l==="ORDERS"&&i("section"', watchlistStart);
+assert(watchlistStart >= 0 && watchlistEnd > watchlistStart, 'Watchlist route bounds missing');
+assert(!html.slice(watchlistStart, watchlistEnd).includes('children:nv'), 'Repeated Home market ticker must not render again in Watchlist');
 assert(html.includes('PAPER TRADING ONLY • NO REAL ORDERS'), 'Paper-only safety label missing');
 console.log('Dhan-inspired UX design contract passed: six tabs, Algo hub, all three Algo controls, chart route, focus and touch styles.');
