@@ -10,7 +10,7 @@
     removeItem: Storage.prototype.removeItem,
     clear: Storage.prototype.clear
   };
-  var syncing = false, ready = false, attachingExistingData = false, timer = null, overlay, phone, code, sendBtn, verifyBtn, message, logoutBtn;
+  var syncing = false, ready = false, attachingExistingData = false, timer = null, overlay, phone, code, sendBtn, verifyBtn, retryBtn, message, logoutBtn;
 
   function snapshot() {
     var out = {};
@@ -60,7 +60,14 @@
     verifyBtn = el("button", { type: "button" }, "VERIFY OTP");
     verifyBtn.style.display = "none";
     message = el("div", { id: "khan-auth-msg" }, "Phone verification is required to open your account.");
-    card.appendChild(phone); card.appendChild(code); card.appendChild(sendBtn); card.appendChild(verifyBtn); card.appendChild(message);
+    retryBtn = el("button", { type: "button" }, "RETRY CLOUD ACCOUNT LOAD");
+    retryBtn.style.display = "none";
+    retryBtn.onclick = function () {
+      retryBtn.disabled = true;
+      show("Retrying your private cloud account load…");
+      bridge.loadCloudState();
+    };
+    card.appendChild(phone); card.appendChild(code); card.appendChild(sendBtn); card.appendChild(verifyBtn); card.appendChild(message); card.appendChild(retryBtn);
     overlay.appendChild(card); document.body.appendChild(overlay);
     logoutBtn = el("button", { id: "khan-auth-logout", type: "button" }, "SIGN OUT");
     document.body.appendChild(logoutBtn);
@@ -87,7 +94,7 @@
   function restore(payload) {
     var data;
     try { data = JSON.parse(payload || "{}"); } catch (_) { data = null; }
-    if (!data || typeof data !== "object" || Array.isArray(data)) { show("Cloud backup could not be read. Local data has not been changed."); return; }
+    if (!data || typeof data !== "object" || Array.isArray(data)) { show("Cloud backup could not be read. Local data has not been changed."); retryBtn.style.display = "block"; retryBtn.disabled = false; return; }
     var current = snapshot(), same = JSON.stringify(current) === JSON.stringify(data);
     if (!same) {
       syncing = true;
@@ -98,7 +105,7 @@
       location.reload();
       return;
     }
-    ready = true; overlay.style.display = "none"; logoutBtn.style.display = "block";
+    ready = true; retryBtn.style.display = "none"; overlay.style.display = "none"; logoutBtn.style.display = "block";
   }
 
   window.khanCloudStateLoaded = function (payload) { restore(payload); };
@@ -141,7 +148,15 @@
     syncing = true; try { original.clear.call(localStorage); } finally { syncing = false; }
     location.reload();
   };
-  window.khanCloudSaveError = function (msg) { attachingExistingData = false; show("Cloud backup error: " + String(msg || "unknown")); };
+  window.khanCloudLoadError = function (msg) {
+    show("Cloud account load error: " + String(msg || "unknown"));
+    retryBtn.style.display = "block";
+    retryBtn.disabled = false;
+  };
+  window.khanCloudSaveError = function (msg) {
+    attachingExistingData = false;
+    show("Cloud backup error: " + String(msg || "unknown"));
+  };
 
   makeUi();
   var uid = "";
