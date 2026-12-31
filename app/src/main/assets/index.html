@@ -2948,6 +2948,65 @@ html[data-khan-theme="dark"] #root .khan-chart-canvas-wrap{
 #root nav[aria-label="Trading navigation"] button[aria-label="ACCOUNT"][aria-current="page"]{color:#60a5fa!important}
 @media(min-width:700px){#root main>.khan-dhan-screen{padding:18px 20px 110px!important;border-radius:0 0 22px 22px}}
 </style>
+
+<style id="khan-primary-screens-and-home-contrast-v2">
+/* Route screens must remain visible regardless of the React wrapper depth. */
+#root .khan-dhan-screen,
+#root main .khan-dhan-screen,
+#root #khan-account-section{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  z-index:1!important;
+  width:100%!important;
+  min-height:calc(100dvh - 126px)!important;
+  color:#e7eefb!important;
+  background:#071329!important;
+  color-scheme:dark!important;
+  box-sizing:border-box!important;
+}
+#root .khan-dhan-screen h1,
+#root .khan-dhan-screen h2,
+#root .khan-dhan-screen h3,
+#root .khan-dhan-screen b,
+#root .khan-dhan-screen strong{color:#f4f7ff!important}
+#root .khan-dhan-screen p,
+#root .khan-dhan-screen label{color:#aebbd0}
+#root .khan-dhan-screen [class*="bg-white"],
+#root .khan-dhan-screen [class*="bg-zinc-50"],
+#root .khan-dhan-screen [class*="bg-slate-50"]{background:#10213b!important;color:#e7eefb!important}
+#root .khan-dhan-screen [class*="text-zinc-900"],
+#root .khan-dhan-screen [class*="text-zinc-800"],
+#root .khan-dhan-screen [class*="text-zinc-700"],
+#root .khan-dhan-screen [class*="text-slate-900"]{color:#e7eefb!important}
+#root .khan-dhan-screen .rounded-2xl.border,
+#root .khan-dhan-screen .rounded-xl.border,
+#root .khan-dhan-screen .rounded-lg.border{border-color:#29415f!important;background:#10213b!important}
+#root .khan-dhan-screen input:not([type=checkbox]),
+#root .khan-dhan-screen select,
+#root .khan-dhan-screen textarea{background:#0b1a30!important;color:#f4f7ff!important;border-color:#355071!important}
+#root .khan-dhan-screen button{touch-action:manipulation!important;pointer-events:auto!important}
+/* Home remains a dark trading dashboard even when Android is in light mode. */
+#root .khan-home-dark{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  min-height:calc(100dvh - 118px)!important;
+  background:#111827!important;color:#f5f6fb!important;
+}
+html[data-khan-theme="light"] #root .khan-home-dark,
+html[data-khan-theme="system"] #root .khan-home-dark{background:#111827!important;color:#f5f6fb!important}
+#root .khan-home-dark [class*="bg-white"],
+#root .khan-home-dark [class*="bg-zinc-50"],
+#root .khan-home-dark [class*="bg-slate-50"]{
+  background:#252b3a!important;border-color:#3b465c!important;color:#edf2fb!important;
+}
+#root .khan-home-dark [class*="text-zinc-900"],
+#root .khan-home-dark [class*="text-zinc-800"],
+#root .khan-home-dark [class*="text-zinc-700"],
+#root .khan-home-dark [class*="text-zinc-600"]{color:#dbe4f2!important}
+#root .khan-home-dark [class*="text-zinc-500"],
+#root .khan-home-dark [class*="text-zinc-400"]{color:#aebbd0!important}
+</style>
 </head>
 <body>
 
