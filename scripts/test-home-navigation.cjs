@@ -100,6 +100,8 @@ for (const marker of [
   'l==="PORTFOLIO"&&i("section"',
   '"AVAILABLE PAPER BALANCE"',
   '"HOLDINGS MARKET VALUE"',
+  'R0=Nf.reduce((e,c)=>e+c.qty*(Number(khanQuoteForSymbol(c.symbol)?.lp)||Number(c.price)||0),0)',
+  'khanFreshPositionPrice(b)||Number(b.price||0)',
   'l==="ACCOUNT"&&i("section"',
   '"FYERS LIVE DATA TOKEN"',
   '"PASTE FYERS ACCESS TOKEN"',
