@@ -124,6 +124,12 @@ for (const marker of [
   'id:"algo3-stocks"',
   'id:"algo3-quantity"',
   'scrollIntoView({behavior:"smooth",block:"start"})',
+  'id:"algo1-start-control"',
+  'id:"algo2-start-control"',
+  'id:"algo3-start-control"',
+  'document.getElementById("algo1-start-control")?.scrollIntoView({behavior:"smooth",block:"start"})',
+  'document.getElementById("algo2-start-control")?.scrollIntoView({behavior:"smooth",block:"start"})',
+  'document.getElementById("algo3-start-control")?.scrollIntoView({behavior:"smooth",block:"start"})',
 ]) assert.ok(html.includes(marker), "missing primary page feature: " + marker);
 
 assert.ok(!html.includes("Maximum 5 watchlists allowed") &&
