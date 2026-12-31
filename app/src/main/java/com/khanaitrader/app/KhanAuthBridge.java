@@ -137,7 +137,7 @@ public final class KhanAuthBridge {
         AtomicBoolean completed = new AtomicBoolean(false);
         Handler mainHandler = new Handler(Looper.getMainLooper());
         Runnable timeout = () -> finishCloudLoad(completed, null,
-            "window.khanCloudSaveError&&window.khanCloudSaveError(" +
+            "window.khanCloudLoadError&&window.khanCloudLoadError(" +
             JSONObject.quote("Cloud account load timed out. Check your internet connection and Firestore rules, then tap RETRY CLOUD ACCOUNT LOAD.") + ")");
         mainHandler.postDelayed(timeout, 20000);
 
@@ -161,7 +161,7 @@ public final class KhanAuthBridge {
             Long chunkCount = doc.getLong("chunks");
             if (chunkCount == null || chunkCount < 1 || chunkCount > 450) {
                 finishCloudLoad(completed, timeout,
-                    "window.khanCloudSaveError&&window.khanCloudSaveError(" +
+                    "window.khanCloudLoadError&&window.khanCloudLoadError(" +
                     JSONObject.quote("Cloud backup index is invalid.") + ")");
                 return;
             }
@@ -175,14 +175,14 @@ public final class KhanAuthBridge {
                 for (Object part : parts) {
                     if (!(part instanceof DocumentSnapshot)) {
                         finishCloudLoad(completed, timeout,
-                            "window.khanCloudSaveError&&window.khanCloudSaveError(" +
+                            "window.khanCloudLoadError&&window.khanCloudLoadError(" +
                             JSONObject.quote("A cloud backup part is missing.") + ")");
                         return;
                     }
                     String value = ((DocumentSnapshot) part).getString("data");
                     if (value == null) {
                         finishCloudLoad(completed, timeout,
-                            "window.khanCloudSaveError&&window.khanCloudSaveError(" +
+                            "window.khanCloudLoadError&&window.khanCloudLoadError(" +
                             JSONObject.quote("A cloud backup part is empty.") + ")");
                         return;
                     }
@@ -192,10 +192,10 @@ public final class KhanAuthBridge {
                     "window.khanCloudStateLoaded&&window.khanCloudStateLoaded(" +
                     JSONObject.quote(payload.toString()) + ")");
             }).addOnFailureListener(e -> finishCloudLoad(completed, timeout,
-                "window.khanCloudSaveError&&window.khanCloudSaveError(" +
+                "window.khanCloudLoadError&&window.khanCloudLoadError(" +
                 JSONObject.quote(e.getMessage() == null ? "Could not read cloud backup parts." : e.getMessage()) + ")"));
         }).addOnFailureListener(e -> finishCloudLoad(completed, timeout,
-            "window.khanCloudSaveError&&window.khanCloudSaveError(" +
+            "window.khanCloudLoadError&&window.khanCloudLoadError(" +
             JSONObject.quote(e.getMessage() == null ? "Could not load cloud backup." : e.getMessage()) + ")"));
     }
 
