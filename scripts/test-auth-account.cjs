@@ -81,7 +81,7 @@ assert.equal(retry.nodes["khan-auth-retry"].disabled, true, "retry control preve
 retry.context.window.khanCloudLoadError("still offline");
 assert.equal(retry.nodes["khan-auth-retry"].disabled, false, "retry becomes available again after another load failure");
 
-assert.match(bridgeJava, /window\\.khanCloudLoadError&&window\\.khanCloudLoadError/, "native cloud-load failures enable the retry path");
+assert.match(bridgeJava, /window\.khanCloudLoadError&&window\.khanCloudLoadError/, "native cloud-load failures enable the retry path");
 assert.match(bridgeJava, /\.addOnSuccessListener\(unused -> callback\("window\.khanCloudStateSaved&&window\.khanCloudStateSaved\(\)"\)\)/,
   "native Firestore save reports success to the WebView");
 assert.match(bridgeJava, /\.document\(user\.getUid\(\)\)/, "cloud records are scoped to the authenticated Firebase UID");
