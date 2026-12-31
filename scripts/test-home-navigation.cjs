@@ -107,6 +107,13 @@ for (const marker of [
   '"FYERS LIVE DATA TOKEN"',
   '"PASTE FYERS ACCESS TOKEN"',
   'f==="algoHub"&&i("section"',
+  '"EASY ALGO SETUP"',
+  '"Choose one Algo. Follow its 3 simple steps. Strategy rules remain unchanged."',
+  '"Budget → Auto Scan / Manual Select → Lots → Start"',
+  '"Choose product → Auto / Manual stocks → Budget + Quantity → Start"',
+  '"Auto / Manual → Delivery stocks → Separate budget + Quantity → Start"',
+  '"Connect today\'s FYERS token in Account → FYERS LIVE DATA TOKEN."',
+  'khanOpenMainTab("ACCOUNT")',
 ]) assert.ok(html.includes(marker), "missing primary page feature: " + marker);
 
 assert.ok(!html.includes("Maximum 5 watchlists allowed") &&
