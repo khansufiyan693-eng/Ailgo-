@@ -112,7 +112,7 @@ for (const marker of [
   '"Budget → Auto Scan / Manual Select → Lots → Start"',
   '"Choose product → Auto / Manual stocks → Budget + Quantity → Start"',
   '"Auto / Manual → Delivery stocks → Separate budget + Quantity → Start"',
-  '"Connect today\'s FYERS token in Account → FYERS LIVE DATA TOKEN."',
+  'Connect today\'s FYERS token in Account → FYERS LIVE DATA TOKEN.',
   'khanOpenMainTab("ACCOUNT")',
 ]) assert.ok(html.includes(marker), "missing primary page feature: " + marker);
 
