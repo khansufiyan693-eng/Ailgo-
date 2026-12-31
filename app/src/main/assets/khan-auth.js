@@ -10,7 +10,7 @@
     removeItem: Storage.prototype.removeItem,
     clear: Storage.prototype.clear
   };
-  var syncing = false, ready = false, timer = null, overlay, phone, code, sendBtn, verifyBtn, message, logoutBtn;
+  var syncing = false, ready = false, attachingExistingData = false, timer = null, overlay, phone, code, sendBtn, verifyBtn, message, logoutBtn;
 
   function snapshot() {
     var out = {};
@@ -105,12 +105,24 @@
   window.khanCloudStateMissing = function () {
     var old = snapshot(), hasData = Object.keys(old).some(function (k) { return k.indexOf("khan_") === 0; });
     if (hasData && confirm("This account has no cloud backup yet. Do you want to attach this device's existing KHAN AI TRADER data to this mobile number? Choose Cancel to start this account with empty app data.")) {
+      attachingExistingData = true;
+      show("Saving this device's existing data to your phone account…");
       bridge.saveCloudState(JSON.stringify(old));
+      return;
     } else if (hasData) {
       syncing = true; try { original.clear.call(localStorage); } finally { syncing = false; }
       location.reload(); return;
     }
     ready = true; overlay.style.display = "none"; logoutBtn.style.display = "block";
+    syncCloud();
+  };
+  window.khanCloudStateSaved = function () {
+    if (!attachingExistingData) return;
+    attachingExistingData = false;
+    ready = true;
+    overlay.style.display = "none";
+    logoutBtn.style.display = "block";
+    show("Your existing paper account data is now saved to this phone account.");
     syncCloud();
   };
   window.khanAuthOtpSent = function () {
@@ -129,7 +141,7 @@
     syncing = true; try { original.clear.call(localStorage); } finally { syncing = false; }
     location.reload();
   };
-  window.khanCloudSaveError = function (msg) { show("Cloud backup error: " + String(msg || "unknown")); };
+  window.khanCloudSaveError = function (msg) { attachingExistingData = false; show("Cloud backup error: " + String(msg || "unknown")); };
 
   makeUi();
   var uid = "";
