@@ -8,10 +8,6 @@ const html = fs.readFileSync("app/src/main/assets/index.html", "utf8");
 for (const marker of [
   '"aria-label":"FYERS Markets"',
   '["Overview","F&O","Stocks","Commodities","ETFs","Indices"]',
-  '"HOLDINGS"',
-  '"POSITIONS"',
-  '"PAPER FUNDS"',
-  '"Get 360° View of Your Paper Portfolio →"',
   '"Create Your Own Indicators"',
   '"Write / Paste Script"',
   '"Create with FIA"',
@@ -56,8 +52,12 @@ assert.ok(html.includes('l==="HOME"&&i(wn,{children:[') && html.includes('l==="W
   "Home-only market content and Watchlist page are separate render branches");
 assert.ok(!html.includes("Rewards and Offers") && !html.includes("Refer and Earn"),
   "dead legacy Rewards/Refer cards are removed from Home");
-assert.ok(html.includes('"data-khan-home-algo-entry":"true"'),
-  "existing Algo Home entry remains present");
+assert.ok(!html.includes('"data-khan-home-algo-entry":"true"'),
+  "Algo entry is removed from Home; bottom Algo navigation remains the entry point");
+assert.ok(html.includes('html[data-khan-theme="light"] .khan-home-dark{background:#1f202b!important;color:#f5f6fb!important}'),
+  "Home stays dark even when the app-wide theme is Light");
+for (const removed of ['"HOLDINGS"', '"POSITIONS"', '"PAPER FUNDS"', '"Get 360° View of Your Paper Portfolio →"'])
+  assert.ok(!html.slice(html.indexOf('l==="HOME"&&i("section"'), html.indexOf('l==="WATCHLIST"&&i("section"')).includes(removed), "removed Home shortcut: " + removed);
 // FYERS-style Watchlist sections and documented personal-list capacity.
 for (const marker of [
   '["mywatchlist","Readymade","Smart Watchlist","Options","Seen"]',
