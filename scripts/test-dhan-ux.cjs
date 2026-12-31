@@ -28,7 +28,8 @@ for (const token of [
   '#root main>.khan-dhan-screen{min-height:calc(100dvh - 126px)',
   '#root main>.khan-dhan-screen input:not([type=checkbox])',
   '#root main>.khan-dhan-watchlist>label:first-child',
-  '#root main>.khan-dhan-screen button:focus-visible'
+  '#root main>.khan-dhan-screen button:focus-visible',
+  '#root nav[aria-label="Trading navigation"]{background:rgba(7,19,41,.97)!important}'
 ]) assert(css[1].includes(token), 'Missing shared screen UX rule: ' + token);
 assert(html.includes('PAPER TRADING ONLY • NO REAL ORDERS'), 'Paper-only safety label missing');
 console.log('Dhan-inspired UX design contract passed: six tabs, Algo hub, all three Algo controls, chart route, focus and touch styles.');
