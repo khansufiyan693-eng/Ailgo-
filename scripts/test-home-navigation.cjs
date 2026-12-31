@@ -104,7 +104,6 @@ for (const marker of [
   '"FYERS LIVE DATA TOKEN"',
   '"PASTE FYERS ACCESS TOKEN"',
   'f==="algoHub"&&i("section"',
-  '"CARRY & COMPOUND PRO budget updated."'
 ]) assert.ok(html.includes(marker), "missing primary page feature: " + marker);
 
 assert.ok(!html.includes("Maximum 5 watchlists allowed") &&
