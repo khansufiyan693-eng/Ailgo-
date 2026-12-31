@@ -56,8 +56,8 @@
     phone = el("input", { type: "tel", autocomplete: "tel", value: "+91", placeholder: "+91XXXXXXXXXX" });
     code = el("input", { type: "text", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", placeholder: "Enter SMS OTP" });
     code.style.display = "none";
-    sendBtn = el("button", { type: "button" }, "SEND OTP");
-    verifyBtn = el("button", { type: "button" }, "VERIFY OTP");
+    sendBtn = el("button", { id: "khan-auth-send-otp", type: "button" }, "SEND OTP");
+    verifyBtn = el("button", { id: "khan-auth-verify-otp", type: "button" }, "VERIFY OTP");
     verifyBtn.style.display = "none";
     message = el("div", { id: "khan-auth-msg" }, "Phone verification is required to open your account.");
     retryBtn = el("button", { id: "khan-auth-retry", type: "button" }, "RETRY CLOUD ACCOUNT LOAD");
@@ -141,7 +141,8 @@
     bridge.loadCloudState();
   };
   window.khanAuthError = function (msg) {
-    sendBtn.disabled = false; verifyBtn.disabled = false;
+    sendBtn.disabled = false; sendBtn.style.display = "block"; verifyBtn.disabled = false;
+    if (code.style.display !== "none") verifyBtn.style.display = "block";
     show(String(msg || "Authentication failed. Please try again.").slice(0, 220));
   };
   window.khanAuthSignedOut = function () {
