@@ -272,9 +272,14 @@ public final class KhanAuthBridge {
     @JavascriptInterface
     public void saveCloudState(String payload) {
         FirebaseUser user = auth.getCurrentUser();
-        if (user == null) return;
+        if (user == null) {
+            callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
+                JSONObject.quote("Please sign in again before saving this cloud backup.") + ")");
+            return;
+        }
         try {
             enqueueCloudSnapshot(user.getUid(), payload == null ? "{}" : payload)
+                .addOnSuccessListener(unused -> callback("window.khanCloudStateSaved&&window.khanCloudStateSaved()"))
                 .addOnFailureListener(e -> callback("window.khanCloudSaveError&&window.khanCloudSaveError(" +
                     JSONObject.quote(e.getMessage() == null ? "Cloud backup failed." : e.getMessage()) + ")"));
         } catch (Exception e) {
