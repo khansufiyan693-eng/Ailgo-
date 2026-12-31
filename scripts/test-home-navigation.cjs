@@ -96,7 +96,7 @@ assert.ok(html.slice(watchAddStart, watchAddEnd).includes('if(liveSymbol)khanSub
 // Verify each primary page has its own render branch and essential page controls.
 for (const marker of [
   'l==="ORDERS"&&i("section"',
-  '"Pending","Rejected","Executed","Cancelled"',
+  '"All","Executed","Rejected","Pending","Cancelled"',
   'l==="PORTFOLIO"&&i("section"',
   '"AVAILABLE PAPER BALANCE"',
   '"HOLDINGS MARKET VALUE"',
