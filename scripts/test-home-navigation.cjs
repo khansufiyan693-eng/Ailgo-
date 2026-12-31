@@ -52,6 +52,12 @@ assert.ok(html.includes('l==="HOME"&&i(wn,{children:[') && html.includes('l==="W
   "Home-only market content and Watchlist page are separate render branches");
 assert.ok(!html.includes("Rewards and Offers") && !html.includes("Refer and Earn"),
   "dead legacy Rewards/Refer cards are removed from Home");
+const homeHeaderStart = html.indexOf('f==="main"&&l==="HOME"?t("header"');
+const homeSectionStart = html.indexOf('l==="HOME"&&i("section"', homeHeaderStart);
+assert.ok(homeHeaderStart >= 0 && homeSectionStart > homeHeaderStart, "Home header region found");
+assert.ok(!html.slice(homeHeaderStart, homeSectionStart).includes('title:"Open Algos"') &&
+          !html.slice(homeHeaderStart, homeSectionStart).includes('"aria-label":"Products"'),
+  "Home header has no duplicate Algo shortcut; bottom Algo navigation remains");
 assert.ok(!html.includes('"data-khan-home-algo-entry":"true"'),
   "Algo entry is removed from Home; bottom Algo navigation remains the entry point");
 assert.ok(html.includes('html[data-khan-theme="light"] .khan-home-dark{background:#1f202b!important;color:#f5f6fb!important}'),
