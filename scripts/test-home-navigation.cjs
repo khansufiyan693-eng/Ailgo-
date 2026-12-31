@@ -136,9 +136,11 @@ assert.ok(!html.includes("Maximum 5 watchlists allowed") &&
           !html.includes("Maximum 50 instruments per watchlist") &&
           !html.includes("saved.slice(0,5)"),
   "legacy watchlist caps are removed");
-assert.ok(html.includes("onPointerUp:(event)=>khanHandleNavPress(e,event)") &&
+assert.ok(!html.includes("onPointerUp:(event)=>khanHandleNavPress(e,event)") &&
           html.includes("onClick:(event)=>khanHandleNavPress(e,event)"),
-  "bottom navigation supports Android pointer-up and click fallback");
+  "bottom navigation uses one click handler to avoid duplicate Android navigation events");
+assert.ok(!html.includes("onClick:o0,onPointerDown:o0"),
+  "Profile button uses one click handler");
 
 // Execute the actual main-tab router with isolated state to verify each destination.
 const start = html.indexOf("khanOpenMainTab=(tab)=>{");
