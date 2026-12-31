@@ -71,6 +71,13 @@ empty.context.window.khanCloudStateMissing();
 assert.equal(empty.nodes["khan-auth-overlay"].style.display, "none", "new empty account can continue without an initial import");
 assert.equal(empty.nodes["khan-auth-logout"].style.display, "block", "new empty account receives sign-out control");
 
+const otpRetry = boot({ initialData: false });
+otpRetry.context.window.khanAuthOtpSent();
+assert.equal(otpRetry.nodes["khan-auth-send-otp"].style.display, "none", "send button hides after an OTP is sent");
+otpRetry.context.window.khanAuthError("OTP expired");
+assert.equal(otpRetry.nodes["khan-auth-send-otp"].style.display, "block", "OTP error restores the resend button");
+assert.equal(otpRetry.nodes["khan-auth-verify-otp"].style.display, "block", "OTP error keeps verification available");
+
 const retry = boot({ initialData: false });
 retry.context.window.khanCloudLoadError("network unavailable");
 assert.equal(retry.nodes["khan-auth-overlay"].style.display, "flex", "cloud load failure keeps account protected behind the auth overlay");
