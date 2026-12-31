@@ -80,6 +80,27 @@ for (const marker of [
   'Only fresh FYERS quotes are shown.',
   'No saved screeners yet'
 ]) assert.ok(html.includes(marker), "missing Watchlist feature: " + marker);
+// Adding an instrument to My Watchlist must also request its FYERS live subscription.
+const watchAddStart = html.indexOf('let liveSymbol=khanFyersSymbolForInstrument(x.s);');
+const watchAddEnd = html.indexOf('setWatchAddSearch("")', watchAddStart);
+assert.ok(watchAddStart >= 0 && watchAddEnd > watchAddStart, "My Watchlist add handler found");
+assert.ok(html.slice(watchAddStart, watchAddEnd).includes('if(liveSymbol)khanSubscribeSymbol(liveSymbol)'),
+  "newly added watchlist instruments are subscribed to the FYERS live feed");
+
+// Verify each primary page has its own render branch and essential page controls.
+for (const marker of [
+  'l==="ORDERS"&&i("section"',
+  '"Pending","Rejected","Executed","Cancelled"',
+  'l==="PORTFOLIO"&&i("section"',
+  '"AVAILABLE PAPER BALANCE"',
+  '"HOLDINGS MARKET VALUE"',
+  'l==="ACCOUNT"&&i("section"',
+  '"FYERS LIVE DATA TOKEN"',
+  '"PASTE FYERS ACCESS TOKEN"',
+  'f==="algoHub"&&i("section"',
+  '"CARRY & COMPOUND PRO"'
+]) assert.ok(html.includes(marker), "missing primary page feature: " + marker);
+
 assert.ok(!html.includes("Maximum 5 watchlists allowed") &&
           !html.includes("Maximum 50 instruments per watchlist") &&
           !html.includes("saved.slice(0,5)"),
