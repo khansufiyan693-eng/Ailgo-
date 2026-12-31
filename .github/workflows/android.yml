@@ -56,6 +56,8 @@ jobs:
         run: node scripts/test-home-navigation.cjs
       - name: Run in-app updater integration regression tests
         run: node scripts/test-app-updater.cjs
+      - name: Run phone-auth and cloud-account regression tests
+        run: node scripts/test-auth-account.cjs
       - name: Run Dhan-inspired mobile UX regression tests
         run: node scripts/test-dhan-ux.cjs
       - name: Set up Java 17
