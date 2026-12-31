@@ -102,6 +102,7 @@ for (const marker of [
   '"HOLDINGS MARKET VALUE"',
   'R0=Nf.reduce((e,c)=>e+c.qty*(Number(khanQuoteForSymbol(c.symbol)?.lp)||Number(c.price)||0),0)',
   'khanFreshPositionPrice(b)||Number(b.price||0)',
+  'children:w(Qn.reduce((a,b)=>a+((khanFreshPositionPrice(b)||Number(b.price||0))-Number(b.avg||0))*Number(b.qty||0),0))',
   'l==="ACCOUNT"&&i("section"',
   '"FYERS LIVE DATA TOKEN"',
   '"PASTE FYERS ACCESS TOKEN"',
