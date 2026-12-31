@@ -1,0 +1,24 @@
+const fs = require('fs');
+const assert = require('assert');
+const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
+const css = html.match(/<style id="khan-dhan-inspired-ux-v1">([\s\S]*?)<\/style>/);
+assert(css, 'Dhan-inspired UX stylesheet must be embedded');
+for (const token of [
+  '#root main{width:100%;max-width:900px',
+  '.khan-algo-hub{background:linear-gradient',
+  '#root nav[aria-label="Trading navigation"]',
+  '#root .khan-algo-screen input',
+  ':focus-visible',
+  'prefers-reduced-motion'
+]) assert(css[1].includes(token), 'Missing UX rule: ' + token);
+for (const tab of ['HOME','WATCHLIST','ALGO','ORDERS','PORTFOLIO','ACCOUNT']) {
+  assert(html.includes('label:"' + tab + '"'), 'Missing bottom navigation tab: ' + tab);
+}
+for (const route of ['l==="HOME"','l==="WATCHLIST"','l==="ORDERS"','l==="PORTFOLIO"','l==="ACCOUNT"','f==="algoHub"','f==="tradeChart"']) {
+  assert(html.includes(route), 'Missing primary screen route: ' + route);
+}
+for (const id of ['algo1-start-control','algo2-start-control','algo3-start-control']) {
+  assert(html.includes('id:"' + id + '"'), 'Missing Algo start control: ' + id);
+}
+assert(html.includes('PAPER TRADING ONLY • NO REAL ORDERS'), 'Paper-only safety label missing');
+console.log('Dhan-inspired UX design contract passed: six tabs, Algo hub, all three Algo controls, chart route, focus and touch styles.');
