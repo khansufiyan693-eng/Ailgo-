@@ -20,5 +20,15 @@ for (const route of ['l==="HOME"','l==="WATCHLIST"','l==="ORDERS"','l==="PORTFOL
 for (const id of ['algo1-start-control','algo2-start-control','algo3-start-control']) {
   assert(html.includes('id:"' + id + '"'), 'Missing Algo start control: ' + id);
 }
+for (const screen of ['khan-dhan-watchlist','khan-dhan-orders','khan-dhan-portfolio','khan-dhan-account']) {
+  assert(html.includes(screen), 'Missing unified Dhan-style screen: ' + screen);
+}
+for (const token of [
+  'Unified Dhan-style dark trading workspace',
+  '#root main>.khan-dhan-screen{min-height:calc(100dvh - 126px)',
+  '#root main>.khan-dhan-screen input:not([type=checkbox])',
+  '#root main>.khan-dhan-watchlist>label:first-child',
+  '#root main>.khan-dhan-screen button:focus-visible'
+]) assert(css[1].includes(token), 'Missing shared screen UX rule: ' + token);
 assert(html.includes('PAPER TRADING ONLY • NO REAL ORDERS'), 'Paper-only safety label missing');
 console.log('Dhan-inspired UX design contract passed: six tabs, Algo hub, all three Algo controls, chart route, focus and touch styles.');
