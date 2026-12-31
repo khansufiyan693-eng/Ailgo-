@@ -26,7 +26,7 @@ for (const screen of ['khan-dhan-watchlist','khan-dhan-orders','khan-dhan-portfo
 }
 for (const token of [
   'Unified Dhan-style dark trading workspace',
-  '#root main>.khan-dhan-screen{min-height:calc(100dvh - 126px)',
+  '#root main>.khan-dhan-screen{display:block!important;visibility:visible!important;opacity:1!important;min-height:calc(100dvh - 126px)',
   '#root main>.khan-dhan-screen input:not([type=checkbox])',
   '#root main>.khan-dhan-watchlist>label:first-child',
   '#root main>.khan-dhan-screen button:focus-visible',
