@@ -3393,6 +3393,37 @@ i("div",{className:"mt-2 flex items-center justify-between rounded-xl border bor
 i("div",{children:[t("div",{className:"text-[13px] font-semibold text-slate-200",children:"Total Balance"}),t("div",{className:"mt-1 text-[23px] font-black",children:w(paperEquity)})]}),
 i("div",{className:"text-right",children:[t("div",{className:"text-[13px] font-semibold text-slate-200",children:"Today P&L"}),t("div",{className:"mt-1 text-[23px] font-black text-emerald-400",children:w(todayBookedPnl+todayOpenPnl)})]})
 ]}),
+i("div",{className:"mt-3 rounded-2xl border border-[#3b5c8a] bg-[#102244] p-3",children:[
+i("div",{className:"flex items-center justify-between gap-2",children:[
+i("div",{children:[t("div",{className:"text-[15px] font-black text-white",children:"EASY ALGO SETUP"}),t("div",{className:"mt-1 text-[11px] text-slate-300",children:"Choose one Algo. Follow its 3 simple steps. Strategy rules remain unchanged."})]}),
+t("span",{className:"rounded-full bg-[#173c60] px-2 py-1 text-[9px] font-black text-[#80d8ff]",children:"GUIDED"})
+]}),
+i("div",{className:"mt-3 grid gap-2",children:[
+i("button",{type:"button",onClick:()=>{o("algo");window.scrollTo({top:0})},className:"w-full rounded-xl border border-[#647cff] bg-[#192f86] p-3 text-left",children:[
+i("div",{className:"flex items-center justify-between gap-2",children:[t("span",{className:"text-[14px] font-black text-white",children:"1. ALGO 1 • INDEX OPTIONS"}),t("span",{className:"text-[18px] font-black text-white",children:"›"})]}),
+t("div",{className:"mt-1 text-[11px] text-blue-100",children:"Budget → Auto Scan / Manual Select → Lots → Start"}),
+t("div",{className:"mt-1 text-[10px] text-blue-200",children:"NIFTY • BANKNIFTY • SENSEX • supported CRUDE OIL options"})
+]}),
+i("button",{type:"button",onClick:()=>{o("intradayAlgo");window.scrollTo({top:0})},className:"w-full rounded-xl border border-[#00c9ad] bg-[#005b61] p-3 text-left",children:[
+i("div",{className:"flex items-center justify-between gap-2",children:[t("span",{className:"text-[14px] font-black text-white",children:"2. ALGO 2 • INTRADAY / DELIVERY"}),t("span",{className:"text-[18px] font-black text-white",children:"›"})]}),
+t("div",{className:"mt-1 text-[11px] text-teal-100",children:"Choose product → Auto / Manual stocks → Budget + Quantity → Start"}),
+t("div",{className:"mt-1 text-[10px] text-teal-200",children:"Intraday and Delivery are separate product modes"})
+]}),
+i("button",{type:"button",onClick:()=>{o("deliveryAlgo");window.scrollTo({top:0})},className:"w-full rounded-xl border border-[#ff873b] bg-[#743014] p-3 text-left",children:[
+i("div",{className:"flex items-center justify-between gap-2",children:[t("span",{className:"text-[14px] font-black text-white",children:"3. ALGO 3 • CARRY & COMPOUND PRO"}),t("span",{className:"text-[18px] font-black text-white",children:"›"})]}),
+t("div",{className:"mt-1 text-[11px] text-orange-100",children:"Auto / Manual → Delivery stocks → Separate budget + Quantity → Start"}),
+t("div",{className:"mt-1 text-[10px] text-orange-200",children:"Delivery only • No Intraday • No Options"})
+]})
+]}),
+i("div",{className:"mt-3 rounded-xl border border-[#42516b] bg-[#0b1930] p-3",children:[
+t("div",{className:"text-[11px] font-black text-white",children:"BEFORE YOU START"}),
+t("div",{className:"mt-1 text-[10px] leading-relaxed text-slate-300",children:"Connect today's FYERS token in Account → FYERS LIVE DATA TOKEN. Algo entries need fresh verified FYERS prices. If the feed is stale or disconnected, paper BUY stays blocked."}),
+t("div",{className:"mt-2 flex items-center justify-between gap-2",children:[
+t("span",{className:"text-[10px] font-black text-emerald-300",children:"PAPER TRADING ONLY • NO REAL ORDERS"}),
+t("button",{type:"button",onClick:()=>khanOpenMainTab("ACCOUNT"),className:"rounded-lg bg-[#1d4ed8] px-3 py-2 text-[10px] font-black text-white",children:"OPEN FYERS ACCOUNT"})
+]})
+]})
+]}),
 i("div",{className:"mt-3 grid gap-3",children:[
 i("div",{className:"rounded-xl border border-[#33496d] bg-[#102244] p-3",children:[
 t("div",{className:"text-[12px] font-black tracking-wide text-slate-200",children:"BALANCE ALLOCATION"}),
