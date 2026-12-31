@@ -60,7 +60,7 @@
     verifyBtn = el("button", { type: "button" }, "VERIFY OTP");
     verifyBtn.style.display = "none";
     message = el("div", { id: "khan-auth-msg" }, "Phone verification is required to open your account.");
-    retryBtn = el("button", { type: "button" }, "RETRY CLOUD ACCOUNT LOAD");
+    retryBtn = el("button", { id: "khan-auth-retry", type: "button" }, "RETRY CLOUD ACCOUNT LOAD");
     retryBtn.style.display = "none";
     retryBtn.onclick = function () {
       retryBtn.disabled = true;
