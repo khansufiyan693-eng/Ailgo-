@@ -2871,7 +2871,45 @@ html[data-khan-theme="dark"] #root .khan-chart-canvas-wrap{
 .khan-chart-bottom{bottom:0!important;left:0!important;right:0!important;width:100%!important;transform:none!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important;background:#101a29!important;border-color:#344357!important}
 .khan-chart-page .khan-chart-screen{height:100dvh!important;min-height:100dvh!important}
 @media(max-width:480px){.khan-chart-tools button,.khan-chart-tools select{min-height:34px!important;padding:5px 7px!important;font-size:11px!important}.khan-chart-canvas-wrap{margin-left:48px!important;margin-right:8px!important}.khan-chart-left-tools{left:-44px!important;width:38px!important}.khan-chart-ylabels{width:42px!important;font-size:10px!important}}
-</style></head>
+</style><style id="khan-dhan-inspired-ux-v1">
+/* Dhan-inspired information hierarchy; FYERS data and existing paper-trade logic remain untouched. */
+:root{--khan-ink:#142033;--khan-muted:#64748b;--khan-line:#e2e8f0;--khan-blue:#2457e6;--khan-teal:#078779;--khan-surface:#fff;--khan-soft:#f5f7fb}
+#root main{width:100%;max-width:900px;margin-inline:auto;padding-left:14px;padding-right:14px}
+#root main>section:not(.khan-home-dark):not(.khan-algo-hub){color:var(--khan-ink)}
+#root main>section:not(.khan-home-dark):not(.khan-algo-hub) h1,
+#root main>section:not(.khan-home-dark):not(.khan-algo-hub) h2{letter-spacing:-.025em;color:var(--khan-ink)}
+#root main>section:not(.khan-home-dark):not(.khan-algo-hub) .rounded-2xl.border,
+#root main>section:not(.khan-home-dark):not(.khan-algo-hub) .rounded-xl.border{border-color:var(--khan-line);border-radius:18px;box-shadow:0 2px 10px rgba(15,23,42,.035)}
+#root main>section:not(.khan-home-dark):not(.khan-algo-hub) input:not([type=checkbox]),
+#root main>section:not(.khan-home-dark):not(.khan-algo-hub) select{min-height:46px;border-radius:12px;border-color:#cbd5e1;font-size:15px}
+#root main>section:not(.khan-home-dark):not(.khan-algo-hub) button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#root main>section:not(.khan-home-dark):not(.khan-algo-hub) button:focus-visible,
+#root nav[aria-label="Trading navigation"] button:focus-visible{outline:3px solid rgba(36,87,230,.45);outline-offset:2px}
+#root main>section.bg-white.pb-24{padding-top:4px}
+#root main>section.bg-white.pb-24>label:first-child{position:sticky;top:0;z-index:12;background:#f8fafc;border:1px solid var(--khan-line);box-shadow:0 3px 12px rgba(15,23,42,.06)}
+#root main>section.bg-white.pb-24 [role=tablist] button[aria-pressed=true]{font-weight:800}
+#root main>section.bg-white.pb-24 [role=tablist] button{min-height:42px}
+#root main>section:not(.khan-home-dark):not(.khan-algo-hub) [role=tablist] button{min-height:42px}
+#root main>section:not(.khan-home-dark):not(.khan-algo-hub) .grid.grid-cols-2>.rounded-xl,
+#root main>section:not(.khan-home-dark):not(.khan-algo-hub) .grid.grid-cols-2>.rounded-2xl{min-width:0}
+#root .khan-algo-hub{background:linear-gradient(180deg,#071329 0%,#0b1930 100%)!important;padding:14px 12px 34px!important;border-radius:0 0 22px 22px}
+#root .khan-algo-hub>div:first-child{padding:5px 3px 12px}
+#root .khan-algo-hub>div:nth-child(2){border-radius:18px;border-color:#29466d;background:linear-gradient(120deg,#102b50,#10203c);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#root .khan-algo-hub button{transition:transform .12s ease,border-color .12s ease;touch-action:manipulation}
+#root .khan-algo-hub button:active{transform:scale(.985)}
+#root .khan-algo-hub button[role=button]{min-height:116px;border-radius:18px;padding:14px;box-shadow:0 5px 16px rgba(0,0,0,.14)}
+#root .khan-algo-hub button[role=button]>span:first-child{border-radius:15px}
+#root .khan-algo-screen,#root .khan-algo-hub{scroll-margin-top:12px}
+#root .khan-algo-screen input:not([type=checkbox]),#root .khan-algo-screen select{min-height:48px;border-radius:12px;font-size:15px}
+#root .khan-algo-screen button{min-height:42px;touch-action:manipulation}
+#root nav[aria-label="Trading navigation"]{background:rgba(255,255,255,.97)!important;backdrop-filter:blur(16px);border-top:1px solid #dbe3ee;box-shadow:0 -5px 22px rgba(15,23,42,.08)}
+#root nav[aria-label="Trading navigation"] button{min-height:58px;font-size:10px;letter-spacing:.015em}
+#root nav[aria-label="Trading navigation"] button[aria-label="ALGO"]{color:#2457e6!important}
+#root nav[aria-label="Trading navigation"] button:active{background:rgba(36,87,230,.07)}
+@media(min-width:700px){#root main{padding-left:22px;padding-right:22px}#root .khan-algo-hub{padding:18px 20px 38px!important}}
+@media(prefers-reduced-motion:reduce){#root .khan-algo-hub button{transition:none}}
+</style>
+</head>
 <body>
 
 <script id="KHAN_WEBVIEW_ERROR_CAPTURE">
