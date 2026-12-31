@@ -114,6 +114,16 @@ for (const marker of [
   '"Auto / Manual → Delivery stocks → Separate budget + Quantity → Start"',
   'Connect today\'s FYERS token in Account → FYERS LIVE DATA TOKEN.',
   'khanOpenMainTab("ACCOUNT")',
+  'id:"algo1-budget"',
+  'id:"algo1-selection"',
+  'id:"algo1-settings"',
+  'id:"algo2-product"',
+  'id:"algo2-stocks"',
+  'id:"algo2-budget"',
+  'id:"algo3-budget"',
+  'id:"algo3-stocks"',
+  'id:"algo3-quantity"',
+  'scrollIntoView({behavior:"smooth",block:"start"})',
 ]) assert.ok(html.includes(marker), "missing primary page feature: " + marker);
 
 assert.ok(!html.includes("Maximum 5 watchlists allowed") &&
