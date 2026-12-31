@@ -3,7 +3,7 @@ const assert = require('assert');
 const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
 const css = html.match(/<style id="khan-dhan-inspired-ux-v1">([\s\S]*?)<\/style>/);
 assert(css, 'Dhan-inspired UX stylesheet must be embedded');
-const allCss = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(match => match[1]).join('\n');
+const allCss = html.split('<style').slice(1).map(block => block.slice(block.indexOf('>') + 1, block.indexOf('</style>'))).join('\n');
 for (const token of [
   '#root main{width:100%;max-width:900px',
   '.khan-algo-hub{background:linear-gradient',
