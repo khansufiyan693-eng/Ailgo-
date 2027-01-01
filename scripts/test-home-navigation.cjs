@@ -7,7 +7,6 @@ const html = fs.readFileSync("app/src/main/assets/index.html", "utf8");
 // FYERS-style Home structure: documented tabs, account summary, and Home sections.
 for (const marker of [
   '"aria-label":"FYERS Markets"',
-  '["Overview","F&O","Stocks","Commodities","ETFs","Indices"]',
   '"Create Your Own Indicators"',
   '"Write / Paste Script"',
   '"Create with FIA"',
@@ -31,12 +30,9 @@ for (const marker of [
   '"Wealth View"',
   '"Refer & Earn"',
   '"API Dashboard"',
-  'homeOverviewTab==="Indices"',
   'range=BE({sym:label})',
   'item.high&&item.low?"High "+w(item.high)+" • Low "+w(item.low):item.badge',
   'stock.logo+" • High "+w(stock.high)+" • Low "+w(stock.low):stock.logo',
-  'homeOverviewTab==="Stocks"',
-  'homeOverviewTab==="Commodities"',
   '"Market Recap by FIA • Not connected"',
   '"CRUDE OIL"',
   '"GOLD"',
@@ -62,6 +58,11 @@ assert.ok(!html.includes('"data-khan-home-algo-entry":"true"'),
 assert.ok(html.includes('id="khan-standard-light-ui-v1"'), "unified light theme stylesheet is installed");
 assert.ok(!html.includes('homeOverviewTab==="Global"'), "unsupported Forex/global market segment is removed");
 assert.ok(html.includes('children:["Indices","Stocks","Commodities","ETFs"].map((item)=>'), "Home market categories are limited to Indian markets");
+assert.ok(!html.includes('"aria-label":"FYERS Markets"'), "Home has no duplicate market-category tab strip above the feed");
+assert.ok(!html.includes('"aria-label":"Market Overview segments"'), "Home market feed is continuous, not split into market tabs");
+for (const section of ['ku==="Overview"&&i("section"', 'i("div",{className:"mt-3 divide-y divide-[#3b3e52]"', 'i("div",{className:"mt-3 divide-y divide-[#3b3e52]"']) {
+  assert.ok(html.includes(section), "Continuous market section missing: " + section);
+}
 for (const removed of ['"HOLDINGS"', '"POSITIONS"', '"PAPER FUNDS"', '"Get 360° View of Your Paper Portfolio →"'])
   assert.ok(!html.slice(html.indexOf('l==="HOME"&&i("section"'), html.indexOf('l==="WATCHLIST"&&i("section"')).includes(removed), "removed Home shortcut: " + removed);
 // FYERS-style Watchlist sections and documented personal-list capacity.
