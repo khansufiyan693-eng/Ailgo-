@@ -37,8 +37,8 @@ for (const marker of [
   '"GOLD"',
   '"SILVER"',
   '"Exact FYERS contract mapping unavailable"',
-  'homeOverviewTab==="ETFs"'
 ]) assert.ok(html.includes(marker), "missing FYERS Home feature: " + marker);
+assert.ok(!html.includes('homeOverviewTab==="ETFs"'), "Home ETF feed is no longer hidden behind a tab");
 
 assert.ok(html.includes('[homeOverviewTab,setHomeOverviewTab]=z.useState("Indices"),[ku,Zf]=z.useState("Overview")'),
   "Home opens on the FYERS-style Overview tab");
