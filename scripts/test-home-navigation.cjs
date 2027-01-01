@@ -56,7 +56,9 @@ assert.ok(!html.includes('"data-khan-home-algo-entry":"true"'),
   "Algo entry is removed from Home; bottom Algo navigation remains the entry point");
 assert.ok(html.includes('id="khan-standard-light-ui-v1"'), "unified light theme stylesheet is installed");
 assert.ok(!html.includes('homeOverviewTab==="Global"'), "unsupported Forex/global market segment is removed");
-assert.ok(html.includes('children:["Indices","Stocks","Commodities","ETFs"].map((item)=>'), "Home market categories are limited to Indian markets");
+assert.ok(html.includes('liveAll.slice(0,5)'), "continuous Home feed includes live Indian stocks");
+assert.ok(html.includes('label:"CRUDE OIL"') && html.includes('label:"GOLD"') && html.includes('label:"SILVER"'), "continuous Home feed includes supported MCX contracts");
+assert.ok(html.includes('Verified ETF market data is not connected yet'), "ETF section clearly withholds unverified data");
 assert.ok(!html.includes('"aria-label":"FYERS Markets"'), "Home has no duplicate market-category tab strip above the feed");
 assert.ok(!html.includes('"aria-label":"Market Overview segments"'), "Home market feed is continuous, not split into market tabs");
 for (const section of ['ku==="Overview"&&i("section"', 'i("div",{className:"mt-3 divide-y divide-[#3b3e52]"', 'i("div",{className:"mt-3 divide-y divide-[#3b3e52]"']) {
