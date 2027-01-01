@@ -3988,7 +3988,7 @@ uk.createRoot(document.getElementById("root")).render(t(nk.default.StrictMode,{c
    if(!d||d.s!=="ok"||!Array.isArray(d.d)){if(d&&(Math.abs(Number(d.code))===429||/rate.?limit/i.test(String(d.message||""))))window.__KHAN_FYERS_REST_BACKOFF_UNTIL=Date.now()+Math.max(10000,Math.min(300000,Number(d.retryAfterMs)||60000));throw Error((d&&d.message?d.message:"FYERS quote request failed")+(d&&d.code!==undefined?" • code "+d.code:"")+(d&&d.data?" • details "+(typeof d.data==="string"?d.data:JSON.stringify(d.data)):""));}
    var received=Object.assign({},window.KHAN_LIVE_PRICES||{}),updated={},now=Date.now();
    d.d.forEach(function(x){
-    if(!x||!x.n||!x.v)return;
+    if(!x||!x.n||!x.v||String(x.s||"").toLowerCase()!=="ok")return;
     var lp=Number(x.v.lp);if(!Number.isFinite(lp)||lp<=0)return;
     var oldQuote=received[x.n];
     if(!oldQuote||oldQuote.source!=="FYERS_WEBSOCKET"||now-oldQuote.receivedAt>5000){
