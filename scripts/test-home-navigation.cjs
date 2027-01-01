@@ -177,6 +177,7 @@ assert.ok(html.includes('window.khanCloudLoadError=(m)=>{stopCloudWatchdog();set
 assert.ok(html.includes("window.khanCloudStateSaved=()=>{window.KHAN_CLOUD_SAVE_STATUS=\"saved\";}"), "successful Firestore saves are acknowledged by the WebView");
 assert.ok(html.includes("window.khanCloudLoadError=null;window.khanCloudStateSaved=null;"), "cloud callbacks are cleaned up when the auth gate unmounts");
 assert.ok(html.includes('if(!x||!x.n||!x.v||String(x.s||"").toLowerCase()!=="ok")return;'), "only FYERS per-symbol successful quote rows can update live prices");
+assert.ok(html.includes("scans eligible stocks and enters only after fresh FYERS quote, trend, volume and price-action checks pass."), "Algo 3 status describes its active signal-gated scanner");
 assert.ok(html.includes("KHAN_IN_APP_UPDATER"), "in-app updater script exists");
 assert.ok(html.includes('KHAN_REGISTER_ACCOUNT_PANEL("app-update",card)'), "updater mounts in Account");
 console.log("FYERS Home, navigation and in-app updater checks passed.");
