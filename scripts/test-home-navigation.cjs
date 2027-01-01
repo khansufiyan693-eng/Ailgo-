@@ -42,7 +42,6 @@ for (const marker of [
   '"GOLD"',
   '"SILVER"',
   '"Exact FYERS contract mapping unavailable"',
-  'homeOverviewTab==="Global"',
   'homeOverviewTab==="ETFs"'
 ]) assert.ok(html.includes(marker), "missing FYERS Home feature: " + marker);
 
@@ -60,8 +59,9 @@ assert.ok(!html.slice(homeHeaderStart, homeSectionStart).includes('title:"Open A
   "Home header has no duplicate Algo shortcut; bottom Algo navigation remains");
 assert.ok(!html.includes('"data-khan-home-algo-entry":"true"'),
   "Algo entry is removed from Home; bottom Algo navigation remains the entry point");
-assert.ok(html.includes('html[data-khan-theme="light"] .khan-home-dark{background:#1f202b!important;color:#f5f6fb!important}'),
-  "Home stays dark even when the app-wide theme is Light");
+assert.ok(html.includes('id="khan-standard-light-ui-v1"'), "unified light theme stylesheet is installed");
+assert.ok(!html.includes('homeOverviewTab==="Global"'), "unsupported Forex/global market segment is removed");
+assert.ok(html.includes('children:["Indices","Stocks","Commodities","ETFs"].map((item)=>'), "Home market categories are limited to Indian markets");
 for (const removed of ['"HOLDINGS"', '"POSITIONS"', '"PAPER FUNDS"', '"Get 360° View of Your Paper Portfolio →"'])
   assert.ok(!html.slice(html.indexOf('l==="HOME"&&i("section"'), html.indexOf('l==="WATCHLIST"&&i("section"')).includes(removed), "removed Home shortcut: " + removed);
 // FYERS-style Watchlist sections and documented personal-list capacity.
