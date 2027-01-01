@@ -2,7 +2,8 @@ const fs = require('fs');
 const assert = require('assert');
 const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
 const css = html.match(/<style id="khan-dhan-inspired-ux-v1">([\s\S]*?)<\/style>/);
-assert(css, 'Dhan-inspired UX stylesheet must be embedded');
+assert(css, 'Shared mobile UX stylesheet must be embedded');
+assert(html.includes('id="khan-standard-light-ui-v1"'), 'Unified light theme stylesheet must be embedded');
 const allCss = html.split('<style').slice(1).map(block => block.slice(block.indexOf('>') + 1, block.indexOf('</style>'))).join('\n');
 for (const token of [
   '#root main{width:100%;max-width:900px',
@@ -36,7 +37,13 @@ assert(html.includes('aria-label":"App screen brightness"'), 'App brightness sli
 assert(html.includes('khan_ai_trader_brightness'), 'Brightness preference must persist');
 assert(html.includes('id="khan-primary-screens-and-home-contrast-v2"'), 'Primary screen and Home contrast hardening missing');
 assert(allCss.includes('#root .khan-dhan-screen'), 'Primary screens must be visible independent of wrapper depth');
-assert(allCss.includes('#root .khan-home-dark [class*="bg-white"]'), 'Home light-card contrast override missing');
+const lightStart = html.indexOf('<style id="khan-standard-light-ui-v1">');
+const lightEnd = html.indexOf('</style>', lightStart);
+const lightCss = html.slice(lightStart, lightEnd);
+for (const token of ['#root .khan-home-dark{background:#f8fafc!important;color:#142033!important', '#root .khan-algo-hub{background:#f8fafc!important;color:#142033!important', '#root main>.khan-dhan-screen{background:#f8fafc!important;color:#142033!important', '#root nav[aria-label="Trading navigation"]{background:rgba(255,255,255,.98)!important']) {
+  assert(lightCss.includes(token), 'Unified light theme missing rule: ' + token);
+}
+assert(!lightCss.includes('background:#071329!important'), 'Final light theme must not reintroduce dark screen backgrounds');
 assert(html.includes('--khan-screen-brightness'), 'Brightness variable must be applied to app UI');
 assert(allCss.includes('#root main>.khan-dhan-screen{display:block!important;visibility:visible!important;opacity:1!important;'), 'Primary destination visibility fallback missing');
 assert(allCss.includes('#root .khan-algo-hub>div:nth-child(3)>div:nth-child(2){display:none!important;}'), 'Repeated Algo quick-link row must be suppressed');
@@ -45,4 +52,4 @@ const watchlistEnd = html.indexOf('l==="ORDERS"&&i("section"', watchlistStart);
 assert(watchlistStart >= 0 && watchlistEnd > watchlistStart, 'Watchlist route bounds missing');
 assert(!html.slice(watchlistStart, watchlistEnd).includes('children:nv'), 'Repeated Home market ticker must not render again in Watchlist');
 assert(html.includes('PAPER TRADING ONLY • NO REAL ORDERS'), 'Paper-only safety label missing');
-console.log('Dhan-inspired UX design contract passed: six tabs, Algo hub, all three Algo controls, chart route, focus and touch styles.');
+console.log('Mobile UX contract passed: six fixed destinations, Algo controls, chart route, touch styles and unified light theme.');
