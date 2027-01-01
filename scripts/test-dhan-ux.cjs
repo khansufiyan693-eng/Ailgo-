@@ -40,7 +40,7 @@ assert(allCss.includes('#root .khan-dhan-screen'), 'Primary screens must be visi
 const lightStart = html.indexOf('<style id="khan-standard-light-ui-v1">');
 const lightEnd = html.indexOf('</style>', lightStart);
 const lightCss = html.slice(lightStart, lightEnd);
-for (const token of ['#root .khan-home-dark{background:#f8fafc!important;color:#142033!important', '#root .khan-algo-hub{background:#f8fafc!important;color:#142033!important', '#root main>.khan-dhan-screen{background:#f8fafc!important;color:#142033!important', '#root nav[aria-label="Trading navigation"]{background:rgba(255,255,255,.98)!important']) {
+for (const token of ['#root .khan-home-dark,#root main .khan-home-dark{background:#f8fafc!important;color:#142033!important', '#root .khan-algo-hub{background:#f8fafc!important;color:#142033!important', '#root main>.khan-dhan-screen,#root .khan-dhan-screen{background:#f8fafc!important;color:#142033!important', '#root nav[aria-label="Trading navigation"]{background:rgba(255,255,255,.98)!important']) {
   assert(lightCss.includes(token), 'Unified light theme missing rule: ' + token);
 }
 assert(!lightCss.includes('background:#071329!important'), 'Final light theme must not reintroduce dark screen backgrounds');
