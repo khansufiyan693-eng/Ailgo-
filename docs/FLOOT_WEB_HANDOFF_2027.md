@@ -1,18 +1,23 @@
-# KHAN AI TRADER — Web Project Handoff & Continuity Notes
+# Aurangabad AI Trader — Web Project Handoff & Continuity Notes
 
 Last updated: 2027-01-02
 
 ## Purpose
-This file preserves the product requirements, architecture decisions, current known state, and migration plan for the KHAN AI TRADER web app being built in Floot. It is a handoff document, NOT a copy of the Floot source code. Do not treat it as a deployable backup.
+This file preserves the product requirements, architecture decisions, current known state, and migration plan for the Aurangabad AI Trader web app being built in Floot. It is a handoff document, NOT a copy of the Floot source code. Do not treat it as a deployable backup.
 
 ## Canonical locations
 - GitHub repository: https://github.com/khansufiyan693-eng/Ailgo-
 - This handoff branch: `floot-web-handoff-2027`
 - Android baseline branch used to create this handoff branch: `fresh-standard-rebuild-2027`
 - Floot project ID: `6f3d3183-d7dd-451a-95f6-f448c6a7c418`
-- Floot project name: KHAN AI TRADER
+- Floot project name: Aurangabad AI Trader
 - Floot preview: generated through Floot's project preview; preview tokens expire and should be regenerated from Floot rather than stored here.
 - Replit was discovered as an alternate build platform and a connection suggestion was offered in ChatGPT. It is NOT confirmed connected yet.
+
+## Rebrand and visual conversion request
+- New product name: **Aurangabad AI Trader** (formerly KHAN AI TRADER). Use this exact name in the app title, launcher label, Home header, web metadata, documentation, and future builds.
+- User requests that the existing app be converted to match the already-created Floot design as closely as possible, including the Home page and the rest of the app UI, while preserving all existing working functionality and the six-tab navigation.
+- Do not claim a pixel-perfect conversion until the Floot source/design has been inspected and the converted app has been visually compared. The Floot source has not yet been exported into this repository.
 
 ## Critical backup status
 - The Floot project's source files have NOT yet been exported into this repository.
