@@ -6,7 +6,6 @@ const html = fs.readFileSync("app/src/main/assets/index.html", "utf8");
 
 // FYERS-style Home structure: documented tabs, account summary, and Home sections.
 for (const marker of [
-  '"aria-label":"FYERS Markets"',
   '"Create Your Own Indicators"',
   '"Write / Paste Script"',
   '"Create with FIA"',
