@@ -1,10 +1,10 @@
-# KHAN AI TRADER — Android Paper Trading App
+# Aurangabad AI Trader — Android Paper Trading App
 
-Android WebView application for paper trading only. The app does not submit real orders to a broker.
+Android WebView application for paper trading only (formerly KHAN AI TRADER). The app does not submit real orders to a broker.
 
 ## Build
 GitHub Actions workflow: `.github/workflows/android.yml`.
-Open Actions → **Build KHAN AI TRADER APK** → latest successful run → Artifacts → `KHAN-AI-TRADER-APK`.
+Open Actions → **Build Aurangabad AI Trader APK** → latest successful run → Artifacts → `KHAN-AI-TRADER-APK`.
 
 ## Market-data integration
 - FYERS Data Socket is the intended primary live quote source.
