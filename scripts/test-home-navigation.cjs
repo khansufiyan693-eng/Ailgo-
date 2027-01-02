@@ -59,6 +59,8 @@ assert.ok(!html.includes('homeOverviewTab==="Global"'), "unsupported Forex/globa
 assert.ok(html.includes('liveAll.slice(0,5)'), "continuous Home feed includes live Indian stocks");
 assert.ok(html.includes('label:"CRUDE OIL"') && html.includes('label:"GOLD"') && html.includes('label:"SILVER"'), "continuous Home feed includes supported MCX contracts");
 assert.ok(html.includes('Verified ETF market data is not connected yet'), "ETF section clearly withholds unverified data");
+assert.ok(html.includes("onTrade:ur") && html.includes('children:"BUY"') && html.includes('children:"SELL"'), "Home stock cards expose manual paper BUY and SELL controls");
+assert.ok(html.includes('onClick:()=>trade&&trade(n.s,"BUY")') && html.includes('onClick:()=>trade&&trade(n.s,"SELL")'), "manual Home controls route through the existing fresh-FYERS-quote guarded paper order flow");
 assert.ok(!html.includes('"aria-label":"FYERS Markets"'), "Home has no duplicate market-category tab strip above the feed");
 assert.ok(!html.includes('"aria-label":"Market Overview segments"'), "Home market feed is continuous, not split into market tabs");
 for (const section of ['ku==="Overview"&&i("section"', 'i("div",{className:"mt-3 divide-y divide-[#3b3e52]"', 'i("div",{className:"mt-3 divide-y divide-[#3b3e52]"']) {
