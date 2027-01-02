@@ -1,4 +1,5 @@
 name: Build KHAN AI TRADER APK
+# Full UI, data-integrity, account-isolation and APK validation.
 on:
   workflow_dispatch:
   push:
