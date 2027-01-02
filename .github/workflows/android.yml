@@ -1,10 +1,12 @@
 name: Build KHAN AI TRADER APK
+# Full UI, data-integrity, account-isolation and APK validation.
+# Pull request checks are enabled from the repository workflow.
 on:
   workflow_dispatch:
   pull_request:
     branches: [ fresh-standard-rebuild-2027 ]
   push:
-    branches: [ main, master, smartapi-live-paper-prep, fresh-standard-rebuild-2027 ]
+    branches: [ main, master, smartapi-live-paper-prep, fresh-standard-rebuild-2027, home-manual-trade-2027-01 ]
 permissions:
   contents: write
 jobs:
