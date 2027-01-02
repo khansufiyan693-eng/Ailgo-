@@ -2,7 +2,7 @@ name: Build KHAN AI TRADER APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, home-manual-trade-2027-01 ]
 permissions:
   contents: read
 jobs:
@@ -11,6 +11,38 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+      - name: Validate embedded WebView JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
+          const scriptTag = /<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi;
+          let match, count = 0;
+          while ((match = scriptTag.exec(html))) {
+            if (/\\btype\\s*=\\s*["']application\\/json["']/i.test(match[1])) continue;
+            count++;
+            new vm.Script(match[2], { filename: 'inline-script-' + count + '.js' });
+          }
+          if (!count) throw new Error('No executable scripts found in index.html');
+          console.log('Validated ' + count + ' executable WebView scripts.');
+          NODE
+      - name: Validate external Algo JavaScript modules
+        run: |
+          for file in app/src/main/assets/algo/*.js; do
+            test -s "$file"
+            node --check "$file"
+          done
+      - name: Run Algo quote and capital regression tests
+        run: node scripts/test-algo-modules.cjs
+      - name: Run FYERS Home and navigation regression tests
+        run: node scripts/test-home-navigation.cjs
+      - name: Run in-app updater integration regression tests
+        run: node scripts/test-app-updater.cjs
+      - name: Run phone-auth and cloud-account regression tests
+        run: node scripts/test-auth-account.cjs
+      - name: Run Dhan-inspired mobile UX regression tests
+        run: node scripts/test-dhan-ux.cjs
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
